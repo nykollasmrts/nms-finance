@@ -282,6 +282,7 @@ select.search{flex:0 1 auto}
 .imp select{border:1px solid var(--line);background:var(--bg);padding:5px 6px;max-width:170px;font-size:13px;border-radius:var(--r)}
 .imp tr.off td{opacity:.4}
 .chip.ia{background:color-mix(in srgb, var(--k-proj) 18%, var(--surface));color:var(--k-proj)}
+.chip.cof{background:color-mix(in srgb, var(--k-bal) 22%, var(--surface));color:var(--k-bal);font-weight:600}
 .chip.ap{background:color-mix(in srgb, var(--k-bal) 16%, var(--surface));color:var(--k-bal)}
 .chip.ag{background:color-mix(in srgb, var(--k-in) 18%, var(--surface));color:var(--k-in)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
@@ -591,6 +592,17 @@ body.corp .btn{font-weight:500}
 .bkSaldo{display:flex;flex-direction:column;gap:2px}
 .bkSaldo b{font-size:22px;font-weight:600}
 .bkFats{display:flex;flex-direction:column;gap:6px}
+.bkSubs{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
+.bkSubs>.btn{align-self:flex-start}
+.bkSub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;background:var(--sunk);border-radius:var(--r);border-left:3px solid var(--k-bal)}
+.bkSub.on{outline:2px solid var(--accent)}
+.bkSub.tot{background:transparent;border-left-color:var(--fg)}
+.bkSubN{display:flex;flex-direction:column;min-width:0}
+.bkSubN b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkSubN small{font-size:11px;color:var(--muted)}
+.bkSub>b{font-size:15px;font-weight:600}
+.bkSubA{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.bkSubA .btn{padding:4px 9px;font-size:12px;min-height:0}
 .bkFat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--sunk);border-radius:var(--r)}
 .bkFat span{display:flex;flex-direction:column;min-width:0}
 .bkFat small{color:var(--muted);font-size:12px}
@@ -604,7 +616,14 @@ body.corp .btn{font-weight:500}
 .sgContas{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end}
 .sgChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;max-width:100%}
 .sgChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:640px){.sgContas{justify-content:flex-start}}
+.sgGrp{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);background:var(--sunk);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;text-align:left;min-width:200px;max-width:100%}
+.sgGrpHead{display:flex;align-items:center;gap:6px;font-weight:600;padding-bottom:3px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.sgGrpHead>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgLine{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.sgLine.sub span::before{content:"↳ ";opacity:.6}
+.sgLine b{color:var(--fg);font-weight:600}
+.sgLine.tot{border-top:1px solid var(--line);padding-top:3px;margin-top:2px;color:var(--fg);font-weight:600}
+@media (max-width:640px){.sgContas{justify-content:flex-start}.sgGrp{width:100%}}
 /* v1.12: centro de custo e rateio de categorias */
 .chip.cc{background:color-mix(in srgb, var(--k-proj) 16%, var(--surface));color:var(--fg)}
 .chip.rt{background:var(--accent-soft);color:var(--fg)}
@@ -633,6 +652,13 @@ body.corp .btn{font-weight:500}
 @media (max-width:600px){.rtLine{grid-template-columns:minmax(0,1fr) 108px 36px}.rtLine select,.rtLine input{min-height:44px;font-size:16px}}
 .ckLine{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px}
 .impBk{margin:0}
+.impSubs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;background:var(--sunk);border-radius:var(--r)}
+.impSubs .label{font-size:13px}
+.impSubs>small{color:var(--muted)}
+.impSubs .catHelp{flex-basis:100%}
+.impSubNew{display:inline-flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.impSubNew input{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:6px 10px;min-width:0;width:180px}
+@media (max-width:640px){.impSubNew{margin-left:0;width:100%}.impSubNew input{flex:1}}
 @media (max-width:520px){.bkFat{grid-template-columns:minmax(0,1fr) auto}.bkFat .btn{grid-column:1/-1}}
 .ptyStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ptyStats div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -2013,7 +2039,7 @@ function pendWithin(days){
 function caixaAtual(){
   /* sem contas cadastradas: soma de tudo, como antes. Com contas: saldo inicial das contas, sem as compras no cartão (saem do caixa só quando a fatura é paga) */
   const cards = new Set(cartoesBk().map(c => c.id));
-  let s = contasBk().reduce((a,b) => a + (+b.saldoIni||0), 0);
+  let s = [...contasBk(), ...subsBk()].reduce((a,b) => a + (+b.saldoIni||0), 0);
   for (const t of state.tx) if (!cards.has(t.banco)) s += (t.type === "entrada" ? 1 : -1) * (+t.amount||0);
   for (const r of state.trf || []) if (cards.has(r.para) && !cards.has(r.de)) s -= +r.amount || 0;
   return s;
@@ -2021,8 +2047,15 @@ function caixaAtual(){
 /* saldo geral: dinheiro que existe hoje somando o saldo inicial das contas bancárias (v1.12.1) */
 function saldoGeralBox(){
   const cs = contasBk(), total = caixaAtual(), neg = total < 0;
-  const ini = cs.reduce((a,b) => a + (+b.saldoIni||0), 0);
-  const chips = cs.length ? `<div class="sgContas">${cs.map(b => { const v = bkSaldo(b.id); return `<button class="sgChip" data-act="tab" data-tab="bancos" title="Ver ${esc(b.nome)}">${bkIco("conta",14)}<span>${esc(b.nome)}</span><b class="num" style="${v<0?"color:var(--k-out)":""}">${money(v)}</b></button>`; }).join("")}</div>` : "";
+  const ini = [...cs, ...subsBk()].reduce((a,b) => a + (+b.saldoIni||0), 0);
+  const red = v => v < 0 ? "color:var(--k-out)" : "";
+  const chip = b => { const v = bkSaldo(b.id); return `<button class="sgChip" data-act="tab" data-tab="bancos" title="Ver ${esc(b.nome)}">${bkIco("conta",14)}<span>${esc(b.nome)}</span><b class="num" style="${red(v)}">${money(v)}</b></button>`; };
+  /* conta com cofrinhos: disponível, cada cofrinho e o total da instituição */
+  const grupo = b => { const subs = subsDe(b.id), v = bkSaldo(b.id), tot = bkTotal(b.id);
+    return `<button class="sgGrp" data-act="tab" data-tab="bancos" title="Ver ${esc(b.nome)}"><span class="sgGrpHead">${bkIco("conta",14)}<span>${esc(b.nome)}</span></span>
+      <span class="sgLine"><span>Disponível</span><b class="num" style="${red(v)}">${money(v)}</b></span>
+      ${subs.map(x => { const w = bkSaldo(x.id); return `<span class="sgLine sub"><span>${esc(x.nome)}</span><b class="num" style="${red(w)}">${money(w)}</b></span>`; }).join("")}<span class="sgLine tot"><span>Total na instituição</span><b class="num" style="${red(tot)}">${money(tot)}</b></span></button>`; };
+  const chips = cs.length ? `<div class="sgContas">${cs.map(b => subsDe(b.id).length ? grupo(b) : chip(b)).join("")}</div>` : "";
   const sub = cs.length ? (ini ? `inclui ${money(ini)} de saldo inicial das contas` : "soma das contas bancárias") : "tudo o que entrou menos tudo o que saiu";
   return `<section class="sgBox" style="--k:${neg?"var(--k-out)":"var(--k-bal)"}"><div class="sgMain"><span class="label">Saldo geral hoje</span><b class="num">${money(total)}</b><small>${sub}</small></div>${chips}</section>`;
 }
@@ -2507,8 +2540,28 @@ function openConta(kind, item, pre){
 /* Contas e cartões ficam na configuração (state.bancos). Cada lançamento ou conta a pagar guarda em "banco" de onde sai o dinheiro.
    Transferências entre contas e pagamentos de fatura ficam em "transferencias": mexem no saldo das contas, mas não são receita nem despesa. */
 const BK = () => state.bancos || [];
-const contasBk = () => BK().filter(b => b.tipo !== "cartao");
+const contasBk = () => BK().filter(b => b.tipo !== "cartao" && b.tipo !== "sub");
 const cartoesBk = () => BK().filter(b => b.tipo === "cartao");
+/* subcontas (cofrinhos, caixinhas, reservas) ficam dentro de uma conta principal (campo pai). v1.14.0 */
+const subsBk = () => BK().filter(b => b.tipo === "sub");
+const subsDe = id => subsBk().filter(b => b.pai === id);
+const isSub = id => bkById(id)?.tipo === "sub";
+/* texto que identifica o cofrinho no extrato: sem números (valores, datas, códigos mudam de um mês para outro) */
+const subTermo = d => String(d || "").replace(/\d[\d.,\/:-]*/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+/* qual subconta uma descrição do extrato reconhece (pelas descrições cadastradas ou aprendidas) */
+function subDoExtrato(desc, cands){
+  const t = plain(desc), k = normKey(desc);
+  let best = null, bestLen = 0;
+  for (const s of cands) for (const termo of s.termos || []) {
+    const pt = plain(termo).trim(), kt = normKey(termo);
+    if (!pt) continue;
+    const ok = t.includes(pt) || (kt && kt === k);
+    if (ok && pt.length > bestLen) { best = s; bestLen = pt.length; }
+  }
+  return best;
+}
+/* saldo consolidado da instituição: conta principal + todos os cofrinhos dela */
+const bkTotal = id => Math.round((bkSaldo(id) + subsDe(id).reduce((a, s) => a + bkSaldo(s.id), 0)) * 100) / 100;
 const bkById = id => BK().find(b => b.id === id);
 const bkNome = id => id ? (bkById(id)?.nome || "Conta removida") : "";
 const isCard = id => bkById(id)?.tipo === "cartao";
@@ -2563,11 +2616,11 @@ async function saveBancos(next){
 function renderBancos(){
   const ym = state.ym, cs = contasBk(), ks = cartoesBk(), fim = `${ym}-${pad(dim(ym))}`;
   const nada = !cs.length && !ks.length;
-  const totContas = cs.reduce((a,b) => a + bkSaldo(b.id), 0);
+  const totContas = [...cs, ...subsBk()].reduce((a,b) => a + bkSaldo(b.id), 0), podeTrf = cs.length + subsBk().length >= 2;
   const abertas = faturasAbertas(), totFat = abertas.reduce((a,f) => a + f.falta, 0);
   const trfMes = (state.trf || []).filter(r => r.date && ymOf(r.date) === ym).sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0));
   const semConta = state.tx.filter(t => !t.banco && t.date && ymOf(t.date) === ym && !t.exemplo).length;
-  const acoes = `<div class="tools bkTools"><button class="btn primary" data-act="bkNew" data-v="conta">+ Conta bancária</button><button class="btn" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button><button class="btn" data-act="trfNew" ${cs.length < 2 ? "disabled title=\"Cadastre pelo menos duas contas\"" : ""}>Transferir entre contas</button><button class="btn" data-act="cardTx" ${ks.length ? "" : "disabled"}>+ Despesa no cartão</button></div>`;
+  const acoes = `<div class="tools bkTools"><button class="btn primary" data-act="bkNew" data-v="conta">+ Conta bancária</button><button class="btn" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button><button class="btn" data-act="trfNew" ${podeTrf ? "" : "disabled title=\"Cadastre pelo menos duas contas\""}>Transferir entre contas</button><button class="btn" data-act="cardTx" ${ks.length ? "" : "disabled"}>+ Despesa no cartão</button></div>`;
   if (nada) return acoes + `<section class="panel"><h2>Como funciona</h2><ol class="guiaSteps">
       <li><span class="gNum">1</span><div><b>Cadastre as contas bancárias</b><p>Itaú, Nubank, Caixa… cada uma com o saldo de hoje. O app passa a mostrar o saldo de cada banco.</p><div class="tools"><button class="btn small primary" data-act="bkNew" data-v="conta">+ Conta bancária</button></div></div></li>
       <li><span class="gNum">2</span><div><b>Escolha de qual banco sai cada pagamento</b><p>Em cada conta a pagar (e em cada lançamento) aparece o campo <b>Pagar com</b>. Ao dar baixa, o valor sai do saldo daquele banco.</p></div></li>
@@ -2575,19 +2628,20 @@ function renderBancos(){
       <li><span class="gNum">4</span><div><b>Controle os cartões de crédito</b><p>Lance as despesas no cartão, veja a fatura de cada mês e registre o pagamento escolhendo o banco que pagou.</p><div class="tools"><button class="btn small" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button></div></div></li>
     </ol></section>`;
   const kpis = `<div class="summary">
-    <div class="k-bal"><span class="label">Saldo nas contas</span><span class="v" style="${totContas<0?"color:var(--k-out)":""}">${money(totContas)}</span><span class="hint">${plur(cs.length, "conta bancária", "contas bancárias")}</span></div>
+    <div class="k-bal"><span class="label">Saldo nas contas</span><span class="v" style="${totContas<0?"color:var(--k-out)":""}">${money(totContas)}</span><span class="hint">${plur(cs.length, "conta bancária", "contas bancárias")}${subsBk().length ? ` + ${plur(subsBk().length, "cofrinho", "cofrinhos")}` : ""}</span></div>
     <div class="k-out"><span class="label">Faturas a pagar</span><span class="v" style="color:var(--k-out)">${money(totFat)}</span><span class="hint">${plur(abertas.length, "fatura em aberto", "faturas em aberto")}</span></div>
     <div class="k-proj"><span class="label">Saldo depois das faturas</span><span class="v">${money(totContas - totFat)}</span><span class="hint">contas menos faturas</span></div>
     <div class="k-in"><span class="label">Transferido em ${monthShort(ym)}</span><span class="v">${money(trfMes.filter(r => !r.fatura).reduce((a,r) => a + (+r.amount||0), 0))}</span><span class="hint">${plur(trfMes.filter(r => !r.fatura).length, "transferência", "transferências")}</span></div></div>`;
   const contaCard = b => {
     const mov = state.tx.filter(t => t.banco === b.id && t.date && ymOf(t.date) === ym), s = sums(mov);
     const tIn = trfMes.filter(r => r.para === b.id).reduce((a,r) => a + (+r.amount||0), 0), tOut = trfMes.filter(r => r.de === b.id).reduce((a,r) => a + (+r.amount||0), 0);
-    const saldo = bkSaldo(b.id), sel = state.bkSel === b.id;
+    const saldo = bkSaldo(b.id), sel = state.bkSel === b.id, subs = subsDe(b.id);
+    const subsHtml = `<div class="bkSubs">${subs.length ? subs.map(x => { const v = bkSaldo(x.id), on = state.bkSel === x.id; return `<div class="bkSub ${on ? "on" : ""}"><span class="bkSubN"><b>${esc(x.nome)}</b><small>${(x.termos || []).length ? `reconhece ${plur(x.termos.length, "descrição", "descrições")} do extrato` : "sem descrição do extrato ainda"}</small></span><b class="num" style="${v<0?"color:var(--k-out)":""}">${money(v)}</b><span class="bkSubA"><button class="btn small" data-act="trfNew" data-de="${esc(b.id)}" data-para="${esc(x.id)}" title="Guardar dinheiro no cofrinho">Guardar</button><button class="btn small" data-act="trfNew" data-de="${esc(x.id)}" data-para="${esc(b.id)}" title="Tirar dinheiro do cofrinho">Retirar</button><button class="btn small ${on ? "primary" : ""}" data-act="bkSel" data-id="${esc(x.id)}">${on ? "Fechar" : "Extrato"}</button><button class="btn small" data-act="bkEdit" data-id="${esc(x.id)}">Editar</button></span></div>`; }).join("") + `<div class="bkSub tot"><span class="bkSubN"><b>Total na instituição</b><small>disponível + cofrinhos</small></span><b class="num">${money(bkTotal(b.id))}</b></div>` : ""}<button class="btn small" data-act="bkNew" data-v="sub" data-pai="${esc(b.id)}">+ Subconta (cofrinho)</button></div>`;
     return `<div class="ptyCard bkCard ${sel ? "on" : ""}">
       <div class="ptyHead"><span class="ptyAv bkAv">${bkIco("conta")}</span><div><b>${esc(b.nome)}</b><small>${esc(b.detalhe || "Conta bancária")}</small></div></div>
-      <div class="bkSaldo"><span class="label">Saldo hoje</span><b class="num" style="${saldo<0?"color:var(--k-out)":""}">${money(saldo)}</b></div>
+      <div class="bkSaldo"><span class="label">${subs.length ? "Disponível hoje (fora dos cofrinhos)" : "Saldo hoje"}</span><b class="num" style="${saldo<0?"color:var(--k-out)":""}">${money(saldo)}</b></div>
       <div class="ptyStats"><div><span class="label">Entrou em ${monthShort(ym)}</span><b class="num" style="color:var(--k-in)">${money(s.in + tIn)}</b></div><div><span class="label">Saiu em ${monthShort(ym)}</span><b class="num" style="color:var(--k-out)">${money(s.out + tOut)}</b></div><div><span class="label">Fim de ${monthShort(ym)}</span><b class="num">${money(bkSaldo(b.id, fim))}</b></div></div>
-      <div class="tools"><button class="btn small ${sel ? "primary" : ""}" data-act="bkSel" data-id="${esc(b.id)}">${sel ? "Fechar extrato" : "Ver extrato"}</button><button class="btn small" data-act="trfNew" data-de="${esc(b.id)}" ${cs.length < 2 ? "disabled" : ""}>Transferir</button><button class="btn small" data-act="bkEdit" data-id="${esc(b.id)}">Editar</button></div></div>`;
+      <div class="tools"><button class="btn small ${sel ? "primary" : ""}" data-act="bkSel" data-id="${esc(b.id)}">${sel ? "Fechar extrato" : "Ver extrato"}</button><button class="btn small" data-act="trfNew" data-de="${esc(b.id)}" ${podeTrf ? "" : "disabled"}>Transferir</button><button class="btn small" data-act="bkEdit" data-id="${esc(b.id)}">Editar</button></div>${subsHtml}</div>`;
   };
   const cartaoCard = c => {
     const fy = fatAtualYm(c), f = fatura(c, fy), divida = -bkSaldo(c.id), sel = state.bkSel === c.id;
@@ -2619,7 +2673,7 @@ function renderBancos(){
   return acoes + kpis + semNota + det
     + `<section class="panel"><h2>Contas bancárias <small><button class="btn small primary" data-act="bkNew" data-v="conta">+ Conta bancária</button></small></h2>${cs.length ? `<div class="ptyGrid">${cs.map(contaCard).join("")}</div>` : `<div class="empty">Nenhuma conta bancária cadastrada.</div>`}</section>`
     + `<section class="panel"><h2>Cartões de crédito <small><button class="btn small primary" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button></small></h2>${ks.length ? `<div class="ptyGrid">${ks.map(cartaoCard).join("")}</div>` : `<div class="empty">Nenhum cartão cadastrado. Cadastre para lançar despesas no cartão e controlar as faturas.</div>`}</section>`
-    + `<section class="panel"><h2>Transferências e pagamentos de fatura · ${monthName(ym)} <small><button class="btn small" data-act="trfNew" ${cs.length < 2 ? "disabled" : ""}>+ Transferência</button></small></h2>${trfMes.length ? `<div class="list">${trfMes.map(r => trfRow(r)).join("")}</div>` : `<div class="empty">Nenhuma transferência em ${monthName(ym)}.</div>`}</section>`;
+    + `<section class="panel"><h2>Transferências e pagamentos de fatura · ${monthName(ym)} <small><button class="btn small" data-act="trfNew" ${podeTrf ? "" : "disabled"}>+ Transferência</button></small></h2>${trfMes.length ? `<div class="list">${trfMes.map(r => trfRow(r)).join("")}</div>` : `<div class="empty">Nenhuma transferência em ${monthName(ym)}.</div>`}</section>`;
 }
 function trfRow(r, ctx){
   const fat = !!r.fatura, saiu = ctx && r.de === ctx, entrou = ctx && r.para === ctx;
@@ -2630,7 +2684,8 @@ function trfRow(r, ctx){
     <span class="amt ${entrou ? "pos" : ""}">${saiu ? "− " : entrou ? "+ " : ""}${money(r.amount)}</span></button>`;
 }
 
-function openBanco(tipo, item, after){
+function openBanco(tipo, item, after, pai){
+  if (tipo === "sub") return openSub(item, pai);
   const C = tipo === "cartao", it = item || {};
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="bkF" novalidate>
     <h3>${item ? "Editar" : "Cadastrar"} ${C ? "cartão de crédito" : "conta bancária"}</h3>
@@ -2647,6 +2702,8 @@ function openBanco(tipo, item, after){
   </form></div>`;
   const $ = q => modal.querySelector(q), bad = m => { const e = $("#b-err"); e.hidden = false; e.textContent = m; };
   const del = $("#b-del"); if (del) del.onclick = async () => {
+    const nSubs = subsDe(item.id).length;
+    if (nSubs) { del.textContent = `Exclua antes ${nSubs === 1 ? "o cofrinho" : `os ${nSubs} cofrinhos`} desta conta`; del.disabled = true; return; }
     const usos = state.tx.filter(t => t.banco === item.id).length + (state.trf || []).filter(r => r.de === item.id || r.para === item.id).length;
     if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = usos ? `Excluir mesmo? ${usos} movimentos ficam sem conta` : "Toque de novo para excluir"; return; }
     try { await saveBancos(BK().filter(b => b.id !== item.id).map(b => b.pagaCom === item.id ? { ...b, pagaCom: "" } : b)); if (state.bkSel === item.id) state.bkSel = null; close(); render(); toast(C ? "Cartão excluído" : "Conta excluída"); } catch { toast("Não foi possível excluir agora."); }
@@ -2668,11 +2725,45 @@ function openBanco(tipo, item, after){
   $("#b-nome").focus();
 }
 
+/* subconta (cofrinho, caixinha, reserva) dentro de uma conta principal */
+function openSub(item, pai){
+  const it = item || {}, cs = contasBk(), p0 = it.pai || pai || (cs[0] || {}).id || "";
+  if (!cs.length) { toast("Cadastre primeiro a conta principal (ex.: Mercado Pago)."); return; }
+  modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="sbF" novalidate>
+    <h3>${item ? "Editar subconta" : "Nova subconta (cofrinho)"}</h3>
+    <p class="note">Cofrinho, caixinha ou reserva que fica dentro de uma conta. Guardar ou tirar dinheiro dele é uma transferência: não conta como despesa nem como receita, e o total da instituição não muda.</p>
+    <div class="two"><div class="field"><label for="s-nome">Nome da subconta</label><input id="s-nome" maxlength="40" value="${esc(it.nome)}" placeholder="Ex.: Cofrinho Viagem"></div>
+      <div class="field"><label for="s-pai">Conta principal</label><select id="s-pai">${cs.map(b => `<option value="${esc(b.id)}" ${b.id === p0 ? "selected" : ""}>${esc(b.nome)}</option>`).join("")}</select></div></div>
+    <div class="field"><label for="s-termos">Como aparece no extrato</label><textarea id="s-termos" rows="4" placeholder="Uma por linha. Ex.:&#10;Reserva para Viagem&#10;Dinheiro retirado Reserva para Viagem">${esc((it.termos || []).join("\n"))}</textarea>
+      <small class="catHelp">Use o nome do cofrinho como está no app do banco. Ao importar o extrato, todo movimento com esse texto na descrição vira transferência entre a conta principal e este cofrinho (saída da conta = guardar; entrada na conta = retirar). Quando você vincular um movimento na importação, a descrição é salva aqui sozinha.</small></div>
+    <div class="two"><div class="field"><label for="s-saldo">Saldo inicial (R$)</label><input id="s-saldo" class="money" inputmode="decimal" placeholder="0,00" value="${it.saldoIni ? (+it.saldoIni).toLocaleString("pt-BR",{minimumFractionDigits:2}) : ""}"></div><div class="field"><label>&nbsp;</label><small class="catHelp">Quanto já estava guardado antes dos movimentos registrados aqui.</small></div></div>
+    <p class="note" id="s-err" hidden style="color:var(--k-out)"></p>
+    <div class="actions">${item ? `<button type="button" class="btn danger" id="s-del">Excluir</button>` : ""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>
+  </form></div>`;
+  const $ = q => modal.querySelector(q), bad = m => { const e = $("#s-err"); e.hidden = false; e.textContent = m; };
+  const del = $("#s-del"); if (del) del.onclick = async () => {
+    const usos = (state.trf || []).filter(r => r.de === item.id || r.para === item.id).length + state.tx.filter(t => t.banco === item.id).length;
+    if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = usos ? `Excluir mesmo? ${usos} movimentos ficam sem conta` : "Toque de novo para excluir"; return; }
+    try { await saveBancos(BK().filter(b => b.id !== item.id)); if (state.bkSel === item.id) state.bkSel = null; close(); render(); toast("Subconta excluída"); } catch { toast("Não foi possível excluir agora."); }
+  };
+  $("#sbF").onsubmit = async e => {
+    e.preventDefault();
+    const nome = $("#s-nome").value.trim(); if (!nome) return bad("Dê um nome para a subconta, por exemplo Cofrinho Viagem.");
+    const paiId = $("#s-pai").value; if (!paiId) return bad("Escolha a conta principal.");
+    const termos = [...new Set($("#s-termos").value.split(/\r?\n/).map(x => x.trim()).filter(x => plain(x).replace(/[^a-z]/g, "").length >= 3))].slice(0, 40);
+    const doc = { ...it, id: it.id || "s-" + rid(), tipo: "sub", pai: paiId, nome, termos, saldoIni: Math.round((parseMoney($("#s-saldo").value) || 0) * 100) / 100, createdAt: it.createdAt || Date.now() };
+    const next = item ? BK().map(b => b.id === item.id ? doc : b) : [...BK(), doc];
+    try { await saveBancos(next); toast("Subconta salva"); close(); }
+    catch { bad("Não foi possível salvar agora. Verifique a conexão."); }
+  };
+  $("#s-nome").focus();
+}
+
 function openTransf(item, pre){
-  const it = item || pre || {}, cs = contasBk();
+  const it = item || pre || {}, cs = [...contasBk().flatMap(b => [b, ...subsDe(b.id)]), ...subsBk().filter(x => !bkById(x.pai))];
   if (it.fatura) { const c = bkById(it.para); if (c) return openFatura(c, it.fatura, it); }
   const de = it.de || (cs[0] || {}).id || "", para = it.para || (cs.find(c => c.id !== de) || {}).id || "";
-  const opts = sel => cs.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? "selected" : ""}>${esc(b.nome)} · ${money(bkSaldo(b.id))}</option>`).join("");
+  const opts = sel => cs.map(b => `<option value="${esc(b.id)}" ${b.id === sel ? "selected" : ""}>${b.tipo === "sub" ? "↳ " : ""}${esc(b.nome)} · ${money(bkSaldo(b.id))}</option>`).join("");
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="trF" novalidate>
     <h3>${item ? "Editar transferência" : "Transferência entre contas"}</h3>
     <p class="note">Dinheiro que passa de uma conta para outra do mesmo dono. Muda o saldo das duas contas, mas não entra como despesa nem como receita.</p>
@@ -3757,30 +3848,63 @@ function openImport(){
   drawSteps();
   $("#cancelImp").onclick = () => { busy?.abort(); close(); };
 
+  /* subcontas (cofrinhos) que este arquivo pode reconhecer: as da conta escolhida, ou todas se a conta não foi informada */
+  const subCands = () => { if (!impBk) return subsBk(); const b = bkById(impBk); return b && b.tipo !== "cartao" && b.tipo !== "sub" ? subsDe(impBk) : []; };
+  const ECON = /reserva por gasto|dinheiro reservado|dinheiro retirado|cofrinho|caixinha/;
+  const setSub = (r, id) => {
+    r.sub = id || "";
+    if (r.sub && r.dupTx && !r.dupTrf) { if (!r.conv) { r.conv = true; r.on = true; } }
+    else if (r.conv) { r.conv = false; r.on = false; }
+  };
+  const autoSub = () => { const cs = subCands(); rows.forEach(r => { if (r.subManual) { if (r.sub && !cs.some(x => x.id === r.sub)) { r.subManual = false; setSub(r, ""); } else return; } const m = subDoExtrato(r.desc, cs); setSub(r, m ? m.id : ""); }); };
+  const subOpts = r => { const cs = subCands(); if (!cs.length) return ""; return `<optgroup label="${r.type === "entrada" ? "Retirada de cofrinho (transferência)" : "Guardado em cofrinho (transferência)"}">${cs.map(x => `<option value="@sub:${esc(x.id)}" ${r.sub === x.id ? "selected" : ""}>${r.type === "entrada" ? "↩ Veio de" : "↪ Para"} ${esc(x.nome)}</option>`).join("")}</optgroup>`; };
+
   const drawPreview = () => {
-    const on = rows.filter(r => r.on);
-    const byCat = {}; on.filter(r => r.type !== "entrada").forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.amount);
-    const ins = on.filter(r => r.type === "entrada").reduce((a,r) => a + r.amount, 0), outs = on.filter(r => r.type !== "entrada").reduce((a,r) => a + r.amount, 0);
+    const on = rows.filter(r => r.on), onTx = on.filter(r => !r.sub), onSub = on.filter(r => r.sub);
+    const byCat = {}; onTx.filter(r => r.type !== "entrada").forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.amount);
+    const ins = onTx.filter(r => r.type === "entrada").reduce((a,r) => a + r.amount, 0), outs = onTx.filter(r => r.type !== "entrada").reduce((a,r) => a + r.amount, 0);
+    const cands = subCands(), contaImp = impBk && bkById(impBk) && !isCard(impBk) && !isSub(impBk) ? bkById(impBk) : null;
+    const nEcon = rows.filter(r => !r.sub && ECON.test(plain(r.desc))).length;
+    const subBar = contaImp ? `<div class="impSubs"><span class="label">Cofrinhos de ${esc(contaImp.nome)}:</span>${cands.length ? cands.map(x => `<span class="chip">${esc(x.nome)}</span>`).join("") : `<small>nenhum ainda</small>`}
+        <span class="impSubNew"><input id="impSubNome" maxlength="40" placeholder="Ex.: Cofrinho Viagem" aria-label="Nome do novo cofrinho"><button type="button" class="btn small" id="impSubAdd">+ Criar cofrinho</button></span>
+        ${nEcon ? `<small class="catHelp">Encontrei ${plur(nEcon, "movimento que parece", "movimentos que parecem")} de cofrinho ou reserva. Na coluna Categoria, escolha o cofrinho certo: vira transferência (não é despesa) e o NMS lembra nas próximas importações.</small>` : ""}</div>`
+      : (!impBk && subsBk().length && onSub.length ? `<small class="catHelp">Os movimentos de cofrinho vão para a conta principal de cada cofrinho.</small>` : "");
+    const nConv = on.filter(r => r.conv).length;
     const nAg = on.filter(r => r.match).length, nIa = on.filter(r => r.how === "ia").length;
-    prev.innerHTML = (BK().length ? `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão?</label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Não informar", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : ""}</div>` : "") + `<div class="impSum">
+    prev.innerHTML = (BK().length ? `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão?</label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Não informar", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : ""}</div>` : "") + subBar + `<div class="impSum">
         <span><b class="num" style="color:var(--k-in)">+${money(ins)}</b></span><span><b class="num" style="color:var(--k-out)">−${money(outs)}</b></span>
         ${nAg ? `<span class="chip ag">${nAg} pagamento${nAg>1?"s":""} da agenda reconhecido${nAg>1?"s":""}</span>` : ""}
         ${nIa ? `<span class="chip ia">${nIa} classificado${nIa>1?"s":""} pelo Claude</span>` : ""}
+        ${onSub.length ? `<span class="chip cof">${plur(onSub.length, "transferência", "transferências")} de cofrinho (não entra como despesa nem receita)</span>` : ""}
+        ${nConv ? `<span class="chip cof">${nConv} já importado${nConv>1?"s":""} como lançamento vira${nConv>1?"m":""} transferência</span>` : ""}
       </div>
       <div class="impSum">${Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<span><span class="dot" style="background:${catColor(k)}"></span>${esc(k)} <b class="num">${money(v)}</b></span>`).join("")}</div>
       <div class="imp"><table><thead><tr><th></th><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th></tr></thead><tbody>
       ${rows.map((r,i) => `<tr class="${r.on?"":"off"}">
-        <td><input type="checkbox" data-i="${i}" class="ck" ${r.on?"checked":""} ${r.dup?"disabled":""} aria-label="Incluir"></td>
+        <td><input type="checkbox" data-i="${i}" class="ck" ${r.on?"checked":""} ${r.dup && !r.conv?"disabled":""} aria-label="Incluir"></td>
         <td class="d">${r.date.slice(8)}/${r.date.slice(5,7)}</td>
-        <td class="desc">${esc(r.desc)}<small>${r.dup ? '<span class="chip">já importado</span>' : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}</small></td>
-        <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.cat)}</select></td>
-        <td class="v" style="color:${r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
+        <td class="desc">${esc(r.desc)}<small>${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? '<span class="chip">já importado</span>' : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}</small></td>
+        <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat)}${subOpts(r)}</select></td>
+        <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.</p>`;
+      <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
     btn.disabled = !on.length; btn.textContent = on.length ? `Importar ${on.length}` : "Nada novo para importar";
-    const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); drawPreview(); };
+    const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); autoSub(); drawPreview(); };
     prev.querySelectorAll(".ck").forEach(c => c.onchange = () => { rows[+c.dataset.i].on = c.checked; drawPreview(); });
-    prev.querySelectorAll(".cs").forEach(c => c.onchange = () => { const r = rows[+c.dataset.i]; r.cat = c.value; r.how = "manual"; r.edited = true; drawPreview(); });
+    prev.querySelectorAll(".cs").forEach(c => c.onchange = () => {
+      const r = rows[+c.dataset.i];
+      if (c.value.startsWith("@sub:")) { r.subManual = true; r.subLearn = true; setSub(r, c.value.slice(5)); }
+      else { if (r.sub) { r.subManual = true; r.subLearn = false; setSub(r, ""); } r.cat = c.value; r.how = "manual"; r.edited = true; }
+      drawPreview();
+    });
+    const sa = prev.querySelector("#impSubAdd"); if (sa) sa.onclick = async () => {
+      const inp = prev.querySelector("#impSubNome"), nome = inp.value.trim();
+      if (!nome) { inp.focus(); return; }
+      sa.disabled = true;
+      try { await saveBancos([...BK(), { id: "s-" + rid(), tipo: "sub", pai: impBk, nome, termos: [], saldoIni: 0, createdAt: Date.now() }]); toast(`Cofrinho "${nome}" criado. Escolha ele na coluna Categoria.`); }
+      catch { toast("Não foi possível criar agora."); }
+      drawPreview();
+    };
   };
 
   const classifyWithClaude = async () => {
@@ -3862,7 +3986,7 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
     if (!raw.length) { say(`Não encontrei movimentos em "${esc(file.name)}". O arquivo precisa ter uma tabela com colunas de data e valor (ou crédito e débito). Formatos aceitos: OFX, CSV, Excel${sampleFn ? " e PDF com texto" : ""}. Dica: no app do banco, procure "Exportar extrato" e escolha OFX.`); drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return; }
 
     phase = 1; drawSteps();
-    const existing = new Set(state.tx.map(t => t.id));
+    const existing = new Set(state.tx.map(t => t.id)), existingTrf = new Set((state.trf || []).map(r => r.id));
     const seenKey = {};
     rows = raw.map(r => {
       const type = r.value < 0 ? "saida" : "entrada", amount = Math.round(Math.abs(r.value)*100)/100;
@@ -3871,19 +3995,23 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
       const id = "i-" + hash(base + (seenKey[base] > 1 ? "#" + seenKey[base] : ""));
       const learned = state.regras[normKey(r.desc)], cat = guessCat(r.desc, type);
       const how = learned === cat ? "aprendido" : (cat === "Outros gastos" || cat === "Outras entradas") ? "padrao" : "regra";
-      return { id, date:r.date, type, amount, desc:r.desc, cat, how, dup: existing.has(id), on: !existing.has(id) };
+      const dup = existing.has(id) || existingTrf.has(id);
+      return { id, date:r.date, type, amount, desc:r.desc, cat, how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
     }).sort((a,b) => a.date.localeCompare(b.date));
     // não repetir o que já foi importado antes (mesmo dia, valor e quem recebeu/pagou), mesmo vindo de outro formato
     const fk = x => `${x.date}|${(+x.amount).toFixed(2)}|${x.type}|${normKey(String(x.desc).split(" · ")[0])}`, already = {};
-    state.tx.filter(t => t.src === "extrato" || t.src === "agenda").forEach(t => { const k = fk(t); already[k] = (already[k] || 0) + 1; });
-    rows.forEach(r => { if (r.dup) return; const k = fk(r); if (already[k] > 0) { already[k]--; r.dup = true; r.on = false; } });
+    state.tx.filter(t => t.src === "extrato" || t.src === "agenda").forEach(t => { (already[fk(t)] = already[fk(t)] || []).push({ tx: t.id }); });
+    /* cofrinho importado do extrato: saída da conta principal = guardar, entrada = retirar */
+    (state.trf || []).filter(t => t.src === "extrato").forEach(t => { const k = fk({ ...t, type: isSub(t.para) ? "saida" : "entrada" }); (already[k] = already[k] || []).push({ trf: true }); });
+    rows.forEach(r => { if (r.dup) return; const k = fk(r); if (already[k] && already[k].length) { const m = already[k].shift(); r.dup = true; r.on = false; if (m.tx) r.dupTx = m.tx; else r.dupTrf = true; } });
     // mesma pessoa mandando e recebendo dinheiro no extrato = transferência entre contas suas
     if (state.tipo !== "pj") {
       const who = r => (normKey(String(r.desc).split(" · ")[0]).split(" ")[0] || "");
       const ins = new Set(rows.filter(r => r.type === "entrada" && r.how === "padrao").map(who)), outs = new Set(rows.filter(r => r.type !== "entrada" && r.how === "padrao").map(who));
       rows.forEach(r => { const w = who(r); if (r.how === "padrao" && w.length >= 4 && ins.has(w) && outs.has(w)) { r.cat = r.type === "entrada" ? "Transferências recebidas" : "Transferências"; r.how = "regra"; } });
     }
-    matchAgenda(rows.filter(r => !r.dup));
+    autoSub();
+    matchAgenda(rows.filter(r => !r.dup && !r.sub));
     await classifyWithClaude();
     phase = 2; drawSteps();
     const dups = rows.filter(r => r.dup).length;
@@ -3909,17 +4037,26 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]); };
   btn.onclick = async () => {
-    const pick = rows.filter(r => r.on && !r.dup);
+    const all = rows.filter(r => r.on && (!r.dup || r.conv)), pick = all.filter(r => !r.sub), subRows = all.filter(r => r.sub && bkById(r.sub));
     btn.disabled = true; phase = 3; drawSteps();
     const before = buildAlerts(ymOf(todayStr()));
+    /* movimentos de cofrinho viram transferência entre a conta principal e a subconta */
+    const trfDocs = subRows.map(r => { const sb = bkById(r.sub), pai = sb.pai; return { id: r.id, de: r.type === "entrada" ? sb.id : pai, para: r.type === "entrada" ? pai : sb.id, amount: r.amount, date: r.date, desc: r.desc, src: "extrato", createdAt: Date.now() }; });
     const docs = pick.map(r => ({ id:r.id, date:r.date, type:r.type, amount:r.amount, desc:r.desc, cat:r.cat, ...(guessSub(r.cat, r.desc) && !(r.match && temRateio(r.match.ag)) ? { sub: guessSub(r.cat, r.desc) } : {}), ...(r.match ? herdaCR(r.match.ag, r.amount) : {}), src: r.match ? "agenda" : "extrato", createdAt: Date.now(), ...(impBk ? { banco: impBk } : {}) }));
     try {
-      await putMany("tx", docs, n => btn.textContent = `Importando ${n}/${docs.length}…`);
+      await putMany("tx", docs, n => btn.textContent = `Importando ${n}/${docs.length + trfDocs.length}…`);
+      if (trfDocs.length) await putMany("trf", trfDocs, n => btn.textContent = `Importando ${docs.length + n}/${docs.length + trfDocs.length}…`);
+      /* o que já tinha entrado como despesa/receita e agora é cofrinho: sai dos lançamentos */
+      for (const r of subRows) if (r.conv && r.dupTx) { try { await store.remove("tx", r.dupTx); } catch {} }
       await learn(pick.filter(r => r.edited || r.how === "ia").map(r => [r.desc, r.cat]));
+      /* vínculo manual com um cofrinho: salva a descrição para reconhecer sozinho da próxima vez */
+      const novos = {};
+      subRows.filter(r => r.subLearn).forEach(r => { const sb = bkById(r.sub), t = subTermo(r.desc); if (t && !subDoExtrato(r.desc, [{ ...sb, termos: [...(sb.termos || []), ...(novos[sb.id] || [])] }])) (novos[sb.id] = novos[sb.id] || []).push(t); });
+      if (Object.keys(novos).length) { try { await saveBancos(BK().map(b => novos[b.id] ? { ...b, termos: [...(b.termos || []), ...novos[b.id]].slice(-40) } : b)); } catch {} }
       close();
       const nAg = pick.filter(r => r.match).length;
-      toast(`${docs.length} lançamentos importados${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
-      const latest = docs.map(r => r.date).sort().pop(); if (latest) { state.ym = ymOf(latest); render(); }
+      toast(`${docs.length} lançamentos importados${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
+      const latest = [...docs, ...trfDocs].map(r => r.date).sort().pop(); if (latest) { state.ym = ymOf(latest); render(); }
       setTimeout(() => alertToast(before), 2800);
     } catch (x) { btn.disabled = false; btn.textContent = "Tentar de novo"; toast(x?.code === "quota_exceeded" ? "Espaço de dados cheio" : "Parte não foi salva. Tente de novo; os já salvos não duplicam."); }
   };
@@ -3957,10 +4094,10 @@ document.addEventListener("click", async e => {
   else if (act === "space") switchSpace(el.dataset.v);
   else if (act === "cart") { state.cart = el.dataset.v || ""; state.selDay = null; state.selCat = null; state.fcat = ""; try { localStorage.setItem("nms.cart." + (state.space || "pessoal"), state.cart); } catch {} render(); }
   else if (act === "cartNew") openCart();
-  else if (act === "bkNew") openBanco(el.dataset.v);
-  else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" ? "cartao" : "conta", b); }
+  else if (act === "bkNew") openBanco(el.dataset.v, null, null, el.dataset.pai);
+  else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" || b.tipo === "sub" ? b.tipo : "conta", b); }
   else if (act === "bkSel") { state.bkSel = state.bkSel === el.dataset.id ? null : el.dataset.id; render(); if (state.bkSel) setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
-  else if (act === "trfNew") openTransf(null, el.dataset.de ? { de: el.dataset.de } : null);
+  else if (act === "trfNew") openTransf(null, el.dataset.de ? { de: el.dataset.de, ...(el.dataset.para ? { para: el.dataset.para } : {}) } : null);
   else if (act === "trfEdit") { const r = (state.trf || []).find(x => x.id === el.dataset.id); if (r) openTransf(r); }
   else if (act === "fatPay") { const c = bkById(el.dataset.id); if (c) openFatura(c, el.dataset.ym); }
   else if (act === "cardTx") { const c = el.dataset.id || (cartoesBk()[0] || {}).id; if (c) openForm("tx", null, { type: "saida", banco: c }); }

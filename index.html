@@ -1648,9 +1648,24 @@ document.getElementById("lockForm").addEventListener("submit", async e => {
   } catch (x) { say(authMsg(x)); }
   btn.disabled = false;
 });
+// Sai da conta mesmo que o servidor não responda: avisa o servidor (no máximo 4 s),
+// depois apaga a sessão guardada no aparelho e volta para a tela de entrada.
+let saindo = false;
+async function sairDaConta(){
+  if (saindo) return; saindo = true;
+  document.querySelectorAll('[data-act="logout"]').forEach(b => { b.disabled = true; });
+  try { toast("Saindo da conta..."); } catch {}
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  try { await Promise.race([SB.auth.signOut(), espera(4000)]); } catch {}
+  try { await Promise.race([SB.auth.signOut({ scope: "local" }), espera(1500)]); } catch {}
+  try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch {}
+  try { Object.keys(sessionStorage).filter(k => /^sb-/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch {}
+  window.NMS_PROFILE = null;
+  location.replace(location.pathname);
+}
 function logout(){
   unsubs.forEach(u => { try { u(); } catch {} }); unsubs = [];
-  if (SB) { SB.auth.signOut().finally(() => location.reload()); return; }
+  if (SB) { sairDaConta(); return; }
   // modo demonstração (sem servidor): volta para a tela de escolha de acesso
   unlocked = false; cols = null; baseDoc = null; close(); state.tab = "painel"; state.selDay = null; state.selCat = null;
   try { history.replaceState(null, "", location.pathname); } catch {}

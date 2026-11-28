@@ -1135,6 +1135,7 @@ const catInfo = k => [...CATS.saida, ...CATS.entrada].find(c => c.k === k) || [.
 const catColor = k => `var(${catInfo(k).c})`;
 // dicionário de palavras (descrição normalizada: minúsculas, sem acento). A ordem importa: o mais específico vem antes.
 const RULES = [
+  [/reserva por gasto|dinheiro reservado/, "Transferências"], /* Mercado Pago: dinheiro guardado no cofrinho "Economia" */
   [/diarista|faxineira|faxina|empregada domest|mensalista|lavanderia|passadeira|dedetiz|piscineiro|jardineiro/, "Serviços domésticos"],
   [/pensao alimenticia|ajuda (para|pra|a) (mae|pai|avo)|casa de repouso|cuidador de idoso/, "Apoio à família"],
   [/\bdas\b.*mei|mei\b.*\bdas\b|das mei|pgmei|simples nacional/, "Trabalho e MEI"],
@@ -1168,6 +1169,7 @@ const RULES = [
   [/shopee|mercado ?livre|mercadolivre|magalu|magazine|americanas|shein|amazon|aliexpress|temu|renner|riachuelo|c ?& ?a\b|\bcea\b|zara|hering|marisa|casas bahia|ponto frio|kabum|fast shop|havan|\bloja|shopping|boticario|natura|sephora|perfumar|pet ?shop|petz|cobasi|presente|roupa|calcado|sapato/, "Compras"],
 ];
 const ENTRY_RULES = [
+  [/dinheiro retirado (da )?economia/, "Transferências recebidas"], /* Mercado Pago: dinheiro que volta do cofrinho */
   [/aposentad|\binss\b|bolsa familia|auxilio|seguro.?desemprego|\bfgts\b|restituic|\bbpc\b|\bloas\b|pensao/, "Benefícios e auxílios"],
   [/presente|heranca|premio|sorteio|mesada/, "Presentes recebidos"],
   [/ticket|vale.?refei|vale.?alimenta|alelo|sodexo|pluxee|flash benef|\bcaju\b|\bvr benef/, "Ticket e vale-refeição"],
@@ -3548,14 +3550,58 @@ function loadPdfJs(){
 async function pdfText(buf){
   const lib = await loadPdfJs();
   const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
-  let out = "";
-  for (let p = 1; p <= Math.min(doc.numPages, 30); p++) {
-    const page = await doc.getPage(p), tc = await page.getTextContent(), lines = new Map();
-    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5] / 3); (lines.get(y) || lines.set(y, []).get(y)).push(it); }
+  let out = ""; const pages = [];
+  for (let p = 1; p <= Math.min(doc.numPages, 150); p++) {
+    const page = await doc.getPage(p), tc = await page.getTextContent(), lines = new Map(), its = [];
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; its.push({ s: it.str.trim(), x: it.transform[4], y: it.transform[5], h: it.height || 8 }); const y = Math.round(it.transform[5] / 3); (lines.get(y) || lines.set(y, []).get(y)).push(it); }
+    pages.push(its);
     [...lines.keys()].sort((a,b) => b-a).forEach(y => { out += lines.get(y).sort((a,b) => a.transform[4]-b.transform[4]).map(i => i.str.trim()).join("  ") + "\n"; });
     out += "\n";
   }
-  return out;
+  return { text: out, pages };
+}
+/* extrato em PDF com tabela em colunas (Data | Descrição | ID | Valor | Saldo), como o do Mercado Pago:
+   a descrição ocupa várias linhas acima e abaixo da linha da data e pode continuar na página seguinte */
+function parsePdfColumns(pages){
+  const isDate = s => /^\d{2}[-\/.]\d{2}[-\/.]\d{4}$/.test(s), isMoney = s => /^(R\$\s*)?-?\s*(R\$\s*)?[\d.]*\d,\d{2}(\s*[CD-])?$/i.test(s), isNum = s => /^\d{6,}$/.test(s);
+  const TIPOS = /^(pix recebido|pix enviado|pagamento com pix|pagamento de boleto|pagamento|transfer[eê]ncia recebida|transfer[eê]ncia enviada|ted recebida|ted enviada|dep[oó]sito|compra no d[eé]bito|compra|rendimentos?|tarifa)\s+(.+)$/i;
+  const out = []; let pend = [], col = null;
+  for (const its of pages) {
+    const head = its.find(i => /^data$/i.test(i.s) && its.some(j => Math.abs(j.y - i.y) < 3 && /^valor$/i.test(j.s)));
+    const carry = pend; pend = [];
+    if (head) { const dx = its.find(j => Math.abs(j.y - head.y) < 3 && /^(descri|hist|lan[cç])/i.test(j.s)); col = { x: head.x, vx: its.find(j => Math.abs(j.y - head.y) < 3 && /^valor$/i.test(j.s)).x, lo: dx ? dx.x - 5 : head.x + 20 }; }
+    if (!col) continue; /* página sem cabeçalho: segue as colunas da página anterior */
+    const vx = col.vx;
+    const body = head ? its.filter(i => i.y < head.y - 2) : its;
+    const anchors = body.filter(i => isDate(i.s) && i.x < col.x + 20).map(a => {
+      const row = body.filter(j => j !== a && Math.abs(j.y - a.y) < 2);
+      const vals = row.filter(j => isMoney(j.s) && j.x > vx - 40).sort((p, q) => p.x - q.x);
+      return { a, y: a.y, val: vals[0], id: (row.find(j => isNum(j.s)) || {}).s || "", lines: [] };
+    }).filter(r => r.val).sort((p, q) => q.y - p.y);
+    if (!anchors.length) continue;
+    const lo = col.lo, hi = Math.min(vx, ...body.filter(i => isNum(i.s) && anchors.some(r => Math.abs(r.y - i.y) < 2)).map(i => i.x)) - 2;
+    const desc = body.filter(i => i.x >= lo && i.x < hi && !isDate(i.s) && !isMoney(i.s) && !isNum(i.s) && i.y > anchors[anchors.length - 1].y - 60).sort((p, q) => q.y - p.y);
+    const groups = [];
+    for (const d of desc) { const g = groups[groups.length - 1]; if (g && g.bot - d.y < d.h * 2.1) { g.items.push(d); g.bot = d.y; } else groups.push({ top: d.y, bot: d.y, items: [d] }); }
+    for (const g of groups) {
+      const tol = g.items[0].h;
+      const own = anchors.filter(r => r.y <= g.top + tol && r.y >= g.bot - tol);
+      const txt = g.items.map(i => i.s).join(" ");
+      if (own.length) { own[0].lines.push(txt); continue; }
+      if (g.bot > anchors[0].y) { if (out.length) out[out.length - 1].extra.push(txt); }
+      else pend.push(txt);
+    }
+    for (const r of anchors) {
+      if (carry.length) r.lines.unshift(...carry.splice(0));
+      const [dd, mm, yy] = r.a.s.split(/[-\/.]/), v = parseMoney(r.val.s.replace(/\s*C$/i, "").replace(/\s*D$/i, "-"));
+      out.push({ date: `${yy}-${mm}-${dd}`, value: v, lines: r.lines, extra: [], id: r.id });
+    }
+  }
+  return out.map(r => {
+    const full = [...r.lines, ...r.extra].join(" ").replace(/\s+/g, " ").trim(), m = full.match(TIPOS);
+    const desc = (m ? `${m[2]} · ${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}` : full || "Lançamento").slice(0, 140);
+    return { date: r.date, value: r.value, desc, fid: r.id ? `${r.date}|${r.id}` : "" };
+  }).filter(r => isFinite(r.value) && r.value !== 0 && !/^saldo/i.test(r.desc));
 }
 const VALID_OUT = CATS.saida.map(c => c.k), VALID_IN = CATS.entrada.map(c => c.k);
 
@@ -3658,9 +3704,10 @@ ${list.slice(0, 60000)}`;
     try {
       if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
         say("Abrindo o PDF…", true);
-        const text = await pdfText(buf);
+        const { text, pages } = await pdfText(buf);
         if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
         raw = parseBankText(text);
+        if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
         if (!raw.length) {
         if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
         say("O Claude está lendo o extrato e separando os movimentos. Pode levar até um minuto…", true);

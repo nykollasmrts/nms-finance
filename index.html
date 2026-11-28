@@ -1269,6 +1269,45 @@ const store = {
     render();
   }
 };
+/* excluir todos os lançamentos da conta aberta (pessoa física ou empresa), com confirmação digitada */
+async function removeMany(kind, ids, onProgress){
+  let done = 0; const queue = ids.slice(), ok = new Set();
+  const worker = async () => { while (queue.length){ const id = queue.shift(); try { if (cols) await cols[kind].doc(id).delete(); ok.add(id); } catch {} done++; onProgress && onProgress(done); } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  state[kind] = state[kind].filter(x => !ok.has(x.id));
+  if (!cols) local.save();
+  render();
+  return ok.size;
+}
+function openDelAllTx(){
+  const todos = state.tx.filter(inCart), doMes = txOfMonth(state.ym);
+  const conta = state.tipo === "pj" ? "da empresa" : "da pessoa física";
+  const cart = state.tipo !== "pj" && state.cart && (state.carteiras || []).find(c => c.id === state.cart);
+  modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="delAllF" novalidate>
+    <h3>Excluir lançamentos</h3>
+    <p class="note">Isso apaga os lançamentos ${conta}${cart ? ` (${esc(cart.nome || "conta separada")})` : ""} de vez. <b>Não dá para desfazer.</b> Programações da agenda, bancos, cartões e as outras contas continuam como estão.</p>
+    ${doMes.length && doMes.length < todos.length ? `<div class="field"><label>O que apagar</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="da-esc" value="todos" checked style="width:18px;height:18px;flex:none;margin:0"> Todos os lançamentos, de todos os meses (${todos.length})</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="da-esc" value="mes" style="width:18px;height:18px;flex:none;margin:0"> Só os de ${esc(monthShort(state.ym))} (${doMes.length})</label>
+    </div>` : `<p class="note">Serão apagados <b>${todos.length} lançamentos</b>.</p>`}
+    <div class="field"><label for="da-conf">Para confirmar, digite EXCLUIR</label><input id="da-conf" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR"></div>
+    <p class="note" id="da-msg" hidden></p>
+    <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn danger" type="submit" id="da-ok" disabled>Excluir</button></div>
+  </form></div>`;
+  const f = document.getElementById("delAllF"), inp = document.getElementById("da-conf"), ok = document.getElementById("da-ok"), msg = document.getElementById("da-msg");
+  const pronto = () => inp.value.trim().toUpperCase() === "EXCLUIR";
+  inp.oninput = () => { ok.disabled = !pronto(); };
+  f.onsubmit = async e => {
+    e.preventDefault(); if (!pronto()) return;
+    const esc_ = (f.querySelector('input[name="da-esc"]:checked') || {}).value;
+    const ids = (esc_ === "mes" ? doMes : todos).map(t => t.id);
+    ok.disabled = true; inp.disabled = true; msg.hidden = false; msg.textContent = `Apagando 0 de ${ids.length}…`;
+    const n = await removeMany("tx", ids, d => { msg.textContent = `Apagando ${d} de ${ids.length}…`; });
+    close();
+    toast(n === ids.length ? `${n} lançamentos excluídos` : `${n} de ${ids.length} excluídos. Tente de novo para o restante.`);
+  };
+  setTimeout(() => inp.focus(), 50);
+}
 async function putMany(kind, docs, onProgress){
   let done = 0; const queue = docs.slice();
   const worker = async () => { while (queue.length){ const d = queue.shift(); await store.put(kind, d); done++; onProgress && onProgress(done); } };
@@ -3064,6 +3103,7 @@ function renderLanc(){
     ${renderParcelas()}
     ${renderCCResumo(ccList)}
     <section class="panel"><h2>${list.length} lançamentos <small><span class="pos">+${money(s.in)}</span> · <span class="neg">−${money(s.out)}</span></small></h2>
+    ${state.tx.some(inCart) ? `<div class="tools" style="justify-content:flex-end;margin:-4px 0 8px"><button class="btn small danger" data-act="delAllTx">Excluir todos os lançamentos</button></div>` : ""}
     ${list.length ? `<div class="list">${Object.entries(groups).map(([d,ts]) => {
         const ds = sums(ts);
         return `<div class="day"><span>${dayLabel(d)}</span><span class="num">${ds.out?"−"+money(ds.out):""}${ds.in?" +"+money(ds.in):""}</span></div>${ts.map(txRow).join("")}`; }).join("")}</div>`
@@ -3819,6 +3859,7 @@ document.addEventListener("click", async e => {
   else if (act === "diag") { if (window.NMS_DIAG && state.space === "nms") location.href = "diagnostico.html"; return; }
   else if (act === "prev" || act === "next") { state.ym = addMonths(state.ym, act==="prev"?-1:1); state.selDay = null; render(); }
   else if (act === "newTx") openForm("tx");
+  else if (act === "delAllTx") openDelAllTx();
   else if (act === "guiaOk") { try { localStorage.setItem("nms.guia.ok." + (state.space || "pessoal"), "1"); } catch {} render(); }
   else if (act === "newAg") openForm("ag", null, el.dataset.day ? {date: el.dataset.day} : null);
   else if (act === "cday") { state.selDay = el.dataset.day === state.selDay ? null : el.dataset.day; render(); }

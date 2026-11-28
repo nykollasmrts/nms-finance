@@ -3543,7 +3543,62 @@ function parseBankText(text){
   }
   return out;
 }
-const looksBankText = t => /\(\s*[+-]\s*\)/.test(t) && /\d{2}\/\d{2}\/\d{4}[ \t]+\d{1,6}[ \t]+/.test(t);
+/* extrato da Caixa ("Extrato por período"), em texto ou lido da imagem (OCR):
+   "28/11/2026 - 01:13:49 280113 DEB PIX QR COD DIN Flat Pay Sistemas **984.396/0*** 25,00 D 0,44 C" */
+const CAIXA_RE = /(\d{2})\/(\d{2})\/(\d{4})\s*-\s*(\d{2}:\d{2}(?::\d{2})?)\s+(\d{3,})\s+(.+?)\s+(\d[\d.]*,\d{2}|\d{3,})\s*([CD])\b(?:\s+(\d[\d.]*,?\d{2})\s*([CD])\b)?/;
+const looksCaixaText = t => /\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}:\d{2}(:\d{2})?\s+\d{3,}\s+\S.*\d,?\d{2}\s*[CD]\b/.test(t);
+function parseCaixaText(text){
+  const cents = s => { s = String(s).replace(/\./g, ""); return s.includes(",") ? parseFloat(s.replace(",", ".")) : parseInt(s, 10) / 100; }; /* o OCR às vezes perde a vírgula: "2544" = 25,44 */
+  const out = [];
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const m = line.match(CAIXA_RE); if (!m) continue;
+    const [, dd, mm, yy, hora, doc, body0, val, cd, saldo, scd] = m;
+    if (/^saldo\b/i.test(body0.trim())) continue;
+    /* tira o CPF/CNPJ mascarado (**984.396/0***) e o lixo que o OCR põe em volta dele */
+    let body = body0, cut = body.search(/\s+[^\s*]{1,4}\s+\d{3}\.\d{3}|\s+[*+]*\s*\d{3}\.\d{3}|\s+\S*\*/);
+    if (cut > 0) body = body.slice(0, cut);
+    body = body.replace(/\s+/g, " ").trim();
+    const words = body.split(" "), k = words.findIndex(w => /[a-zà-ú]/.test(w));
+    const tipo = (k > 0 ? words.slice(0, k) : words).join(" "), party = k > 0 ? words.slice(k).join(" ") : "";
+    const v = cents(val); if (!isFinite(v) || !v) continue;
+    out.push({ date: `${yy}-${mm}-${dd}`, value: cd === "D" ? -v : v, desc: (party ? `${party} · ${tipo}` : tipo).slice(0, 140), fid: `${yy}-${mm}-${dd}|${doc}|${hora}`, saldo: saldo ? (scd === "D" ? -1 : 1) * cents(saldo) : null });
+  }
+  /* confere pelo saldo de cada linha: se o OCR trocou um número do valor (ex.: 3 por 8), o saldo de antes e o de depois mostram o valor certo */
+  const ch = out.length > 1 && out[0].date > out[out.length - 1].date ? [...out].reverse() : out, c2 = x => Math.round(x * 100) / 100;
+  const ok = i => i > 0 && i < ch.length && ch[i].saldo != null && ch[i - 1].saldo != null && c2(ch[i].saldo - ch[i - 1].saldo) === c2(ch[i].value);
+  for (let i = 1; i < ch.length - 1; i++) {
+    if (ok(i) || ch[i].saldo == null || ch[i - 1].saldo == null || !ok(i - 1) || !ok(i + 1)) continue;
+    const exp = c2(ch[i].saldo - ch[i - 1].saldo);
+    if (exp && Math.sign(exp) === Math.sign(ch[i].value)) ch[i].value = exp;
+  }
+  return out.map(({ saldo, ...r }) => r);
+}
+/* PDF que é só imagem (print de tela): lê o texto com OCR no próprio navegador */
+let ocrReady = null;
+const OCR_CDN = "https://cdn.jsdelivr.net/npm/";
+function loadOCR(){
+  if (ocrReady) return ocrReady;
+  ocrReady = new Promise((ok, no) => { const el = document.createElement("script"); el.src = OCR_CDN + "tesseract.js@5.1.1/dist/tesseract.min.js"; el.onload = () => ok(window.Tesseract); el.onerror = () => { ocrReady = null; no(new Error("load")); }; document.head.appendChild(el); });
+  return ocrReady;
+}
+async function pdfOCR(buf, onPage){
+  const [lib, T] = await Promise.all([loadPdfJs(), loadOCR()]);
+  const doc = await lib.getDocument({ data: new Uint8Array(buf).slice(), isEvalSupported: false }).promise, n = Math.min(doc.numPages, 40);
+  const worker = await T.createWorker("por", 1, { workerPath: OCR_CDN + "tesseract.js@5.1.1/dist/worker.min.js", corePath: OCR_CDN + "tesseract.js-core@5.1.1", langPath: OCR_CDN + "@tesseract.js-data/por/4.0.0_best_int" });
+  let out = "";
+  try {
+    for (let p = 1; p <= n; p++) {
+      onPage && onPage(p, n);
+      const page = await doc.getPage(p), vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(4, Math.max(1, 2000 / vp0.width)) });
+      const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+      await page.render({ canvasContext: cx, viewport: vp }).promise;
+      out += (await worker.recognize(cv)).data.text + "\n";
+    }
+  } finally { worker.terminate(); }
+  return out;
+}
+const looksBankText = t => (/\(\s*[+-]\s*\)/.test(t) && /\d{2}\/\d{2}\/\d{4}[ \t]+\d{1,6}[ \t]+/.test(t)) || looksCaixaText(t);
 async function readXLSX(buf){
   const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), dec = new TextDecoder();
   let eocd = -1;
@@ -3604,7 +3659,7 @@ function loadPdfJs(){
 }
 async function pdfText(buf){
   const lib = await loadPdfJs();
-  const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const doc = await lib.getDocument({ data: new Uint8Array(buf).slice(), isEvalSupported: false }).promise;
   let out = ""; const pages = [];
   for (let p = 1; p <= Math.min(doc.numPages, 150); p++) {
     const page = await doc.getPage(p), tc = await page.getTextContent(), lines = new Map(), its = [];
@@ -3685,7 +3740,7 @@ function openImport(){
     <h3>Importar extrato bancário</h3>
     <div class="impSteps" id="steps"></div>
     <p class="note" id="intro">Baixe o extrato ou a fatura no app do banco e envie aqui. O NMS lê os movimentos, classifica cada um por categoria e reconhece pagamentos que já estão na sua agenda, marcando-os como pagos. Aceita <b>OFX</b> e <b>CSV</b> (todos os bancos) e <b>PDF</b> (lido pelo Claude).</p>
-    <div class="drop" id="drop" role="button" tabindex="0"><b>Escolher arquivo do extrato</b><small>ou arraste o arquivo para cá · OFX, CSV, Excel (XLSX/XLS) ou PDF</small></div><input id="file" class="vh" type="file">
+    <div class="drop" id="drop" role="button" tabindex="0"><b>Escolher arquivo do extrato</b><small>ou arraste o arquivo para cá · OFX, CSV, Excel (XLSX/XLS) ou PDF (também PDF em imagem)</small></div><input id="file" class="vh" type="file">
     <details class="pasteBox" id="pasteBox"><summary>O botão não abre no celular? Cole o extrato aqui</summary>
       <p class="note">Abra o arquivo do extrato (CSV ou OFX) no celular, toque em <b>Selecionar tudo</b> e <b>Copiar</b>, e cole abaixo. Também funciona colando linhas copiadas do internet banking, uma por linha com data, descrição e valor.</p>
       <textarea id="pasteTxt" rows="5" placeholder="Data;Descrição;Valor&#10;19/10/2026;IFOOD;-52,80&#10;20/10/2026;PIX RECEBIDO;350,00"></textarea>
@@ -3759,10 +3814,16 @@ ${list.slice(0, 60000)}`;
     try {
       if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
         say("Abrindo o PDF…", true);
-        const { text, pages } = await pdfText(buf);
-        if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
+        let { text, pages } = await pdfText(buf);
+        if (text.replace(/\s/g,"").length < 40) {
+          say("Esse PDF é uma imagem. Lendo o texto da imagem… pode levar alguns segundos por página.", true);
+          try { text = await pdfOCR(buf, (p, n) => say(`Lendo a imagem do extrato: página ${p} de ${n}…`, true)); pages = []; }
+          catch { throw { msg: "Esse PDF é uma imagem e não consegui ler o texto dele agora. Confira a internet e tente de novo, ou exporte o extrato em OFX ou CSV." }; }
+          if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
+        }
         raw = parseBankText(text);
         if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
+        if (!raw.length) raw = parseCaixaText(text);
         if (!raw.length) {
         if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
         say("O Claude está lendo o extrato e separando os movimentos. Pode levar até um minuto…", true);
@@ -3792,6 +3853,7 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
         if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
         raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
         if (!raw.length) raw = parseBankText(text);
+        if (!raw.length) raw = parseCaixaText(text);
       }
     } catch (e) {
       say(e?.msg || (e?.code === "cancelled" ? "" : e?.code === "not_granted" ? "Para ler PDF é preciso permitir que o NMS use o Claude. Ou exporte em OFX/CSV." : "Não consegui ler esse arquivo. Tente o formato OFX ou CSV do seu banco."));

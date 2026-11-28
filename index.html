@@ -596,6 +596,15 @@ body.corp .btn{font-weight:500}
 .bkFat small{color:var(--muted);font-size:12px}
 .bkNote{margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r)}
 .chip.bk{background:color-mix(in srgb, var(--k-bal) 14%, var(--surface));color:var(--k-bal)}
+/* v1.12.1: saldo geral com o saldo inicial das contas */
+.sgBox{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--k);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.sgMain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sgMain b{font-size:clamp(22px,4.5vw,28px);font-weight:600;color:var(--k)}
+.sgMain small{font-size:12px;color:var(--muted)}
+.sgContas{display:flex;flex-wrap:wrap;gap:8px;flex:1;justify-content:flex-end}
+.sgChip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;max-width:100%}
+.sgChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.sgContas{justify-content:flex-start}}
 /* v1.12: centro de custo e rateio de categorias */
 .chip.cc{background:color-mix(in srgb, var(--k-proj) 16%, var(--surface));color:var(--fg)}
 .chip.rt{background:var(--accent-soft);color:var(--fg)}
@@ -1340,7 +1349,7 @@ async function syncMember(){
 /* ---------- cálculos ---------- */
 const inCart = x => state.tipo === "pj" ? !x.carteira : (x.carteira || "") === (state.cart || ""); /* contas separadas (ticket etc.) são só da pessoa física */
 const txOfMonth = ym => state.tx.filter(t => t.date && ymOf(t.date) === ym && inCart(t));
-const cartSaldo = id => state.tx.reduce((a,t) => (t.carteira || "") === id ? a + (t.type === "entrada" ? 1 : -1) * (+t.amount||0) : a, 0);
+const cartSaldo = id => (id ? 0 : (state.bancos||[]).filter(b => b.tipo !== "cartao").reduce((a,b) => a + (+b.saldoIni||0), 0)) + state.tx.reduce((a,t) => (t.carteira || "") === id ? a + (t.type === "entrada" ? 1 : -1) * (+t.amount||0) : a, 0);
 /* rateio: uma nota pode ser dividida em várias categorias (t.rateio = [{cat, amount, sub?}]).
    Para somar por categoria, cada parte vira um item com o valor dela. Lançamentos antigos (só t.cat) seguem iguais. */
 const temRateio = t => Array.isArray(t && t.rateio) && t.rateio.length > 1;
@@ -1953,6 +1962,14 @@ function caixaAtual(){
   for (const r of state.trf || []) if (cards.has(r.para) && !cards.has(r.de)) s -= +r.amount || 0;
   return s;
 }
+/* saldo geral: dinheiro que existe hoje somando o saldo inicial das contas bancárias (v1.12.1) */
+function saldoGeralBox(){
+  const cs = contasBk(), total = caixaAtual(), neg = total < 0;
+  const ini = cs.reduce((a,b) => a + (+b.saldoIni||0), 0);
+  const chips = cs.length ? `<div class="sgContas">${cs.map(b => { const v = bkSaldo(b.id); return `<button class="sgChip" data-act="tab" data-tab="bancos" title="Ver ${esc(b.nome)}">${bkIco("conta",14)}<span>${esc(b.nome)}</span><b class="num" style="${v<0?"color:var(--k-out)":""}">${money(v)}</b></button>`; }).join("")}</div>` : "";
+  const sub = cs.length ? (ini ? `inclui ${money(ini)} de saldo inicial das contas` : "soma das contas bancárias") : "tudo o que entrou menos tudo o que saiu";
+  return `<section class="sgBox" style="--k:${neg?"var(--k-out)":"var(--k-bal)"}"><div class="sgMain"><span class="label">Saldo geral hoje</span><b class="num">${money(total)}</b><small>${sub}</small></div>${chips}</section>`;
+}
 function tipoToggle(){
   if (state.role === "master" || state.role === "admin") return `<span class="seg tom" role="group" aria-label="Conta"><button data-act="space" data-v="pessoal" aria-pressed="${state.space!=="nms"}">PF</button><button data-act="space" data-v="nms" aria-pressed="${state.space==="nms"}">PJ</button></span>`;
   if (state.space === "nms") return `<span class="chip ap">Empresa · PJ</span>`;
@@ -1976,6 +1993,7 @@ function renderPF(){
   const prox = pendWithin(7).filter(o => o.ag.type !== "entrada");
   const ring = taxa === null ? 0 : Math.max(0, Math.min(1, taxa));
   return `<div class="tools"><span class="note sp">Visão simples do seu dinheiro em ${monthName(ym)}.</span>${tipoToggle()}</div>
+  ${saldoGeralBox()}
   <section class="pfHero" style="--k:${sem}">
     <svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="${sem}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(ring*314.16).toFixed(1)} 314.16" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="ringV">${taxa === null ? "—" : pct(taxa)}</text><text x="60" y="76" text-anchor="middle" class="ringL">guardado</text></svg>
     <div class="pfMsg"><span class="alTag">Saúde do mês</span><b>${semT}</b><p>${semM}</p></div>
@@ -2155,7 +2173,7 @@ function renderPJ(){
   if (runway !== null) ins.push(`Com o caixa atual de ${money(caixa)}, a operação se sustenta por ${runway.toFixed(1).replace(".",",")} meses no ritmo médio de despesas.`);
   const resumo = `<section class="panel execSum"><h2>Resumo executivo <small>${monthName(ym)}</small></h2>${ins.length ? `<ol>${ins.map(t => `<li>${t}</li>`).join("")}</ol>` : `<p class="note">Sem movimentações suficientes no período para gerar o resumo.</p>`}</section>`;
   return `<div class="tools"><span class="note sp">Indicadores calculados a partir das movimentações e das contas a pagar e receber de ${monthName(ym)}.</span>${tipoToggle()}</div>
-    ${dre}${resumo}<div class="label secT">Indicadores-chave de desempenho</div>${kpis}<div class="grid2">${estr}${chartPanel}</div>${flow}${renderCCResumo(txOfMonth(ym), true)}`;
+    ${saldoGeralBox()}${dre}${resumo}<div class="label secT">Indicadores-chave de desempenho</div>${kpis}<div class="grid2">${estr}${chartPanel}</div>${flow}${renderCCResumo(txOfMonth(ym), true)}`;
 }
 
 
@@ -2973,7 +2991,7 @@ function renderPainel(){
     ${occ.length ? `<div class="agCards">${cards}</div>` : `<div class="empty">Tudo em dia. Nada pendente na agenda de ${monthName(state.ym)}.</div>`}
   </section>`;
 
-  return summary + renderAlerts() + agPanel + catPanel + histPanel;
+  return saldoGeralBox() + summary + renderAlerts() + agPanel + catPanel + histPanel;
 }
 
 function txRow(t){

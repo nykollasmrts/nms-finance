@@ -644,6 +644,14 @@ body.corp .btn{font-weight:500}
 .rtInfo.ok{color:var(--k-in)}
 .rtInfo.bad{color:var(--k-out)}
 .rtInfo button{margin-left:6px}
+.scrim2{z-index:60}
+.catIt{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.catIt .catNm{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.catIt .catNm small{color:var(--muted);font-size:12px}
+.catIt.off .catNm{color:var(--muted);text-decoration:line-through}
+.catNova summary{list-style:none;display:inline-flex;cursor:pointer}.catNova summary::-webkit-details-marker{display:none}
+.catNova[open] summary{display:none}.catNovaIn{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.subLst{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}.subX{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 0 0 4px}
+@media (max-width:520px){.catIt{grid-template-columns:auto minmax(0,1fr) auto auto}.catIt .chip{display:none}}
 .ccNew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 .ccLst{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
 .ccIt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
@@ -1117,7 +1125,9 @@ const SUBS = {
   "Outras entradas": [["Empréstimo recebido","emprestimo"],["Saldo inicial","saldo inicial"],["Diversas","diversa"]],
 };
 const SUB_RE = {}; for (const [k, l] of Object.entries(SUBS)) SUB_RE[k] = l.map(([n, re]) => [n, new RegExp(re)]);
-const subsOf = cat => state.tipo === "pj" ? [] : (SUBS[cat] || []).map(x => x[0]);
+/* subcategorias: as prontas (só pessoa física) + as criadas pelo usuário (state.subsP[tipo][categoria]) */
+const subsMeus = cat => ((state.subsP || {})[state.tipo] || {})[cat] || [];
+const subsOf = cat => { const base = state.tipo === "pj" ? [] : (SUBS[cat] || []).map(x => x[0]); return [...base, ...subsMeus(cat).filter(n => !base.includes(n))]; };
 const guessSub = (cat, desc) => { if (state.tipo === "pj") return ""; const t = plain(desc); if (!t) return ""; for (const [n, re] of SUB_RE[cat] || []) if (re.test(t)) return n; return ""; };
 const FOOD = ["Mercado","Restaurante","Delivery","Padaria e lanches"];
 const PF_CATS = { saida: CATS.saida.slice(), entrada: CATS.entrada.slice() };
@@ -1150,9 +1160,13 @@ const PJ_RULES = [
   [/consultor|freela|terceiriz|cinegraf|editor|fot[oó]graf|locu[cç]/i, "Serviços terceirizados"],
   [/computador|notebook|m[aá]quina|equipament|mobili|kabum|dell|apple store/i, "Equipamentos e investimentos"],
 ];
+let catsPRef = () => [];
+const catsMeus = tipo => catsPRef().filter(c => (c.tipo || "pf") === tipo);
 function applyTipo(t){
   const src = t === "pj" ? PJ_CATS : PF_CATS;
-  CATS.saida.splice(0, CATS.saida.length, ...src.saida); CATS.entrada.splice(0, CATS.entrada.length, ...src.entrada);
+  /* categorias criadas pelo usuário (state.catsP) entram no fim da lista do tipo de conta; as ocultas ficam de fora */
+  const meus = type => catsMeus(t).filter(c => c.type === type && !c.inativo);
+  CATS.saida.splice(0, CATS.saida.length, ...src.saida, ...meus("saida")); CATS.entrada.splice(0, CATS.entrada.length, ...src.entrada, ...meus("entrada"));
   if (typeof VALID_OUT !== "undefined") { VALID_OUT.splice(0, VALID_OUT.length, ...CATS.saida.map(c => c.k)); VALID_IN.splice(0, VALID_IN.length, ...CATS.entrada.map(c => c.k)); }
 }
 /* aprendizado: cada descrição (sem números e palavras genéricas) guarda a categoria e a subcategoria escolhidas,
@@ -1170,10 +1184,10 @@ async function learn(pairs){
   await saveBase();
 }
 async function saveBase(){
-  const body = { regras: state.regras, limites: state.limites, vigias: state.vigias, tom: state.tom, tipo: state.tipo, carteiras: state.carteiras || [], bancos: state.bancos || [], ccs: state.ccs || [], ...(state.senhaHash ? { senhaHash: state.senhaHash } : {}) };
+  const body = { regras: state.regras, limites: state.limites, vigias: state.vigias, tom: state.tom, tipo: state.tipo, carteiras: state.carteiras || [], bancos: state.bancos || [], ccs: state.ccs || [], catsP: state.catsP || [], subsP: state.subsP || {}, ...(state.senhaHash ? { senhaHash: state.senhaHash } : {}) };
   if (baseDoc) await baseDoc.set(body); else local.save();
 }
-const catInfo = k => [...CATS.saida, ...CATS.entrada].find(c => c.k === k) || [...PF_CATS.saida, ...PF_CATS.entrada, ...PJ_CATS.saida, ...PJ_CATS.entrada].find(c => c.k === k) || {k, c:"--c9"};
+const catInfo = k => [...CATS.saida, ...CATS.entrada].find(c => c.k === k) || [...PF_CATS.saida, ...PF_CATS.entrada, ...PJ_CATS.saida, ...PJ_CATS.entrada].find(c => c.k === k) || catsPRef().find(c => c.k === k) || {k, c:"--c9"};
 const catColor = k => `var(${catInfo(k).c})`;
 // dicionário de palavras (descrição normalizada: minúsculas, sem acento). A ordem importa: o mais específico vem antes.
 const RULES = [
@@ -1246,6 +1260,7 @@ function learnedOf(desc, type, hist){
 const guessCat = (desc, type, hist) => {
   const learned = learnedOf(desc, type, hist);
   if (learned) return learned.c;
+  const minha = catPorPalavra(desc, type); if (minha) return minha;
   if (state.tipo === "pj") {
     if (type === "entrada") return /servi|consult|honor|projeto|contrato|mensalidade/i.test(desc) ? "Prestação de serviços" : /rendiment|estorno|reembolso|juros/i.test(desc) ? "Outras receitas" : "Vendas de produtos";
     for (const [re, k] of PJ_RULES) if (re.test(desc)) return k;
@@ -1286,7 +1301,8 @@ const parseMoney = s => {
 const toast = (msg, kind) => { const t = document.getElementById("toast"); t.textContent = msg; t.className = "toast" + (kind ? " " + kind : ""); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, kind ? 5200 : 2600); };
 
 /* ---------- armazenamento ---------- */
-const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
+const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], catsP: [], subsP: {}, fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
+catsPRef = () => state.catsP || [];
 const LS = "meucaixa.v1";
 const LOCAL_SEED = {"pessoal": {"tx": [{"amount": 1400, "cat": "Moradia", "createdAt": 13, "date": "2026-10-10", "desc": "Aluguel", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-aluguel-2026-10"}, {"amount": 119.9, "cat": "Contas e assinaturas", "createdAt": 14, "date": "2026-10-15", "desc": "Internet", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-internet-2026-10"}, {"amount": 5200, "cat": "Salário", "createdAt": 1, "date": "2026-10-05", "desc": "Salário", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-01"}, {"amount": 584.37, "cat": "Mercado", "createdAt": 2, "date": "2026-10-06", "desc": "Supermercado do mês", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-02"}, {"amount": 48.9, "cat": "Delivery", "createdAt": 3, "date": "2026-10-08", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-03"}, {"amount": 96.5, "cat": "Restaurante", "createdAt": 4, "date": "2026-10-11", "desc": "Almoço de domingo", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-04"}, {"amount": 200, "cat": "Transporte", "createdAt": 5, "date": "2026-10-13", "desc": "Posto de combustível", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-05"}, {"amount": 31.4, "cat": "Padaria e lanches", "createdAt": 6, "date": "2026-10-14", "desc": "Padaria", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-06"}, {"amount": 289.9, "cat": "Compras", "createdAt": 7, "date": "2026-10-16", "desc": "Compras online", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-07"}, {"amount": 72.3, "cat": "Delivery", "createdAt": 8, "date": "2026-10-17", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-08"}, {"amount": 138.6, "cat": "Saúde", "createdAt": 9, "date": "2026-10-18", "desc": "Farmácia", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-09"}, {"amount": 120, "cat": "Lazer", "createdAt": 10, "date": "2026-10-19", "desc": "Cinema", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-10"}, {"amount": 650, "cat": "Freelas e extras", "createdAt": 11, "date": "2026-10-20", "desc": "Edição de vídeo", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-11"}, {"amount": 212.15, "cat": "Mercado", "createdAt": 12, "date": "2026-10-20", "desc": "Feira e hortifrúti", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-12"}, {"amount": 39.9, "cat": "Delivery", "createdAt": 15, "date": "2026-10-12", "desc": "IFD*PIZZARIA BELLA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-13"}, {"amount": 58, "cat": "Delivery", "createdAt": 16, "date": "2026-10-15", "desc": "IFD*SUSHI DA CASA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-14"}, {"amount": 44.5, "cat": "Delivery", "createdAt": 17, "date": "2026-10-20", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-15"}], "ag": [{"amount": 1400, "ate": "", "cat": "Moradia", "createdAt": 1, "date": "2026-10-10", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel", "type": "saida", "id": "exa-aluguel"}, {"amount": 820, "ate": "", "cat": "Outros gastos", "createdAt": 9, "date": "2026-10-31", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Fatura do cartão", "type": "saida", "id": "exa-cartao"}, {"amount": 69.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 3, "date": "2026-10-18", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Plano de celular", "type": "saida", "id": "exa-celular"}, {"amount": 230, "ate": "", "cat": "Moradia", "createdAt": 4, "date": "2026-10-23", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Conta de energia", "type": "saida", "id": "exa-energia"}, {"amount": 650, "ate": "", "cat": "Compras", "createdAt": 7, "date": "2026-10-29", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Microfone de lapela para gravações", "type": "saida", "id": "exa-equip"}, {"amount": 380, "ate": "", "cat": "Educação", "createdAt": 6, "date": "2026-10-27", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Mensalidade da escolinha", "type": "saida", "id": "exa-escola"}, {"amount": 450, "ate": "", "cat": "Mercado", "createdAt": 5, "date": "2026-10-24", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Mercado da quinzena", "type": "saida", "id": "exa-feira"}, {"amount": 900, "ate": "", "cat": "Freelas e extras", "createdAt": 8, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pagamento de freela previsto", "type": "entrada", "id": "exa-freela"}, {"amount": 119.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 2, "date": "2026-10-15", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Internet", "type": "saida", "id": "exa-internet"}], "tipo": "pf", "tom": "normal", "vigias": [{"termo": "iFood", "limite": 200, "vezes": 4}]}, "nms": {"tx": [{"amount": 8500, "cat": "Prestação de serviços", "createdAt": 1, "date": "2026-09-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-01"}, {"amount": 3200, "cat": "Prestação de serviços", "createdAt": 2, "date": "2026-09-18", "desc": "Edição de VT institucional", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-02"}, {"amount": 702, "cat": "Impostos e taxas", "createdAt": 3, "date": "2026-09-20", "desc": "DAS Simples Nacional", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-03"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 4, "date": "2026-09-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-04"}, {"amount": 1900, "cat": "Serviços terceirizados", "createdAt": 5, "date": "2026-09-12", "desc": "Cinegrafista freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-05"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 6, "date": "2026-09-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-06"}, {"amount": 420, "cat": "Comissões e fretes", "createdAt": 7, "date": "2026-09-22", "desc": "Deslocamento e fretes de equipamento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-07"}, {"amount": 8500, "cat": "Prestação de serviços", "createdAt": 8, "date": "2026-10-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-08"}, {"amount": 4600, "cat": "Prestação de serviços", "createdAt": 9, "date": "2026-10-14", "desc": "Cobertura de evento corporativo", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-09"}, {"amount": 1350, "cat": "Vendas de produtos", "createdAt": 10, "date": "2026-10-17", "desc": "Venda de pacote de imagens", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-10"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 11, "date": "2026-10-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-11"}, {"amount": 2400, "cat": "Serviços terceirizados", "createdAt": 12, "date": "2026-10-15", "desc": "Cinegrafista e editor freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-12"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 13, "date": "2026-10-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-13"}, {"amount": 650, "cat": "Comissões e fretes", "createdAt": 14, "date": "2026-10-14", "desc": "Fretes e deslocamento do evento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-14"}, {"amount": 480, "cat": "Marketing", "createdAt": 15, "date": "2026-10-08", "desc": "Meta Ads – anúncios", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-15"}, {"amount": 3890, "cat": "Equipamentos e investimentos", "createdAt": 16, "date": "2026-10-11", "desc": "Câmera e lente", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-16"}, {"amount": 39.9, "cat": "Tarifas bancárias", "createdAt": 17, "date": "2026-10-02", "desc": "Cesta de serviços PJ", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-17"}], "ag": [{"amount": 1200, "ate": "", "cat": "Aluguel e estrutura", "createdAt": 2, "date": "2026-10-25", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel do estúdio", "type": "saida", "id": "pja-aluguel", "forn": "f-imob", "forma": "Boleto"}, {"amount": 2800, "ate": "", "cat": "Prestação de serviços", "createdAt": 4, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Vídeo da campanha de verão", "type": "entrada", "id": "pja-cliente", "cli": "c-pulsar", "forma": "Pix", "doc": "000187"}, {"amount": 350, "ate": "", "cat": "Contabilidade e jurídico", "createdAt": 3, "date": "2026-10-28", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Honorários contábeis", "type": "saida", "id": "pja-contador", "forn": "f-contab", "forma": "Pix"}, {"amount": 8500, "ate": "", "cat": "Prestação de serviços", "createdAt": 5, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Contrato mensal – produção", "type": "entrada", "id": "pja-contrato", "cli": "c-vida", "forma": "Transferência", "doc": "000188"}, {"amount": 868, "ate": "", "cat": "Impostos e taxas", "createdAt": 1, "date": "2026-10-20", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "DAS Simples Nacional", "type": "saida", "id": "pja-das", "forn": "f-receita", "forma": "Boleto"}, {"amount": 3000, "ate": "", "cat": "Folha e pró-labore", "createdAt": 6, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pró-labore", "type": "saida", "id": "pja-prolabore"}, {"id": "pja-lente1", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (1/2)", "date": "2026-10-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 7, "exemplo": true}, {"id": "pja-lente2", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (2/2)", "date": "2026-11-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 8, "exemplo": true}, {"id": "pja-feira", "type": "entrada", "amount": 3600, "cat": "Prestação de serviços", "title": "Cobertura do evento de negócios", "date": "2026-10-16", "rec": "unica", "ate": "", "pulados": {}, "cli": "c-feira", "forma": "Boleto", "doc": "000185", "createdAt": 9, "exemplo": true}], "forn": [{"id": "f-imob", "nome": "Imobiliária Centro Sul", "documento": "12.345.678/0001-90", "telefone": "(62) 3333-1000", "email": "financeiro@centrosul.exemplo", "categoria": "Aluguel e estrutura", "obs": "Boleto enviado todo dia 15", "exemplo": true}, {"id": "f-contab", "nome": "Contábil Prime", "documento": "23.456.789/0001-01", "telefone": "(62) 98888-2000", "email": "atendimento@contabilprime.exemplo", "categoria": "Contabilidade e jurídico", "obs": "Pix no CNPJ", "exemplo": true}, {"id": "f-receita", "nome": "Receita Federal (Simples Nacional)", "documento": "", "telefone": "", "email": "", "categoria": "Impostos e taxas", "obs": "DAS vence todo dia 20", "exemplo": true}, {"id": "f-foto", "nome": "Locadora FotoCine", "documento": "34.567.890/0001-12", "telefone": "(62) 97777-3000", "email": "locacao@fotocine.exemplo", "categoria": "Fornecedores e insumos", "obs": "Aluguel de lentes e iluminação", "exemplo": true}], "cli": [{"id": "c-pulsar", "nome": "Agência Pulsar", "documento": "45.678.901/0001-23", "telefone": "(62) 96666-4000", "email": "producao@pulsar.exemplo", "categoria": "Prestação de serviços", "obs": "Paga em até 15 dias após a entrega", "exemplo": true}, {"id": "c-vida", "nome": "Rede Vida Saúde", "documento": "56.789.012/0001-34", "telefone": "(62) 95555-5000", "email": "marketing@redevida.exemplo", "categoria": "Prestação de serviços", "obs": "Contrato mensal de produção de vídeos", "exemplo": true}, {"id": "c-feira", "nome": "Feira Goiana de Negócios", "documento": "67.890.123/0001-45", "telefone": "", "email": "eventos@feiragoiana.exemplo", "categoria": "Prestação de serviços", "obs": "Cobertura de eventos", "exemplo": true}], "tipo": "pj", "tom": "normal", "vigias": []}};
 const lsKey = () => LS + "." + (state.space || "pessoal");
@@ -1305,9 +1321,9 @@ const local = {
         localStorage.setItem(lsKey(), JSON.stringify({ ...d })); localStorage.setItem(lsKey() + ".limpo", "1");
       }
     } catch {}
-    return {tx:d.tx||[], ag:d.ag||[], forn:d.forn||[], cli:d.cli||[], trf:d.trf||[], bancos:d.bancos, ccs:d.ccs, regras:d.regras||{}, limites:d.limites||{}, vigias:d.vigias, tom:d.tom, tipo:d.tipo, carteiras:d.carteiras};
+    return {tx:d.tx||[], ag:d.ag||[], forn:d.forn||[], cli:d.cli||[], trf:d.trf||[], bancos:d.bancos, ccs:d.ccs, catsP:d.catsP, subsP:d.subsP, regras:d.regras||{}, limites:d.limites||{}, vigias:d.vigias, tom:d.tom, tipo:d.tipo, carteiras:d.carteiras};
   },
-  save(){ try { localStorage.setItem(lsKey(), JSON.stringify({tx:state.tx, ag:state.ag, forn:state.forn, cli:state.cli, trf:state.trf, bancos:state.bancos, ccs:state.ccs, regras:state.regras, limites:state.limites, vigias:state.vigias, tom:state.tom, tipo:state.tipo, carteiras:state.carteiras})); } catch {} }
+  save(){ try { localStorage.setItem(lsKey(), JSON.stringify({tx:state.tx, ag:state.ag, forn:state.forn, cli:state.cli, trf:state.trf, bancos:state.bancos, ccs:state.ccs, catsP:state.catsP, subsP:state.subsP, regras:state.regras, limites:state.limites, vigias:state.vigias, tom:state.tom, tipo:state.tipo, carteiras:state.carteiras})); } catch {} }
 };
 let cols = null, baseDoc = null, sampleFn = null;
 
@@ -1439,7 +1455,7 @@ async function putMany(kind, docs, onProgress){
 }
 
 let dbRef = null, userRef = null, unsubs = [], memberPath = null;
-const applyBase = (b, space) => { state.regras = b.regras || {}; state.limites = b.limites || {}; if (Array.isArray(b.vigias)) state.vigias = b.vigias; else state.vigias = [{ termo:"iFood", limite:200, vezes:4 }]; state.tom = b.tom || "normal"; state.senhaHash = b.senhaHash || null; state.carteiras = Array.isArray(b.carteiras) ? b.carteiras : []; state.bancos = Array.isArray(b.bancos) ? b.bancos : []; state.ccs = Array.isArray(b.ccs) ? b.ccs : []; if (state.fcc && state.fcc !== "__sem" && !state.ccs.some(c => c.id === state.fcc)) state.fcc = ""; if (state.bkSel && !state.bancos.some(x => x.id === state.bkSel)) state.bkSel = null; if (state.cart && !state.carteiras.some(c => c.id === state.cart)) state.cart = ""; state.tipo = b.tipo === "pj" || (!b.tipo && (space === "nms" || (space !== "nms" && state.profileTipo === "pj"))) ? "pj" : "pf"; applyTipo(state.tipo);
+const applyBase = (b, space) => { state.regras = b.regras || {}; state.limites = b.limites || {}; if (Array.isArray(b.vigias)) state.vigias = b.vigias; else state.vigias = [{ termo:"iFood", limite:200, vezes:4 }]; state.tom = b.tom || "normal"; state.senhaHash = b.senhaHash || null; state.carteiras = Array.isArray(b.carteiras) ? b.carteiras : []; state.bancos = Array.isArray(b.bancos) ? b.bancos : []; state.ccs = Array.isArray(b.ccs) ? b.ccs : []; state.catsP = Array.isArray(b.catsP) ? b.catsP : []; state.subsP = b.subsP && typeof b.subsP === "object" ? b.subsP : {}; if (state.fcc && state.fcc !== "__sem" && !state.ccs.some(c => c.id === state.fcc)) state.fcc = ""; if (state.bkSel && !state.bancos.some(x => x.id === state.bkSel)) state.bkSel = null; if (state.cart && !state.carteiras.some(c => c.id === state.cart)) state.cart = ""; state.tipo = b.tipo === "pj" || (!b.tipo && (space === "nms" || (space !== "nms" && state.profileTipo === "pj"))) ? "pj" : "pf"; applyTipo(state.tipo);
   /* o vigia padrão do iFood é coisa de pessoa física: na empresa ele não aparece */
   if (state.tipo === "pj") state.vigias = state.vigias.filter(v => !(/^ifood$/i.test(v.termo || "") && +v.limite === 200 && +v.vezes === 4)); };
 async function boot(){
@@ -3313,6 +3329,7 @@ function renderLanc(){
       <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}</select>
       ${subOpts.length || state.fsub ? `<select class="search" id="fsub" aria-label="Filtrar por subcategoria"><option value="">Todas as subcategorias</option>${subOpts.map(n => `<option ${state.fsub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__sem" ${state.fsub === "__sem" ? "selected" : ""}>Sem subcategoria</option></select>` : ""}
       ${CCS().length ? `<select class="search" id="fcc" aria-label="Filtrar por centro de custo"><option value="">Todos os centros de custo</option>${CCS().map(c => `<option value="${esc(c.id)}" ${state.fcc === c.id ? "selected" : ""}>${esc(c.nome)}${c.inativo ? " (encerrado)" : ""}</option>`).join("")}<option value="__sem" ${state.fcc === "__sem" ? "selected" : ""}>Sem centro de custo</option></select>` : `<button class="btn" data-act="ccMan">Centros de custo</button>`}
+      <button class="btn" data-act="catMan">Categorias</button>
       ${filtrando ? `<button class="btn" data-act="fltClear">Limpar filtros</button>` : ""}
       <button class="btn primary" data-act="newTx">+ Lançamento</button>
     </div>
@@ -3524,12 +3541,140 @@ function openCCs(){
 /* ---------- formulários ---------- */
 const modal = document.getElementById("modal");
 const close = () => { modal.innerHTML = ""; };
-function catOptions(type, sel){
+function catOptions(type, sel, novo = true){
   const list = type === "entrada" ? CATS.entrada : CATS.saida, o = c => `<option ${c.k===sel?"selected":""}>${esc(c.k)}</option>`;
   const extra = sel && !list.some(c => c.k === sel) ? `<option selected>${esc(sel)}</option>` : "";
-  if (!list.some(c => c.g)) return extra + list.map(o).join("");
+  const fim = novo ? novaCatOpt(type) : "";
+  if (!list.some(c => c.g)) return extra + list.map(o).join("") + fim;
   const groups = [...new Set(list.map(c => c.g || "Outros"))];
-  return extra + groups.map(g => `<optgroup label="${esc(g)}">${list.filter(c => (c.g || "Outros") === g).map(o).join("")}</optgroup>`).join("");
+  return extra + groups.map(g => `<optgroup label="${esc(g)}">${list.filter(c => (c.g || "Outros") === g).map(o).join("")}</optgroup>`).join("") + fim;
+}
+/* ---------- categorias e subcategorias criadas pelo usuário (v1.16.0) ----------
+   Ficam na configuração da conta (state.catsP e state.subsP), como os centros de custo. Todo usuário pode criar as suas;
+   numa conta de empresa compartilhada, todos da empresa veem as mesmas. */
+const novaCatOpt = type => `<option value="__novaCat:${type === "entrada" ? "entrada" : "saida"}">+ Criar nova categoria…</option>`;
+const NOVA_SUB = "__novaSub";
+const PJ_LINHAS = { saida: [["csp","Custos dos serviços e produtos","var"],["com","Despesas comerciais (vendas, comissões, marketing)","var"],["ded","Impostos sobre as vendas","imp"],["pes","Despesas com pessoal","fix"],["adm","Despesas administrativas","fix"],["fin","Despesas financeiras (juros, tarifas)","fix"],["capex","Investimentos (equipamentos, máquinas)","inv"]],
+  entrada: [["rec","Receita da empresa (vendas e serviços)"],["recfin","Outras receitas (rendimentos, estornos)"]] };
+const PJ_G = { csp:"Custos dos serviços e produtos", com:"Despesas comerciais", ded:"Deduções da receita", pes:"Despesas com pessoal", adm:"Despesas administrativas", fin:"Despesas financeiras", capex:"Investimentos (CAPEX)" };
+const MINHAS = "Minhas categorias";
+const gruposDe = type => [...new Set((type === "entrada" ? PF_CATS.entrada : PF_CATS.saida).map(c => c.g).filter(Boolean))];
+const todasCats = () => [...PF_CATS.saida, ...PF_CATS.entrada, ...PJ_CATS.saida, ...PJ_CATS.entrada, ...catsPRef()];
+const usoCat = k => state.tx.filter(t => partsOf(t).some(p => p.cat === k)).length + state.ag.filter(a => a.cat === k || (a.rateio || []).some(p => p.cat === k)).length;
+const catPorPalavra = (desc, type) => { const t = plain(desc); if (!t) return ""; for (const c of catsMeus(state.tipo)) { if (c.inativo || c.type !== (type === "entrada" ? "entrada" : "saida") || !c.pal) continue; if (c.pal.split(",").map(w => plain(w).trim()).some(w => w.length >= 3 && t.includes(w))) return c.k; } return ""; };
+/* cria a categoria e salva; devolve o nome (ou lança erro com a mensagem para mostrar) */
+async function criaCat({ nome, type, g, d, pal }){
+  nome = String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (nome.length < 2) throw new Error("Digite o nome da categoria.");
+  const ja = [...CATS.saida, ...CATS.entrada, ...catsMeus(state.tipo)].find(c => plain(c.k) === plain(nome));
+  if (ja) throw new Error(ja.inativo ? `Já existe a categoria "${ja.k}", que está oculta. Mostre ela de novo em Categorias.` : `Já existe a categoria "${ja.k}".`);
+  const pj = state.tipo === "pj", cor = "--c" + (1 + (catsPRef().length * 5) % 16);
+  const c = { k: nome, type, tipo: state.tipo, c: cor, createdAt: Date.now() };
+  if (pj) { const ln = PJ_LINHAS[type].find(x => x[0] === d) || PJ_LINHAS[type][type === "entrada" ? 0 : 4]; c.d = ln[0]; if (ln[2]) c.t = ln[2]; if (PJ_G[ln[0]]) c.g = PJ_G[ln[0]]; }
+  else c.g = g || MINHAS;
+  if (pal && pal.trim()) c.pal = pal.trim().slice(0, 200);
+  const prev = state.catsP; state.catsP = [...catsPRef(), c]; applyTipo(state.tipo);
+  try { await saveBase(); } catch (e) { state.catsP = prev; applyTipo(state.tipo); throw new Error("Não foi possível salvar agora. Verifique a conexão."); }
+  return nome;
+}
+async function criaSub(cat, nome){
+  nome = String(nome || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (nome.length < 2) throw new Error("Digite o nome da subcategoria.");
+  if (subsOf(cat).some(n => plain(n) === plain(nome))) throw new Error(`"${cat}" já tem essa subcategoria.`);
+  const prev = state.subsP, tp = state.tipo, mine = { ...((prev || {})[tp] || {}) };
+  mine[cat] = [...(mine[cat] || []), nome]; state.subsP = { ...(prev || {}), [tp]: mine };
+  try { await saveBase(); } catch { state.subsP = prev; throw new Error("Não foi possível salvar agora. Verifique a conexão."); }
+  return nome;
+}
+/* campos do formulário de categoria nova (usados na janelinha rápida e na tela Categorias) */
+function catCampos(px, type){
+  const pj = state.tipo === "pj";
+  return `<div class="field"><label for="${px}-nome">Nome da categoria</label><input id="${px}-nome" maxlength="40" placeholder="${type === "entrada" ? (pj ? "Ex.: Consultorias, Mensalidades" : "Ex.: Vendas de bolo, Aulas particulares") : (pj ? "Ex.: Frota, Software de gestão" : "Ex.: Igreja, Cursos de música, Moto")}"></div>
+    ${pj ? `<div class="field"><label for="${px}-d">Onde entra no resultado (DRE)</label><select id="${px}-d">${PJ_LINHAS[type].map((x, i) => `<option value="${x[0]}" ${(type === "entrada" ? i === 0 : x[0] === "adm") ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select></div>`
+      : `<div class="field"><label for="${px}-g">Grupo</label><select id="${px}-g"><option>${MINHAS}</option>${gruposDe(type).map(g => `<option>${esc(g)}</option>`).join("")}</select></div>`}
+    <div class="field"><label for="${px}-pal">Palavras que ajudam a reconhecer <span class="opt">opcional</span></label><input id="${px}-pal" maxlength="200" placeholder="Ex.: paroquia, dizimo (separe por vírgula)"><small class="catHelp">Se a descrição tiver uma dessas palavras, o NMS já escolhe esta categoria na importação do extrato e nos lançamentos.</small></div>`;
+}
+const catLer = (root, px, type) => ({ nome: root.querySelector(`#${px}-nome`).value, type, g: root.querySelector(`#${px}-g`)?.value, d: root.querySelector(`#${px}-d`)?.value, pal: root.querySelector(`#${px}-pal`).value });
+/* janelinha por cima de qualquer tela (abre sobre o formulário sem perder o que já foi digitado) */
+function miniSheet(html, onOk){
+  return new Promise(res => {
+    const w = document.createElement("div"); w.className = "scrim scrim2";
+    w.innerHTML = `<form class="sheet" novalidate>${html}<p class="note" data-err hidden style="color:var(--k-out)"></p><div class="actions"><span class="sp"></span><button type="button" class="btn" data-x>Cancelar</button><button class="btn primary" type="submit">Criar</button></div></form>`;
+    const fim = v => { w.remove(); res(v); };
+    w.addEventListener("click", e => { e.stopPropagation(); if (e.target === w || e.target.closest("[data-x]")) fim(null); });
+    w.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); fim(null); } });
+    w.querySelector("form").onsubmit = async e => { e.preventDefault(); e.stopPropagation(); const err = w.querySelector("[data-err]"), b = w.querySelector("[type=submit]"); b.disabled = true;
+      try { fim(await onOk(w)); } catch (x) { err.hidden = false; err.textContent = x.message || "Não foi possível criar."; b.disabled = false; } };
+    document.body.appendChild(w); const f = w.querySelector("input"); if (f) f.focus();
+  });
+}
+const pedeCat = type => miniSheet(`<h3>Nova categoria de ${type === "entrada" ? L("entrada", "receita") : L("saída", "despesa")}</h3>${catCampos("nc", type)}`, w => criaCat(catLer(w, "nc", type)));
+const pedeSub = cat => miniSheet(`<h3>Nova subcategoria</h3><p class="note" style="margin:0">Dentro de <b>${esc(cat)}</b>.</p><div class="field"><label for="ns-nome">Nome da subcategoria</label><input id="ns-nome" maxlength="40" placeholder="Ex.: Feira, Farmácia, Uber"></div>`, w => criaSub(cat, w.querySelector("#ns-nome").value).then(n => (toast(`Subcategoria "${n}" criada`), n)));
+/* qualquer lista de categorias com "+ Criar nova categoria…": abre a janelinha e já deixa a nova escolhida */
+document.addEventListener("focusin", e => { if (e.target.tagName === "SELECT") e.target.dataset.prev = e.target.value; }, true);
+document.addEventListener("change", async e => {
+  const s = e.target; if (s.tagName !== "SELECT") return;
+  const v = s.value || "";
+  if (!v.startsWith("__novaCat:") && v !== NOVA_SUB) { s.dataset.prev = v; return; }
+  e.stopImmediatePropagation();
+  const volta = () => { s.value = s.dataset.prev || ""; if (s.value !== s.dataset.prev) s.selectedIndex = 0; };
+  if (v === NOVA_SUB) {
+    const cat = s.dataset.cat, n = cat ? await pedeSub(cat) : null;
+    if (!n) return volta();
+    const o = document.createElement("option"); o.textContent = n; s.insertBefore(o, s.querySelector(`option[value="${NOVA_SUB}"]`)); s.value = n; s.dataset.prev = n;
+    s.dispatchEvent(new Event("change", { bubbles: true })); return;
+  }
+  const type = v.slice(10), n = await pedeCat(type);
+  if (!n) return volta();
+  toast(`Categoria "${n}" criada`);
+  /* atualiza todas as listas abertas desse tipo (formulário, rateio, importação), mantendo o que cada uma tinha escolhido */
+  document.querySelectorAll("select").forEach(x => { if (x === s || !x.querySelector(`option[value="__novaCat:${type}"]`) || x.querySelector('option[value^="@sub:"]')) return; const cur = x.value; x.innerHTML = catOptions(type, cur); x.value = cur; });
+  const cof = [...s.querySelectorAll("optgroup, option")].filter(o => o.matches('option[value^="@sub:"]') || (o.tagName === "OPTGROUP" && o.querySelector('option[value^="@sub:"]')));
+  const cofHTML = cof.filter(o => o.tagName === "OPTGROUP" || !o.closest("optgroup")).map(o => o.outerHTML).join("");
+  s.innerHTML = catOptions(type, n, !cofHTML) + (cofHTML ? cofHTML + novaCatOpt(type) : "");
+  s.value = n; s.dataset.prev = n;
+  s.dispatchEvent(new Event("change", { bubbles: true }));
+  if (state.tab === "lancamentos" && !document.querySelector("#modal .scrim")) render();
+}, true);
+/* tela Categorias: criar, ocultar, excluir (se não tiver lançamentos) e subcategorias */
+function openCats(tipoIni){
+  let type = tipoIni === "entrada" ? "entrada" : "saida", subCat = "";
+  const draw = () => {
+    const meus = catsMeus(state.tipo).filter(c => c.type === type), lista = type === "entrada" ? CATS.entrada : CATS.saida;
+    if (!subCat || !lista.some(c => c.k === subCat)) subCat = lista[0] ? lista[0].k : "";
+    const subs = subsOf(subCat), meusSubs = subsMeus(subCat);
+    modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="catF" novalidate>
+      <h3>Categorias</h3>
+      <p class="note" style="margin:0">Crie as categorias que fazem sentido para você. Elas aparecem nos lançamentos, no extrato, nos filtros, na divisão da nota e na importação do extrato.</p>
+      <div class="seg"><button type="button" data-ty="saida" aria-pressed="${type === "saida"}">${L("Saídas", "Despesas")}</button><button type="button" data-ty="entrada" aria-pressed="${type === "entrada"}">${L("Entradas", "Receitas")}</button></div>
+      <div><b>Suas categorias de ${type === "entrada" ? L("entrada", "receita") : L("saída", "despesa")}</b>
+      ${meus.length ? `<div class="ccLst">${meus.map(c => { const n = usoCat(c.k); return `<div class="catIt ${c.inativo ? "off" : ""}"><span class="dot" style="background:var(${c.c})"></span><span class="catNm">${esc(c.k)}<small>${esc(c.g || (c.d === "recfin" ? "Outras receitas" : "Receita"))}${c.pal ? ` · reconhece: ${esc(c.pal)}` : ""}</small></span><span class="chip">${n} lanç.</span><button type="button" class="btn small" data-tg="${esc(c.k)}">${c.inativo ? "Mostrar" : "Ocultar"}</button>${n ? "" : `<button type="button" class="btn small danger" data-del="${esc(c.k)}">Excluir</button>`}</div>`; }).join("")}</div>
+        <p class="note" style="margin:0">Ocultar tira a categoria das listas, mas mantém o histórico. Só dá para excluir uma categoria sem lançamentos.</p>` : `<p class="note" style="margin:6px 0 0">Nenhuma ainda. As categorias prontas do NMS continuam valendo.</p>`}</div>
+      <details class="catNova" ${meus.length ? "" : "open"}><summary class="btn primary small">+ Nova categoria</summary><div class="catNovaIn">${catCampos("cm", type)}<p class="note" id="cm-err" hidden style="color:var(--k-out)"></p><div class="actions" style="margin:0"><span class="sp"></span><button type="button" class="btn primary" id="cm-add">Criar categoria</button></div></div></details>
+      <div class="field"><label for="cs-cat"><b>Subcategorias</b> de</label><select id="cs-cat">${catOptions(type, subCat, false)}</select></div>
+      <div class="subLst">${subs.length ? subs.map(n => `<span class="chip">${esc(n)}${meusSubs.includes(n) ? ` <button type="button" class="subX" data-sx="${esc(n)}" aria-label="Tirar a subcategoria ${esc(n)}">×</button>` : ""}</span>`).join("") : `<span class="note" style="margin:0">Nenhuma subcategoria em ${esc(subCat)}.</span>`}</div>
+      <div class="ccNew" style="margin:0"><input id="cs-novo" maxlength="40" placeholder="Nova subcategoria, ex.: Feira" aria-label="Nova subcategoria"><button type="button" class="btn small" id="cs-add">Adicionar</button></div>
+      <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="close">Fechar</button></div>
+    </form></div>`;
+    const q = x => modal.querySelector(x);
+    modal.querySelectorAll("[data-ty]").forEach(b => b.onclick = () => { type = b.dataset.ty; subCat = ""; draw(); });
+    q("#catF").onsubmit = e => e.preventDefault();
+    q("#cm-add").onclick = async () => { const err = q("#cm-err"), b = q("#cm-add"); b.disabled = true;
+      try { const n = await criaCat(catLer(modal, "cm", type)); toast(`Categoria "${n}" criada`); subCat = n; draw(); render(); } catch (x) { err.hidden = false; err.textContent = x.message; b.disabled = false; } };
+    q("#cm-nome").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); q("#cm-add").click(); } };
+    modal.querySelectorAll("[data-tg]").forEach(b => b.onclick = async () => { const prev = state.catsP; state.catsP = catsPRef().map(c => c.k === b.dataset.tg && (c.tipo || "pf") === state.tipo ? { ...c, inativo: !c.inativo } : c); applyTipo(state.tipo); try { await saveBase(); draw(); render(); } catch { state.catsP = prev; applyTipo(state.tipo); toast("Não foi possível salvar agora."); } });
+    modal.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Toque de novo para excluir"; return; }
+      const k = b.dataset.del, prev = state.catsP; state.catsP = catsPRef().filter(c => !(c.k === k && (c.tipo || "pf") === state.tipo)); applyTipo(state.tipo);
+      try { await saveBase(); if (state.fcat === k) state.fcat = ""; toast("Categoria excluída"); draw(); render(); } catch { state.catsP = prev; applyTipo(state.tipo); toast("Não foi possível salvar agora."); } });
+    q("#cs-cat").onchange = e => { e.stopPropagation(); subCat = e.target.value; draw(); };
+    const addSub = async () => { const i = q("#cs-novo"); if (!i.value.trim()) { i.focus(); return; } try { await criaSub(subCat, i.value); draw(); render(); q("#cs-novo").focus(); } catch (x) { toast(x.message); } };
+    q("#cs-add").onclick = addSub; q("#cs-novo").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addSub(); } };
+    modal.querySelectorAll("[data-sx]").forEach(b => b.onclick = async () => { const n = b.dataset.sx, prev = state.subsP, tp = state.tipo, mine = { ...((prev || {})[tp] || {}) };
+      mine[subCat] = (mine[subCat] || []).filter(x => x !== n); if (!mine[subCat].length) delete mine[subCat]; state.subsP = { ...(prev || {}), [tp]: mine };
+      try { await saveBase(); draw(); render(); } catch { state.subsP = prev; toast("Não foi possível salvar agora."); } });
+  };
+  draw();
 }
 /* divide um total em n parcelas sem perder centavos (a última ajusta a diferença) */
 const splitParc = (total, n) => { const p = Math.floor(total / n * 100) / 100; return [...Array(n)].map((_, i) => i < n - 1 ? p : Math.round((total - p * (n - 1)) * 100) / 100); };
@@ -3556,6 +3701,7 @@ function openForm(kind, item, pre, ctxYm){
       <div class="field"><label for="f-desc">${isAg?"O que é":"Descrição"}</label><input id="f-desc" placeholder="${isAg?"Ex.: Aluguel, escola, gás":"Ex.: Mercado do mês"}" value="${esc(isAg?it.title:it.desc)}"></div>
       <div class="two"><div class="field" id="f-catw"><label for="f-cat">Categoria</label><select id="f-cat">${catOptions(type, it.cat)}</select><small class="catHelp" id="f-cathelp"></small></div>
         ${state.tipo !== "pj" ? `<div class="field" id="f-subw"><label for="f-sub">Subcategoria <span class="opt">opcional</span></label><select id="f-sub"></select></div>` : `<div class="field"><label for="f-date">${isAg?"Data (vencimento)":"Data"}</label><input id="f-date" type="date" value="${it.date || (state.ym===ymOf(todayStr())?todayStr():state.ym+"-01")}"></div>`}</div>
+      ${state.tipo === "pj" ? `<div class="field" id="f-subw"><label for="f-sub">Subcategoria <span class="opt">opcional</span></label><select id="f-sub"></select></div>` : ""}
       ${state.tipo !== "pj" ? `<div class="field"><label for="f-date">${isAg?"Data (vencimento)":"Data"}</label><input id="f-date" type="date" value="${it.date || (state.ym===ymOf(todayStr())?todayStr():state.ym+"-01")}"></div>` : ""}
       ${ccRateioHTML("f", type, rt)}
       ${state.tipo !== "pj" && (state.carteiras||[]).length ? `<div class="field"><label for="f-cart">Conta</label><select id="f-cart">${[{id:"", nome:"Conta principal"}, ...state.carteiras].map(c => `<option value="${esc(c.id)}" ${((it.carteira ?? state.cart) || "") === c.id ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></div>` : ""}
@@ -3580,8 +3726,9 @@ function openForm(kind, item, pre, ctxYm){
       if (catHelp) catHelp.textContent = (CAT_META[cat.value] || [])[1] || "";
       if (!subSel) return;
       const l = subsOf(cat.value), cur = val || "";
-      subSel.innerHTML = `<option value="">Sem subcategoria</option>` + l.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("") + (cur && !l.includes(cur) ? `<option selected>${esc(cur)}</option>` : "");
-      modal.querySelector("#f-subw").hidden = !l.length && !cur;
+      subSel.innerHTML = `<option value="">Sem subcategoria</option>` + l.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("") + (cur && !l.includes(cur) ? `<option selected>${esc(cur)}</option>` : "") + `<option value="${NOVA_SUB}">+ Criar subcategoria…</option>`;
+      subSel.dataset.cat = cat.value; subSel.dataset.prev = subSel.value;
+      modal.querySelector("#f-subw").hidden = !cat.value;
     };
     fillSub(it.sub || (!item ? guessSub(cat.value, desc.value) : ""));
     crb = ccRateioBind(modal, "f", { rt, type: () => type, total: () => Math.abs(parseMoney(modal.querySelector("#f-amt").value)) || 0, catSel: cat, catWrap: [modal.querySelector("#f-catw"), subSel ? modal.querySelector("#f-subw") : null] });
@@ -3999,7 +4146,7 @@ function openImport(){
         <td><input type="checkbox" data-i="${i}" class="ck" ${r.on?"checked":""} ${r.dup && !r.conv?"disabled":""} aria-label="Incluir"></td>
         <td class="d">${r.date.slice(8)}/${r.date.slice(5,7)}</td>
         <td class="desc">${esc(r.desc)}<small>${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? '<span class="chip">já importado</span>' : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}${r.subcat && !r.sub ? `<span class="chip">${esc(r.subcat)}</span>` : ""}</small></td>
-        <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat)}${subOpts(r)}</select></td>
+        <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat, false)}${subOpts(r)}${novaCatOpt(r.type)}</select></td>
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
@@ -4238,6 +4385,7 @@ document.addEventListener("click", async e => {
   else if (act === "pie") { state.selCat = state.selCat === el.dataset.cat ? null : el.dataset.cat; render(); }
   else if (act === "fcc") { state.fcc = state.fcc === el.dataset.v && el.dataset.v ? "" : el.dataset.v; if (el.dataset.dash) state.tab = "lancamentos"; render(); }
   else if (act === "ccMan") openCCs();
+  else if (act === "catMan") openCats();
   else if (act === "filterCat") { state.fcat = el.dataset.cat; state.tab = "lancamentos"; render(); }
   else if (act === "pay" || act === "unpay") {
     const a = state.ag.find(x => x.id === el.dataset.id), ym = el.dataset.ym; if (!a) return;

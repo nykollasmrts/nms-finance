@@ -1354,17 +1354,21 @@ async function removeMany(kind, ids, onProgress){
   render();
   return ok.size;
 }
+/* movimentos de cofrinho que vieram do extrato (ficam em "transferencias", fora da lista de lançamentos) */
+const trfExtrato = () => state.tipo !== "pj" && state.cart ? [] : (state.trf || []).filter(t => t.src === "extrato");
 function openDelAllTx(){
   const todos = state.tx.filter(inCart), doMes = txOfMonth(state.ym);
+  const trfTodos = trfExtrato(), trfMes = trfTodos.filter(t => String(t.date || "").slice(0, 7) === state.ym);
   const conta = state.tipo === "pj" ? "da empresa" : "da pessoa física";
   const cart = state.tipo !== "pj" && state.cart && (state.carteiras || []).find(c => c.id === state.cart);
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="delAllF" novalidate>
-    <h3>Excluir lançamentos</h3>
-    <p class="note">Isso apaga os lançamentos ${conta}${cart ? ` (${esc(cart.nome || "conta separada")})` : ""} de vez. <b>Não dá para desfazer.</b> Programações da agenda, bancos, cartões e as outras contas continuam como estão.</p>
+    <h3>${todos.length ? "Excluir lançamentos" : "Excluir movimentos de cofrinho"}</h3>
+    <p class="note">Isso apaga os ${todos.length ? "lançamentos" : "movimentos de cofrinho importados do extrato"} ${conta}${cart ? ` (${esc(cart.nome || "conta separada")})` : ""} de vez. <b>Não dá para desfazer.</b> Programações da agenda, bancos, cartões e as outras contas continuam como estão.</p>
     ${doMes.length && doMes.length < todos.length ? `<div class="field"><label>O que apagar</label>
       <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="da-esc" value="todos" checked style="width:18px;height:18px;flex:none;margin:0"> Todos os lançamentos, de todos os meses (${todos.length})</label>
       <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="radio" name="da-esc" value="mes" style="width:18px;height:18px;flex:none;margin:0"> Só os de ${esc(monthShort(state.ym))} (${doMes.length})</label>
-    </div>` : `<p class="note">Serão apagados <b>${todos.length} lançamentos</b>.</p>`}
+    </div>` : todos.length ? `<p class="note">Serão apagados <b>${todos.length} lançamentos</b>.</p>` : ""}
+    ${trfTodos.length ? `<label class="ckLine" style="align-items:flex-start"><input type="checkbox" id="da-trf" style="margin-top:3px" checked ${todos.length ? "" : "disabled"}> ${todos.length ? "Apagar também os" : "Serão apagados os"} <b id="da-trfN">${trfTodos.length}</b> movimentos de cofrinho importados do extrato (guardar e retirar dinheiro). Eles não aparecem na lista de lançamentos, mas contam como "já importados" na próxima importação.</label>` : ""}
     <div class="field"><label for="da-conf">Para confirmar, digite EXCLUIR</label><input id="da-conf" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR"></div>
     <p class="note" id="da-msg" hidden></p>
     <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn danger" type="submit" id="da-ok" disabled>Excluir</button></div>
@@ -1372,14 +1376,20 @@ function openDelAllTx(){
   const f = document.getElementById("delAllF"), inp = document.getElementById("da-conf"), ok = document.getElementById("da-ok"), msg = document.getElementById("da-msg");
   const pronto = () => inp.value.trim().toUpperCase() === "EXCLUIR";
   inp.oninput = () => { ok.disabled = !pronto(); };
+  const escolha = () => (f.querySelector('input[name="da-esc"]:checked') || {}).value;
+  f.querySelectorAll('input[name="da-esc"]').forEach(r => r.onchange = () => { const n = document.getElementById("da-trfN"); if (n) n.textContent = (escolha() === "mes" ? trfMes : trfTodos).length; });
   f.onsubmit = async e => {
     e.preventDefault(); if (!pronto()) return;
-    const esc_ = (f.querySelector('input[name="da-esc"]:checked') || {}).value;
+    const esc_ = escolha(), ckT = document.getElementById("da-trf");
     const ids = (esc_ === "mes" ? doMes : todos).map(t => t.id);
-    ok.disabled = true; inp.disabled = true; msg.hidden = false; msg.textContent = `Apagando 0 de ${ids.length}…`;
-    const n = await removeMany("tx", ids, d => { msg.textContent = `Apagando ${d} de ${ids.length}…`; });
+    const tIds = ckT && ckT.checked ? (esc_ === "mes" ? trfMes : trfTodos).map(t => t.id) : [];
+    const total = ids.length + tIds.length;
+    ok.disabled = true; inp.disabled = true; msg.hidden = false; msg.textContent = `Apagando 0 de ${total}…`;
+    const n = ids.length ? await removeMany("tx", ids, d => { msg.textContent = `Apagando ${d} de ${total}…`; }) : 0;
+    const nt = tIds.length ? await removeMany("trf", tIds, d => { msg.textContent = `Apagando ${ids.length + d} de ${total}…`; }) : 0;
     close();
-    toast(n === ids.length ? `${n} lançamentos excluídos` : `${n} de ${ids.length} excluídos. Tente de novo para o restante.`);
+    const partes = [ids.length ? plur(n, "lançamento excluído", "lançamentos excluídos") : "", tIds.length ? plur(nt, "movimento de cofrinho excluído", "movimentos de cofrinho excluídos") : ""].filter(Boolean).join(" e ");
+    toast(n + nt === total ? partes : `${n + nt} de ${total} excluídos. Tente de novo para o restante.`);
   };
   setTimeout(() => inp.focus(), 50);
 }
@@ -3337,7 +3347,7 @@ function renderLanc(){
     ${renderParcelas()}
     ${renderCCResumo(ccList)}
     <section class="panel"><h2>${list.length} lançamentos <small><span class="pos">+${money(s.in)}</span> · <span class="neg">−${money(s.out)}</span></small></h2>
-    ${state.tx.some(inCart) ? `<div class="tools" style="justify-content:flex-end;margin:-4px 0 8px"><button class="btn small danger" data-act="delAllTx">Excluir todos os lançamentos</button></div>` : ""}
+    ${state.tx.some(inCart) || trfExtrato().length ? `<div class="tools" style="justify-content:flex-end;margin:-4px 0 8px"><button class="btn small danger" data-act="delAllTx">${state.tx.some(inCart) ? "Excluir todos os lançamentos" : "Excluir movimentos de cofrinho importados"}</button></div>` : ""}
     ${list.length ? `<div class="bulkBar"><label class="selAll"><input type="checkbox" id="selAll" ${nSel && nSel === list.length ? "checked" : ""} aria-label="Selecionar todos"> Selecionar todos</label>
         <span class="sp"></span><span class="note" id="selN">${nSel ? plur(nSel, "selecionado", "selecionados") : ""}</span>
         <button class="btn small primary" data-act="bulk" id="bulkBtn" ${nSel ? "" : "disabled"}>Ações em grupo</button></div>
@@ -4145,7 +4155,7 @@ function openImport(){
       ${rows.map((r,i) => `<tr class="${r.on?"":"off"}">
         <td><input type="checkbox" data-i="${i}" class="ck" ${r.on?"checked":""} ${r.dup && !r.conv?"disabled":""} aria-label="Incluir"></td>
         <td class="d">${r.date.slice(8)}/${r.date.slice(5,7)}</td>
-        <td class="desc">${esc(r.desc)}<small>${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? '<span class="chip">já importado</span>' : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}${r.subcat && !r.sub ? `<span class="chip">${esc(r.subcat)}</span>` : ""}</small></td>
+        <td class="desc">${esc(r.desc)}<small>${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? (r.dupTrf ? '<span class="chip">já importado como cofrinho</span>' : '<span class="chip">já importado</span>') : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}${r.subcat && !r.sub ? `<span class="chip">${esc(r.subcat)}</span>` : ""}</small></td>
         <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat, false)}${subOpts(r)}${novaCatOpt(r.type)}</select></td>
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
@@ -4276,8 +4286,8 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
     matchAgenda(rows.filter(r => !r.dup && !r.sub));
     await classifyWithClaude();
     phase = 2; drawSteps();
-    const dups = rows.filter(r => r.dup).length;
-    if (!status.textContent) say(`${rows.length} movimentos lidos${dups ? ` · ${dups} já estavam no NMS` : ""}.`);
+    const dups = rows.filter(r => r.dup).length, dupsTrf = rows.filter(r => r.dup && r.dupTrf && !r.dupTx).length;
+    if (!status.textContent) say(`${rows.length} movimentos lidos${dups ? ` · ${dups} já estavam no NMS${dupsTrf === dups ? " como movimentos de cofrinho (guardar/retirar), que aparecem em Bancos" : dupsTrf ? ` (${dupsTrf} deles como movimentos de cofrinho, em Bancos)` : ""}` : ""}.`);
     drawPreview();
   };
 

@@ -1376,6 +1376,8 @@ function openBulk(){
     <div class="field"><label for="bk-cat">Nova categoria</label><select id="bk-cat"><option value="">Manter a categoria de cada um</option>${temS ? og(PJ ? "Despesas" : "Saídas", CATS.saida) : ""}${temE ? og(PJ ? "Receitas" : "Entradas", CATS.entrada) : ""}</select>
       <small class="catHelp" id="bk-catNote" hidden></small></div>
     <div class="field" id="bk-subW"><label for="bk-sub">Nova subcategoria</label><select id="bk-sub"></select></div>
+    <div class="field"><label for="bk-bk">Mover para a conta bancária</label><select id="bk-bk">${bkOptions("", { cards: temS, vazio: "Manter a conta de cada um" })}</select>
+      <small class="catHelp" id="bk-bkNote">${(() => { const n = sel.filter(t => !t.banco || !bkById(t.banco)).length; return n ? `${plur(n, "lançamento selecionado está", "lançamentos selecionados estão")} sem conta.` : ""; })()}</small></div>
     ${nRt ? `<p class="note">${plur(nRt, "lançamento está dividido", "lançamentos estão divididos")} em várias categorias. Se você escolher uma categoria nova, ${nRt === 1 ? "ele deixa" : "eles deixam"} de ser dividido${nRt === 1 ? "" : "s"}.</p>` : ""}
     <label class="ckLine"><input type="checkbox" id="bk-learn" checked> Lembrar desta classificação nas próximas importações de extrato</label>
     <p class="note" id="bk-msg" hidden></p>
@@ -1393,10 +1395,16 @@ function openBulk(){
     else note.hidden = true;
   };
   catSel.onchange = fillSub; fillSub();
+  { const bs = $("#bk-bk"), bn = $("#bk-bkNote"), bn0 = bn.textContent; bs.onchange = () => {
+      const v = bs.value;
+      if (v === "__novaConta" || v === "__novoCartao") { bs.value = ""; openBanco(v === "__novoCartao" ? "cartao" : "conta", null, () => openBulk()); return; }
+      const nE = v && isCard(v) ? sel.filter(t => t.type === "entrada").length : 0;
+      bn.textContent = nE ? `Cartão só recebe ${PJ ? "despesas" : "saídas"}: ${plur(nE, PJ ? "receita fica" : "entrada fica", PJ ? "receitas ficam" : "entradas ficam")} na conta atual.` : v ? `Os ${plur(sel.length, "lançamento", "lançamentos")} passam para ${bkNome(v)}; o saldo de cada banco é recalculado.` : bn0;
+    }; }
   $("#bulkF").onsubmit = async e => {
     e.preventDefault();
-    const nd = $("#bk-desc").value.trim(), c = catSel.value, sv = subW.hidden || subSel.disabled ? "" : subSel.value;
-    if (!nd && !c && !sv) { msg.hidden = false; msg.textContent = "Preencha a nova descrição ou escolha uma categoria ou subcategoria."; return; }
+    const nd = $("#bk-desc").value.trim(), c = catSel.value, sv = subW.hidden || subSel.disabled ? "" : subSel.value, nb = $("#bk-bk").value.replace(/^__.*/, "");
+    if (!nd && !c && !sv && !nb) { msg.hidden = false; msg.textContent = "Preencha a nova descrição ou escolha uma categoria, subcategoria ou conta."; return; }
     const docs = [], ensina = [];
     for (const t of sel) {
       const d = { ...t }; let mudouCls = false;
@@ -1410,6 +1418,7 @@ function openBulk(){
         if (sv === "__sem") delete d.sub; else d.sub = sv;
         mudouCls = true;
       }
+      if (nb && !(isCard(nb) && t.type === "entrada")) d.banco = nb;
       if (JSON.stringify(d) === JSON.stringify(t)) continue;
       docs.push(d);
       if (mudouCls && t.src !== "manual") ensina.push([d.descOrig || t.desc, d.cat, d.type, d.sub || ""]);

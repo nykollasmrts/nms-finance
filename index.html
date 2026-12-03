@@ -481,6 +481,10 @@ button.mRow:hover{background:var(--sunk)}
 .cartBar button b{font-size:17px}
 .cartBar button small{font-size:11px;color:var(--muted)}
 .cartBar button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.cartBar .cartIt{position:relative;display:flex}
+.cartBar .cartIt>button[data-act="cart"]{padding-right:30px}
+.cartBar .cartDel{position:absolute;top:5px;right:5px;min-width:0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+.cartBar .cartDel:hover,.cartBar .cartDel:focus-visible{background:var(--line);color:var(--k-out)}
 .cartBar .cartAdd{min-width:0;justify-content:center;align-items:center;border-style:dashed;color:var(--muted);font-weight:600;font-size:13px}
 .spaceBar{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .spaceBar .seg.tom button{font-size:12px;padding:5px 10px}
@@ -3100,7 +3104,7 @@ function render(){
   const hasEx = state.tx.some(t => t.exemplo) || state.ag.some(a => a.exemplo) || state.forn.some(f => f.exemplo) || state.cli.some(c => c.exemplo);
   const banner = (state.mode === "local" ? `<div class="banner"><span class="sp"><b>Modo local.</b> Os dados ficam só neste navegador. Configure o servidor (arquivo config.js) para sincronizar entre aparelhos e ter contas de usuário.</span></div>` : "")
     + (hasEx ? `<div class="banner"><span class="sp"><b>Dados de exemplo.</b> Os itens marcados como exemplo mostram como o app funciona. Apague quando for começar.</span><button class="btn small" data-act="clearEx">Apagar exemplos</button></div>` : "");
-  const cartBar = state.tipo !== "pj" && state.mode !== "loading" && !["chat","master","bancos"].includes(state.tab) ? `<div class="cartBar" role="group" aria-label="Contas">${[{id:"", nome:"Conta principal"}, ...(state.carteiras||[])].map(c => { const s = cartSaldo(c.id); return `<button data-act="cart" data-v="${esc(c.id)}" aria-pressed="${(state.cart||"")===c.id}"><span>${esc(c.nome)}</span><b class="num" style="${s<0?"color:var(--k-out)":""}">${money(s)}</b><small>saldo</small></button>`; }).join("")}<button class="cartAdd" data-act="cartNew" aria-label="Nova conta">+ Conta</button></div>` : "";
+  const cartBar = state.tipo !== "pj" && state.mode !== "loading" && !["chat","master","bancos"].includes(state.tab) ? `<div class="cartBar" role="group" aria-label="Contas">${[{id:"", nome:"Conta principal"}, ...(state.carteiras||[])].map(c => { const s = cartSaldo(c.id); const b = `<button data-act="cart" data-v="${esc(c.id)}" aria-pressed="${(state.cart||"")===c.id}"><span>${esc(c.nome)}</span><b class="num" style="${s<0?"color:var(--k-out)":""}">${money(s)}</b><small>saldo</small></button>`; return c.id ? `<div class="cartIt">${b}<button class="cartDel" data-act="cartDel" data-v="${esc(c.id)}" title="Excluir esta conta" aria-label="Excluir a conta ${esc(c.nome)}">✕</button></div>` : b; }).join("")}<button class="cartAdd" data-act="cartNew" aria-label="Nova conta">+ Conta</button></div>` : "";
   const body = state.mode === "loading" ? `<div class="panel empty">Carregando seus dados…</div>` :
     state.tab === "painel" ? renderPainel() : state.tab === "dashboard" ? renderDash() : state.tab === "lancamentos" ? renderLanc() : state.tab === "calendario" ? renderCal() : state.tab === "chat" ? renderChat() : state.tab === "master" ? renderMaster() : state.tab === "bancos" ? renderBancos() : (state.tipo === "pj" ? renderContas() : renderAgenda());
   const animKey = `${state.tab}|${state.ym}|${state.space}|${state.cpTab}|${state.mode === "loading" ? 0 : 1}`;
@@ -3833,6 +3837,45 @@ function openCart(){
   };
 }
 
+/* excluir uma conta separada (a Conta principal sempre fica, então sobra pelo menos uma) */
+function openCartDel(id){
+  const c = (state.carteiras || []).find(x => x.id === id); if (!c) return;
+  const txs = state.tx.filter(t => t.carteira === id), ags = state.ag.filter(a => a.carteira === id);
+  const tem = txs.length || ags.length, s = cartSaldo(id);
+  const qtd = [txs.length ? plur(txs.length, "lançamento", "lançamentos") : "", ags.length ? plur(ags.length, "programação da agenda", "programações da agenda") : ""].filter(Boolean).join(" e ");
+  const radio = (v, txt, chk) => `<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0"><input type="radio" name="cd-esc" value="${v}" ${chk ? "checked" : ""} style="width:18px;height:18px;flex:none;margin:2px 0 0"> <span>${txt}</span></label>`;
+  modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="cartDelF" novalidate>
+    <h3>Excluir a conta "${esc(c.nome)}"?</h3>
+    ${tem ? `<p class="note">Esta conta tem <b>${qtd}</b> (saldo de ${money(s)}). O que fazer com eles?</p>
+    <div class="field">
+      ${radio("mover", `<b>Passar para a Conta principal</b> (recomendado). Nada se perde: os lançamentos continuam no app e o saldo deles passa a contar na Conta principal.`, true)}
+      ${radio("apagar", `<b>Apagar junto com a conta.</b> Os lançamentos e programações desta conta somem de vez. Não dá para desfazer.`, false)}
+    </div>` : `<p class="note">Esta conta não tem nenhum lançamento. Ela vai sumir do Painel do mês.</p>`}
+    <p class="note" id="cd-msg" hidden></p>
+    <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn danger" type="submit" id="cd-ok">Excluir conta</button></div>
+  </form></div>`;
+  const f = document.getElementById("cartDelF"), ok = document.getElementById("cd-ok"), msg = document.getElementById("cd-msg");
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const apagar = (f.querySelector('input[name="cd-esc"]:checked') || {}).value === "apagar";
+    ok.disabled = true; msg.hidden = false; msg.textContent = "Excluindo a conta…";
+    try {
+      if (apagar) {
+        const n1 = txs.length ? await removeMany("tx", txs.map(t => t.id)) : 0, n2 = ags.length ? await removeMany("ag", ags.map(a => a.id)) : 0;
+        if (n1 + n2 < txs.length + ags.length) throw 0;
+      } else {
+        if (txs.length) await putMany("tx", txs.map(t => ({ ...t, carteira: "" })), n => { msg.textContent = `Passando para a Conta principal: ${n} de ${txs.length}…`; });
+        if (ags.length) await putMany("ag", ags.map(a => ({ ...a, carteira: "" })));
+      }
+      const antes = state.carteiras;
+      state.carteiras = state.carteiras.filter(x => x.id !== id);
+      try { await saveBase(); } catch (er) { state.carteiras = antes; throw er; }
+      if (state.cart === id) { state.cart = ""; try { localStorage.setItem("nms.cart." + (state.space || "pessoal"), ""); } catch {} }
+      close(); render(); toast(`Conta "${c.nome}" excluída${tem ? (apagar ? " com os lançamentos" : ". Os lançamentos foram para a Conta principal") : ""}`);
+    } catch { ok.disabled = false; msg.textContent = "Não foi possível terminar agora. Verifique a conexão e tente de novo."; render(); }
+  };
+}
+
 /* ---------- importação de extrato (OFX / CSV) ---------- */
 function parseOFX(text){
   const out = [];
@@ -4368,6 +4411,7 @@ document.addEventListener("click", async e => {
   else if (act === "space") switchSpace(el.dataset.v);
   else if (act === "cart") { state.cart = el.dataset.v || ""; state.selDay = null; state.selCat = null; state.fcat = ""; try { localStorage.setItem("nms.cart." + (state.space || "pessoal"), state.cart); } catch {} render(); }
   else if (act === "cartNew") openCart();
+  else if (act === "cartDel") openCartDel(el.dataset.v);
   else if (act === "bkNew") openBanco(el.dataset.v, null, null, el.dataset.pai);
   else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" || b.tipo === "sub" ? b.tipo : "conta", b); }
   else if (act === "bkSel") { state.bkSel = state.bkSel === el.dataset.id ? null : el.dataset.id; render(); if (state.bkSel) setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }

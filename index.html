@@ -2581,6 +2581,20 @@ function bkOptions(sel, { cards = true, vazio = "Sem conta definida", novo = tru
     + (sel && !bkById(sel) ? `<option value="${esc(sel)}" selected>Conta removida</option>` : "")
     + (novo ? `<option value="__novaConta">+ Cadastrar conta bancária…</option>${cards ? `<option value="__novoCartao">+ Cadastrar cartão de crédito…</option>` : ""}` : "");
 }
+/* lançamento só com conta: sem conta bancária cadastrada, pede para cadastrar antes (v1.19.0) */
+const temContaLanc = () => contasBk().length + cartoesBk().length > 0;
+/* com uma única opção possível para o tipo, ela já vem escolhida */
+const bkPadrao = type => { const l = type === "entrada" ? contasBk() : [...contasBk(), ...cartoesBk()]; return l.length === 1 ? l[0].id : ""; };
+function exigeConta(depois){
+  modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet">
+    <h3>Cadastre sua conta primeiro</h3>
+    <p class="note">Todo lançamento fica ligado a uma conta bancária (ou cartão), para o saldo de cada banco ficar certo. Você ainda não tem nenhuma conta cadastrada.</p>
+    <p class="note" style="margin:0">Cadastre agora a conta onde o dinheiro entra e sai (ex.: Nubank, Itaú, Caixa). Leva menos de um minuto e depois você volta direto para o lançamento.</p>
+    <div class="actions"><button type="button" class="btn" data-act="close">Agora não</button><span class="sp"></span><button type="button" class="btn" id="ec-card">Cadastrar cartão</button><button type="button" class="btn primary" id="ec-conta">Cadastrar conta bancária</button></div>
+  </div></div>`;
+  modal.querySelector("#ec-conta").onclick = () => openBanco("conta", null, id => depois(id));
+  modal.querySelector("#ec-card").onclick = () => openBanco("cartao", null, id => depois(id));
+}
 async function saveBancos(next){
   const prev = state.bancos; state.bancos = next;
   try { await saveBase(); render(); } catch (e) { state.bancos = prev; throw e; }
@@ -2807,7 +2821,7 @@ function openBaixa(a, ym, data){
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="bxF" novalidate>
     <h3>${isIn ? "Receber" : "Pagar"}: ${esc(a.title)}</h3>
     <p class="note">${money(a.amount)} · vencimento ${fmtD(data)}</p>
-    <div class="field"><label for="x-bk">${isIn ? "Recebido na conta" : "Pago com"}</label><select id="x-bk">${bkOptions(a.banco || (contasBk()[0] || {}).id || "", { cards: !isIn, vazio: "Sem conta definida", novo: false })}</select></div>
+    <div class="field"><label for="x-bk">${isIn ? "Recebido na conta" : "Pago com"}</label><select id="x-bk">${bkOptions(a.banco || (contasBk()[0] || {}).id || "", { cards: !isIn, vazio: "Escolha a conta…", novo: false })}</select></div>
     <div class="field"><label for="x-d">Data ${isIn ? "do recebimento" : "do pagamento"}</label><input id="x-d" type="date" value="${data}"></div>
     <label class="ckLine"><input type="checkbox" id="x-lembra" checked> Usar esta conta sempre para "${esc(a.title)}"</label>
     <p class="note" id="x-err" hidden style="color:var(--k-out)"></p>
@@ -2817,6 +2831,7 @@ function openBaixa(a, ym, data){
   $("#bxF").onsubmit = async e => {
     e.preventDefault();
     const bk = $("#x-bk").value, date = $("#x-d").value || data;
+    if (!bk) { const er = $("#x-err"); er.hidden = false; er.textContent = isIn ? "Escolha em qual conta o dinheiro entrou." : "Escolha a conta de onde saiu o dinheiro."; return; }
     try {
       if (bk && $("#x-lembra").checked) await store.put("ag", { ...a, banco: bk });
       await darBaixa(a, ym, date, bk);
@@ -3536,6 +3551,7 @@ function openCats(tipoIni){
 const splitParc = (total, n) => { const p = Math.floor(total / n * 100) / 100; return [...Array(n)].map((_, i) => i < n - 1 ? p : Math.round((total - p * (n - 1)) * 100) / 100); };
 const parcDate = (date, i) => { const [y, mo, d] = date.split("-").map(Number), ym2 = addMonths(`${y}-${pad(mo)}`, i); return `${ym2}-${pad(Math.min(d, dim(ym2)))}`; };
 function openForm(kind, item, pre, ctxYm){
+  if (kind === "tx" && !temContaLanc()) return exigeConta(id => openForm(kind, item ? { ...item, banco: id } : null, item ? null : { ...(pre || {}), banco: id }, ctxYm));
   const isAg = kind === "ag", it = item || pre || {};
   let type = it.type || "saida", crb = null;
   const rt = { cc: it.cc || "", on: temRateio(it), lines: temRateio(it) ? it.rateio.map(p => ({ ...p })) : [] };
@@ -3560,8 +3576,8 @@ function openForm(kind, item, pre, ctxYm){
       ${state.tipo === "pj" ? `<div class="field" id="f-subw"><label for="f-sub">Subcategoria <span class="opt">opcional</span></label><select id="f-sub"></select></div>` : ""}
       ${state.tipo !== "pj" ? `<div class="field"><label for="f-date">${isAg?"Data (vencimento)":"Data"}</label><input id="f-date" type="date" value="${it.date || (state.ym===ymOf(todayStr())?todayStr():state.ym+"-01")}"></div>` : ""}
       ${ccRateioHTML("f", type, rt)}
-      ${state.tipo !== "pj" && (state.carteiras||[]).length ? `<div class="field"><label for="f-cart">Conta</label><select id="f-cart">${[{id:"", nome:"Conta principal"}, ...state.carteiras].map(c => `<option value="${esc(c.id)}" ${((it.carteira ?? state.cart) || "") === c.id ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></div>` : ""}
-      ${BK().length ? `<div class="field"><label for="f-bk">${type === "entrada" ? "Conta bancária (onde entrou)" : "Pagar com (conta bancária ou cartão)"}</label><select id="f-bk">${bkOptions(it.banco || "", { cards: type !== "entrada" || isCard(it.banco), vazio: isAg ? "Escolher na hora de pagar" : "Sem conta definida", novo: false })}</select></div>` : ""}
+      ${state.tipo !== "pj" && (state.carteiras||[]).length ? `<div class="field"><label for="f-cart">Conta do Painel do mês</label><select id="f-cart">${[{id:"", nome:"Conta principal"}, ...state.carteiras].map(c => `<option value="${esc(c.id)}" ${((it.carteira ?? state.cart) || "") === c.id ? "selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></div>` : ""}
+      <div class="field"><label for="f-bk">${type === "entrada" ? "Conta bancária (onde entrou)" : "Conta (de onde saiu: banco ou cartão)"}${isAg ? ` <span class="opt">opcional</span>` : ""}</label><select id="f-bk">${bkOptions(it.banco || (!isAg && !item ? bkPadrao(type) : ""), { cards: type !== "entrada" || isCard(it.banco), vazio: isAg ? "Escolher na hora de pagar" : "Escolha a conta…" })}</select>${isAg ? "" : `<small class="catHelp">Obrigatório: em qual conta este lançamento foi feito.</small>`}</div>
       ${!isAg && !item ? `<div class="two"><div class="field"><label for="f-pg">${type==="entrada"?"Recebimento":"Pagamento"}</label><select id="f-pg"><option value="vista">À vista</option><option value="parc">Parcelado</option></select></div>
         <div class="field" id="f-pnw" hidden><label for="f-pn">Número de parcelas</label><select id="f-pn">${[...Array(47)].map((_,i) => `<option>${i+2}</option>`).join("")}</select></div></div>
         <div class="two" id="f-pxw" hidden><div class="field"><label for="f-pv">O valor digitado é</label><select id="f-pv"><option value="total">O total</option><option value="parc">O valor de cada parcela</option></select></div>
@@ -3589,6 +3605,13 @@ function openForm(kind, item, pre, ctxYm){
     fillSub(it.sub || (!item ? guessSub(cat.value, desc.value) : ""));
     crb = ccRateioBind(modal, "f", { rt, type: () => type, total: () => Math.abs(parseMoney(modal.querySelector("#f-amt").value)) || 0, catSel: cat, catWrap: [modal.querySelector("#f-catw"), subSel ? modal.querySelector("#f-subw") : null] });
     modal.querySelector("#f-amt").addEventListener("input", () => crb.upd());
+    { const fb = modal.querySelector("#f-bk"); if (fb) { fb.dataset.prev = fb.value; fb.onchange = () => {
+      const v = fb.value; if (v !== "__novaConta" && v !== "__novoCartao") { fb.dataset.prev = v; return; }
+      fb.value = fb.dataset.prev || "";
+      const g = q => modal.querySelector(q)?.value;
+      const k = { type, amount: Math.abs(parseMoney(g("#f-amt"))) || it.amount || 0, [isAg ? "title" : "desc"]: g("#f-desc"), cat: g("#f-cat"), date: g("#f-date"), ...(g("#f-sub") && g("#f-sub") !== NOVA_SUB ? { sub: g("#f-sub") } : {}), ...(g("#f-cart") !== undefined ? { carteira: g("#f-cart") } : {}) };
+      openBanco(v === "__novoCartao" ? "cartao" : "conta", null, id => item ? openForm(kind, { ...item, ...k, banco: id }, null, ctxYm) : openForm(kind, null, { ...(pre || {}), ...k, banco: id }, ctxYm));
+    }; } }
     modal.querySelector("#frm").addEventListener("input", () => { const e = modal.querySelector("#f-err"); if (e) e.hidden = true; });
     cat.addEventListener("change", () => fillSub(guessSub(cat.value, desc.value)));
     if (!item) desc.addEventListener("input", () => { cat.value = guessCat(desc.value, type); fillSub(guessSub(cat.value, desc.value)); });
@@ -3621,6 +3644,7 @@ function openForm(kind, item, pre, ctxYm){
       if (!date) { err.hidden = false; err.textContent = "Escolha a data."; return; }
       const cr = crb.ler(Math.round(amount*100)/100);
       if (cr.erro) { err.hidden = false; err.textContent = cr.erro; return; }
+      if (!isAg && !(modal.querySelector("#f-bk")?.value || "").replace(/^__.*/, "")) { err.hidden = false; err.textContent = type === "entrada" ? "Escolha em qual conta o dinheiro entrou." : "Escolha a conta (ou cartão) de onde saiu o dinheiro."; modal.querySelector("#f-bk")?.focus(); return; }
       const base = { type, amount: Math.round(amount*100)/100, cat: cr.cat || cat.value, date, ...(subSel && subSel.value && !cr.rateio ? { sub: subSel.value } : {}) };
       const fc0 = modal.querySelector("#f-cart"), bk0 = modal.querySelector("#f-bk")?.value || "";
       if (!isAg && !item && modal.querySelector("#f-pg")?.value === "parc") {
@@ -3981,7 +4005,8 @@ function matchAgenda(rows){
 }
 
 function openImport(){
-  let rows = [], busy = null, phase = 0, impBk = "";
+  if (!temContaLanc()) return exigeConta(() => openImport());
+  let rows = [], busy = null, phase = 0, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
   const steps = ["Ler arquivo", "Classificar", "Conferir", "Importar"];
   modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet wide">
     <h3>Importar extrato bancário</h3>
@@ -4027,7 +4052,7 @@ function openImport(){
       : (!impBk && subsBk().length && onSub.length ? `<small class="catHelp">Os movimentos de cofrinho vão para a conta principal de cada cofrinho.</small>` : "");
     const nConv = on.filter(r => r.conv).length;
     const nAg = on.filter(r => r.match).length, nIa = on.filter(r => r.how === "ia").length;
-    prev.innerHTML = (BK().length ? `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão?</label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Não informar", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : ""}</div>` : "") + subBar + `<div class="impSum">
+    prev.innerHTML = `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão? <span class="opt">obrigatório</span></label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Escolha a conta…", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : !impBk ? `<small class="catHelp" style="color:var(--k-out)">Escolha a conta para poder importar.</small>` : ""}</div>` + subBar + `<div class="impSum">
         <span><b class="num" style="color:var(--k-in)">+${money(ins)}</b></span><span><b class="num" style="color:var(--k-out)">−${money(outs)}</b></span>
         ${nAg ? `<span class="chip ag">${nAg} pagamento${nAg>1?"s":""} da agenda reconhecido${nAg>1?"s":""}</span>` : ""}
         ${nIa ? `<span class="chip ia">${nIa} classificado${nIa>1?"s":""} pelo Claude</span>` : ""}
@@ -4044,7 +4069,7 @@ function openImport(){
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
-    btn.disabled = !on.length; btn.textContent = on.length ? `Importar ${on.length}` : "Nada novo para importar";
+    btn.disabled = !on.length || !impBk; btn.textContent = !on.length ? "Nada novo para importar" : !impBk ? "Escolha a conta acima" : `Importar ${on.length}`;
     const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); autoSub(); drawPreview(); };
     prev.querySelectorAll(".ck").forEach(c => c.onchange = () => { rows[+c.dataset.i].on = c.checked; drawPreview(); });
     prev.querySelectorAll(".cs").forEach(c => c.onchange = () => {
@@ -4283,7 +4308,8 @@ document.addEventListener("click", async e => {
       if (act === "pay") {
         const quando = occ ? occ.date : `${ym}-01`;
         /* com contas cadastradas e sem banco definido na conta a pagar: pergunta de qual conta saiu */
-        if (!a.banco && BK().length) { el.disabled = false; openBaixa(a, ym, quando); return; }
+        if (!temContaLanc()) { el.disabled = false; exigeConta(() => openBaixa(a, ym, quando)); return; }
+        if (!a.banco || !bkById(a.banco)) { el.disabled = false; openBaixa(a, ym, quando); return; }
         await darBaixa(a, ym, quando, a.banco || "");
       } else {
         await store.remove("tx", txId);

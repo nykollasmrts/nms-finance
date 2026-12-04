@@ -559,6 +559,7 @@ body.corp .btn{font-weight:500}
 .ptyAv{width:40px;height:40px;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;border-radius:var(--r)}
 .ptyContact{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);user-select:all}
 .bkTools{margin-bottom:12px}
+.bkVoltar{margin:0 0 8px}
 .bkCard.on{border-color:var(--brand-blue);box-shadow:0 0 0 1px var(--brand-blue)}
 .bkAv{display:grid;place-items:center;color:var(--k-bal);background:var(--sunk)}
 .bkAv.card{color:var(--k-out)}
@@ -2668,17 +2669,19 @@ function renderBancos(){
   /* extrato da conta ou fatura do cartão escolhido */
   let det = "";
   const b = state.bkSel && bkById(state.bkSel);
+  const voltar = `<div class="tools bkVoltar"><button class="btn small" data-act="bkBack">← Voltar para contas e cartões</button></div>`;
   if (b && b.tipo === "cartao") {
     const f = fatura(b, ym);
-    det = `<section class="panel bkDet"><h2>Fatura ${esc(b.nome)} · ${monthName(ym)} <small>vence ${fmtD(f.venc)} · ${money(f.total)}${f.pago ? ` · pago ${money(f.pago)}` : ""}</small></h2>
+    det = `<section class="panel bkDet">${voltar}<h2>Fatura ${esc(b.nome)} · ${monthName(ym)} <small>vence ${fmtD(f.venc)} · ${money(f.total)}${f.pago ? ` · pago ${money(f.pago)}` : ""}</small></h2>
       ${f.itens.length || f.pags.length ? `<div class="list">${f.itens.map(txRow).join("")}${f.pags.map(trfRow).join("")}</div>` : `<div class="empty">Nenhuma compra nesta fatura. Use as setas do mês para ver outras faturas.</div>`}
-      <div class="tools" style="margin-top:10px">${f.falta > 0.004 ? `<button class="btn small primary" data-act="fatPay" data-id="${esc(b.id)}" data-ym="${ym}">Pagar ${money(f.falta)}</button>` : ""}<button class="btn small" data-act="cardTx" data-id="${esc(b.id)}">+ Despesa no cartão</button></div></section>`;
+      <div class="tools" style="margin-top:10px">${f.falta > 0.004 ? `<button class="btn small primary" data-act="fatPay" data-id="${esc(b.id)}" data-ym="${ym}">Pagar ${money(f.falta)}</button>` : ""}<button class="btn small" data-act="cardTx" data-id="${esc(b.id)}">+ Despesa no cartão</button><span class="sp"></span><button class="btn small" data-act="bkBack">← Voltar</button></div></section>`;
   } else if (b) {
     const ini = `${ym}-01`, antes = bkSaldo(b.id, addMonths(ym, -1) + "-" + pad(dim(addMonths(ym, -1))));
     const itens = [...state.tx.filter(t => t.banco === b.id && t.date && ymOf(t.date) === ym).map(t => ({ k:"tx", d:t.date, c:t.createdAt||0, x:t })),
       ...trfMes.filter(r => r.de === b.id || r.para === b.id).map(r => ({ k:"trf", d:r.date, c:r.createdAt||0, x:r }))].sort((p,q) => q.d.localeCompare(p.d) || q.c - p.c);
-    det = `<section class="panel bkDet"><h2>Extrato ${esc(b.nome)} · ${monthName(ym)} <small>saldo em ${fmtD(ini)}: ${money(antes)} · em ${fmtD(fim)}: ${money(bkSaldo(b.id, fim))}</small></h2>
-      ${itens.length ? `<div class="list">${itens.map(i => i.k === "tx" ? txRow(i.x) : trfRow(i.x, b.id)).join("")}</div>` : `<div class="empty">Nenhuma movimentação nesta conta em ${monthName(ym)}.</div>`}</section>`;
+    det = `<section class="panel bkDet">${voltar}<h2>Extrato ${esc(b.nome)} · ${monthName(ym)} <small>saldo em ${fmtD(ini)}: ${money(antes)} · em ${fmtD(fim)}: ${money(bkSaldo(b.id, fim))}</small></h2>
+      ${itens.length ? `<div class="list">${itens.map(i => i.k === "tx" ? txRow(i.x) : trfRow(i.x, b.id)).join("")}</div>` : `<div class="empty">Nenhuma movimentação nesta conta em ${monthName(ym)}.</div>`}
+      <div class="tools" style="margin-top:10px"><span class="sp"></span><button class="btn small" data-act="bkBack">← Voltar</button></div></section>`;
   }
   const semNota = semConta && cs.length ? `<p class="note bkNote">${plur(semConta, "lançamento", "lançamentos")} de ${monthName(ym)} ainda sem conta bancária definida. Abra o lançamento e escolha a conta em <b>Pagar com</b> para o saldo de cada banco ficar certo.</p>` : "";
   return acoes + kpis + semNota + det
@@ -2686,6 +2689,14 @@ function renderBancos(){
     + `<section class="panel"><h2>Cartões de crédito <small><button class="btn small primary" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button></small></h2>${ks.length ? `<div class="ptyGrid">${ks.map(cartaoCard).join("")}</div>` : `<div class="empty">Nenhum cartão cadastrado. Cadastre para lançar despesas no cartão e controlar as faturas.</div>`}</section>`
     + `<section class="panel"><h2>Transferências e pagamentos de fatura · ${monthName(ym)} <small><button class="btn small" data-act="trfNew" ${podeTrf ? "" : "disabled"}>+ Transferência</button></small></h2>${trfMes.length ? `<div class="list">${trfMes.map(r => trfRow(r)).join("")}</div>` : `<div class="empty">Nenhuma transferência em ${monthName(ym)}.</div>`}</section>`;
 }
+/* fecha o extrato/fatura aberto e volta para o cartão da conta (botão Voltar ou voltar do celular) */
+function bkFecha(viaHist){
+  const id = state.bkSel; if (!id) return;
+  if (!viaHist && history.state && history.state.bk) { try { history.back(); return; } catch {} }
+  state.bkSel = null; render();
+  setTimeout(() => { const c = document.querySelector(`.bkCard [data-act="bkSel"][data-id="${CSS.escape(id)}"], .bkSub [data-act="bkSel"][data-id="${CSS.escape(id)}"]`); (c && (c.closest(".bkSub") || c.closest(".bkCard")) || document.querySelector(".bkTools"))?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 30);
+}
+window.addEventListener("popstate", () => { if (state.bkSel) bkFecha(true); });
 function trfRow(r, ctx){
   const fat = !!r.fatura, saiu = ctx && r.de === ctx, entrou = ctx && r.para === ctx;
   const titulo = fat ? `Pagamento da fatura ${bkNome(r.para)} (${monthShort(r.fatura)})` : (r.desc || "Transferência entre contas");
@@ -4306,7 +4317,12 @@ document.addEventListener("click", async e => {
   else if (act === "cartDel") openCartDel(el.dataset.v);
   else if (act === "bkNew") openBanco(el.dataset.v, null, null, el.dataset.pai);
   else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" || b.tipo === "sub" ? b.tipo : "conta", b); }
-  else if (act === "bkSel") { state.bkSel = state.bkSel === el.dataset.id ? null : el.dataset.id; render(); if (state.bkSel) setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
+  else if (act === "bkSel") {
+    const id = el.dataset.id;
+    if (state.bkSel === id) bkFecha();
+    else { const tinha = !!state.bkSel; state.bkSel = id; try { if (!tinha) history.pushState({ bk: 1 }, "", location.hash || "#" + state.tab); } catch {} render(); setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
+  }
+  else if (act === "bkBack") bkFecha();
   else if (act === "trfNew") openTransf(null, el.dataset.de ? { de: el.dataset.de, ...(el.dataset.para ? { para: el.dataset.para } : {}) } : null);
   else if (act === "trfEdit") { const r = (state.trf || []).find(x => x.id === el.dataset.id); if (r) openTransf(r); }
   else if (act === "fatPay") { const c = bkById(el.dataset.id); if (c) openFatura(c, el.dataset.ym); }

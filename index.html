@@ -1139,6 +1139,46 @@ body.corp .btn{font-weight:500}
   .navTheme{display:none !important}
   .mTema{display:inline-flex}
 }
+
+/* conciliação bancária (v2.1.0) */
+.concTop{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 12px}
+.concTop .field{display:flex;flex-direction:column;gap:4px;min-width:200px;margin:0}
+.concTop .field span{font-size:12.5px;color:var(--muted);font-weight:600}
+.concTop .note{flex:1 1 260px;margin:0}
+.concKpis{margin:0 0 12px}
+.concSaldos{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px}
+.concSaldos .field{display:flex;flex-direction:column;gap:4px;margin:0;min-width:220px}
+.concSaldos .field span{font-size:12.5px;color:var(--muted);font-weight:600}
+.concSApp{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+.concSApp b{font-size:18px}
+.concMsg{flex:1 1 100%;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:14px}
+.concMsg:empty{display:none}
+.concMsg.ok{background:color-mix(in srgb,var(--k-in) 14%,transparent);color:var(--fg);font-weight:600}
+.concH{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-size:16px}
+.concH small{margin-left:auto}
+.concList{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.concRow{display:grid;grid-template-columns:54px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.concRow:first-child{border-top:0}
+.concRow.ok{grid-template-columns:54px minmax(0,1fr) auto 22px}
+.concT{display:flex;flex-direction:column;gap:4px;min-width:0}
+.concT b{overflow-wrap:anywhere;font-weight:600}
+.concT small{color:var(--muted);font-size:12.5px}
+.concT select{max-width:100%;font-size:12.5px;padding:4px 6px}
+.concD{color:var(--muted);font-size:13px}
+.concV{white-space:nowrap}
+.concCk{color:var(--k-in);font-weight:800;text-align:center}
+.concRowApp{position:relative}
+.concAppD{display:none}
+.concOkList{margin:16px 0 4px}
+.concOkList summary{cursor:pointer;font-weight:600;padding:6px 0}
+.concFim{margin:16px 0 10px;align-items:center}
+.concDrop{margin-top:8px}
+.concSelo{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.concSelo.ok{color:var(--k-in);font-weight:700}
+.concSelo.dif{color:var(--k-out);font-weight:600}
+.concOkChip{background:color-mix(in srgb,var(--k-in) 16%,transparent);color:var(--k-in)}
+.lnk{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
+@media (max-width:600px){.concRow{grid-template-columns:44px minmax(0,1fr) auto}.concRow .btn{grid-column:2/4;justify-self:end}.concRow.ok{grid-template-columns:44px minmax(0,1fr) auto 18px}}
 </style>
 
 <div class="lock" id="lock">
@@ -2819,6 +2859,14 @@ async function saveBancos(next){
   try { await saveBase(); render(); } catch (e) { state.bancos = prev; throw e; }
 }
 
+/* selo da conciliação do mês no cartão da conta (só empresa) */
+function concChip(b, ym){
+  if (state.tipo !== "pj") return "";
+  const f = (b.conc || {})[ym];
+  if (!f) return `<p class="concSelo">${monthName(ym)}: ainda não conciliada</p>`;
+  const ok = f.dif === 0 && !f.soBanco && !f.soApp;
+  return `<p class="concSelo ${ok ? "ok" : "dif"}">${ok ? "✓ Conciliada" : "Conciliada com diferença"} em ${monthName(ym)} · ${new Date(f.em).toLocaleDateString("pt-BR")}</p>`;
+}
 function renderBancos(){
   const ym = state.ym, cs = contasBk(), ks = cartoesBk(), fim = `${ym}-${pad(dim(ym))}`;
   const nada = !cs.length && !ks.length;
@@ -2826,7 +2874,7 @@ function renderBancos(){
   const abertas = faturasAbertas(), totFat = abertas.reduce((a,f) => a + f.falta, 0);
   const trfMes = (state.trf || []).filter(r => r.date && ymOf(r.date) === ym).sort((a,b) => b.date.localeCompare(a.date) || (b.createdAt||0) - (a.createdAt||0));
   const semConta = state.tx.filter(t => !t.banco && t.date && ymOf(t.date) === ym && !t.exemplo).length;
-  const acoes = `<div class="tools bkTools"><button class="btn primary" data-act="bkNew" data-v="conta">+ Conta bancária</button><button class="btn" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button><button class="btn" data-act="trfNew" ${podeTrf ? "" : "disabled title=\"Cadastre pelo menos duas contas\""}>Transferir entre contas</button><button class="btn" data-act="cardTx" ${ks.length ? "" : "disabled"}>+ Despesa no cartão</button></div>`;
+  const acoes = `<div class="tools bkTools"><button class="btn primary" data-act="bkNew" data-v="conta">+ Conta bancária</button><button class="btn" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button><button class="btn" data-act="trfNew" ${podeTrf ? "" : "disabled title=\"Cadastre pelo menos duas contas\""}>Transferir entre contas</button><button class="btn" data-act="cardTx" ${ks.length ? "" : "disabled"}>+ Despesa no cartão</button>${state.tipo === "pj" && cs.length ? `<button class="btn concBtn" data-act="concAbrir">✓ Conciliação bancária</button>` : ""}</div>`;
   if (nada) return acoes + `<section class="panel"><h2>Como funciona</h2><ol class="guiaSteps">
       <li><span class="gNum">1</span><div><b>Cadastre as contas bancárias</b><p>Itaú, Nubank, Caixa… cada uma com o saldo de hoje. O app passa a mostrar o saldo de cada banco.</p><div class="tools"><button class="btn small primary" data-act="bkNew" data-v="conta">+ Conta bancária</button></div></div></li>
       <li><span class="gNum">2</span><div><b>Escolha de qual banco sai cada pagamento</b><p>Em cada conta a pagar (e em cada lançamento) aparece o campo <b>Pagar com</b>. Ao dar baixa, o valor sai do saldo daquele banco.</p></div></li>
@@ -2847,7 +2895,7 @@ function renderBancos(){
       <div class="ptyHead"><span class="ptyAv bkAv">${bkIco("conta")}</span><div><b>${esc(b.nome)}</b><small>${esc(b.detalhe || "Conta bancária")}</small></div></div>
       <div class="bkSaldo"><span class="label">${subs.length ? "Disponível hoje (fora dos cofrinhos)" : "Saldo hoje"}</span><b class="num" style="${saldo<0?"color:var(--k-out)":""}">${money(saldo)}</b></div>
       <div class="ptyStats"><div><span class="label">Entrou em ${monthShort(ym)}</span><b class="num" style="color:var(--k-in)">${money(s.in + tIn)}</b></div><div><span class="label">Saiu em ${monthShort(ym)}</span><b class="num" style="color:var(--k-out)">${money(s.out + tOut)}</b></div><div><span class="label">Fim de ${monthShort(ym)}</span><b class="num">${money(bkSaldo(b.id, fim))}</b></div></div>
-      <div class="tools"><button class="btn small ${sel ? "primary" : ""}" data-act="bkSel" data-id="${esc(b.id)}">${sel ? "Fechar extrato" : "Ver extrato"}</button><button class="btn small" data-act="trfNew" data-de="${esc(b.id)}" ${podeTrf ? "" : "disabled"}>Transferir</button><button class="btn small" data-act="bkEdit" data-id="${esc(b.id)}">Editar</button></div>${subsHtml}</div>`;
+      <div class="tools"><button class="btn small ${sel ? "primary" : ""}" data-act="bkSel" data-id="${esc(b.id)}">${sel ? "Fechar extrato" : "Ver extrato"}</button><button class="btn small" data-act="trfNew" data-de="${esc(b.id)}" ${podeTrf ? "" : "disabled"}>Transferir</button>${state.tipo === "pj" ? `<button class="btn small" data-act="concAbrir" data-id="${esc(b.id)}">Conciliar</button>` : ""}<button class="btn small" data-act="bkEdit" data-id="${esc(b.id)}">Editar</button></div>${concChip(b, ym)}${subsHtml}</div>`;
   };
   const cartaoCard = c => {
     const fy = fatAtualYm(c), f = fatura(c, fy), divida = -bkSaldo(c.id), sel = state.bkSel === c.id;
@@ -2877,6 +2925,8 @@ function renderBancos(){
       ${itens.length ? `<div class="list">${itens.map(i => i.k === "tx" ? txRow(i.x) : trfRow(i.x, b.id)).join("")}</div>` : `<div class="empty">Nenhuma movimentação nesta conta em ${monthName(ym)}.</div>`}
       <div class="tools" style="margin-top:10px"><button class="btn small" data-act="bkXls" data-id="${esc(b.id)}" data-ym="${ym}" title="Baixar este extrato em planilha do Excel">⬇ Gerar Excel</button><span class="sp"></span><button class="btn small" data-act="bkBack">← Voltar</button></div></section>`;
   }
+  if (state.concil && state.tipo === "pj") det = renderConcil();
+  else if (state.concil) state.concil = null;
   const semNota = semConta && cs.length ? `<p class="note bkNote">${plur(semConta, "lançamento", "lançamentos")} de ${monthName(ym)} ainda sem conta bancária definida. Abra o lançamento e escolha a conta em <b>Pagar com</b> para o saldo de cada banco ficar certo.</p>` : "";
   return acoes + kpis + semNota + det
     + `<section class="panel"><h2>Contas bancárias <small><button class="btn small primary" data-act="bkNew" data-v="conta">+ Conta bancária</button></small></h2>${cs.length ? `<div class="ptyGrid">${cs.map(contaCard).join("")}</div>` : `<div class="empty">Nenhuma conta bancária cadastrada.</div>`}</section>`
@@ -2956,6 +3006,163 @@ function bkFecha(viaHist){
 }
 /* se o Voltar veio de uma janela aberta (ou do fechamento dela), quem fecha é a janela, não o extrato */
 window.addEventListener("popstate", () => { if (state.bkSel && !(janelaHist.aberta || janelaHist.voltando)) bkFecha(true); });
+/* ---------- conciliação bancária (só empresa, v2.1.0) ----------
+   Compara o extrato do banco do mês com o que está lançado na conta no app: o que bate (mesmo valor e data igual ou próxima),
+   o que está no banco e falta no app, o que está no app e não passou no banco, e o saldo final do banco contra o do app.
+   Os movimentos do extrato enviado ficam guardados neste aparelho (localStorage) até concluir; o resumo da conciliação fica na conta (bancos[].conc[AAAA-MM]). */
+const concKey = (bk, ym) => `nms-conc-${state.space || "x"}-${bk}-${ym}`;
+function concLoad(bk, ym){
+  let s = null; try { s = JSON.parse(localStorage.getItem(concKey(bk, ym)) || "null"); } catch {}
+  return { bk, ym, rows: [], links: {}, saldoBanco: null, arquivo: "", fora: 0, ...(s || {}) };
+}
+function concSave(c){ try { localStorage.setItem(concKey(c.bk, c.ym), JSON.stringify({ rows: c.rows, links: c.links, saldoBanco: c.saldoBanco, arquivo: c.arquivo, fora: c.fora })); } catch {} }
+function concAbrir(bk, ym){
+  if (state.tipo !== "pj") return;
+  const id = bk || (state.concil && state.concil.bk) || (contasBk()[0] || {}).id;
+  if (!id) { toast("Cadastre uma conta bancária primeiro."); return; }
+  state.bkSel = null; state.ym = ym || state.ym; state.concil = concLoad(id, state.ym); state.tab = "bancos";
+  render(); setTimeout(() => document.querySelector(".concBox")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+}
+/* o que está lançado na conta no mês: lançamentos (tx) e transferências/pagamentos de fatura (trf) */
+function concApp(bk, ym){
+  const out = [];
+  for (const t of state.tx) if (t.banco === bk && t.date && ymOf(t.date) === ym && !t.exemplo) out.push({ key: "tx:" + t.id, k: "tx", id: t.id, date: t.date, v: Math.round(sgn(t) * 100) / 100, desc: t.desc || t.cat || "", x: t });
+  for (const r of state.trf || []) if (r.date && ymOf(r.date) === ym && (r.de === bk || r.para === bk)) out.push({ key: "trf:" + r.id, k: "trf", id: r.id, date: r.date, v: Math.round((r.para === bk ? 1 : -1) * (+r.amount || 0) * 100) / 100, desc: r.fatura ? `Pagamento da fatura ${bkNome(r.para)}` : (r.desc || "Transferência entre contas"), x: r });
+  return out.sort((a,b) => a.date.localeCompare(b.date));
+}
+/* casa cada movimento do banco com um lançamento do app */
+function concMatch(c){
+  const app = concApp(c.bk, c.ym), byKey = new Map(app.map(a => [a.key, a])), usados = new Set(), par = new Map(); /* row.id -> {a, como} */
+  const rows = c.rows;
+  /* 1) ligações feitas à mão */
+  for (const r of rows) { const k = c.links[r.id]; const a = k && byKey.get(k); if (a && !usados.has(k)) { par.set(r.id, { a, como: "manual" }); usados.add(k); } }
+  /* 2) lançamento que veio da importação deste mesmo extrato (mesmo código) */
+  for (const r of rows) { if (par.has(r.id)) continue; const a = byKey.get("tx:" + r.id) || byKey.get("trf:" + r.id); if (a && !usados.has(a.key) && Math.abs(a.v - r.v) < 0.005) { par.set(r.id, { a, como: "auto" }); usados.add(a.key); } }
+  /* 3) mesmo valor e mesma data; 4) mesmo valor e data até 5 dias de diferença (o mais perto e com nome parecido primeiro) */
+  const words = s => normKey(s).split(" ").filter(w => w.length > 3);
+  for (const maxD of [0, 5]) for (const r of rows) {
+    if (par.has(r.id)) continue;
+    let best = null, bs = -1; const rw = words(r.desc);
+    for (const a of app) {
+      if (usados.has(a.key) || Math.abs(a.v - r.v) >= 0.005) continue;
+      const d = Math.abs((new Date(a.date) - new Date(r.date)) / 864e5); if (d > maxD) continue;
+      const sc = (10 - d) + (rw.some(w => normKey(a.desc).includes(w)) ? 5 : 0);
+      if (sc > bs) { bs = sc; best = a; }
+    }
+    if (best) { par.set(r.id, { a: best, como: "auto" }); usados.add(best.key); }
+  }
+  return { app, par, ok: rows.filter(r => par.has(r.id)), soBanco: rows.filter(r => !par.has(r.id)), soApp: app.filter(a => !usados.has(a.key)) };
+}
+function renderConcil(){
+  const c = state.concil, b = bkById(c.bk);
+  if (!b || b.tipo === "cartao" || b.tipo === "sub") { state.concil = null; return ""; }
+  if (c.ym !== state.ym) { state.concil = concLoad(c.bk, state.ym); return renderConcil(); }
+  const ym = c.ym, fim = `${ym}-${pad(dim(ym))}`, m = concMatch(c), saldoApp = bkSaldo(b.id, fim);
+  const sb = c.saldoBanco, temSb = sb !== null && sb !== "" && isFinite(+sb), dif = temSb ? Math.round((+sb - saldoApp) * 100) / 100 : null;
+  const feito = (b.conc || {})[ym];
+  const soma = l => l.reduce((a, x) => a + x.v, 0);
+  const sel = `<select id="concBk" aria-label="Conta">${contasBk().map(x => `<option value="${esc(x.id)}" ${x.id === b.id ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select>`;
+  const head = `<div class="tools bkVoltar"><button class="btn small" data-act="concFechar">← Voltar para contas e cartões</button></div>
+    <h2>Conciliação bancária · ${monthName(ym)} <small>${feito ? `<span class="chip ${feito.dif === 0 && !feito.soBanco && !feito.soApp ? "concOkChip" : "late"}">${feito.dif === 0 && !feito.soBanco && !feito.soApp ? "✓ conciliada" : "concluída com diferença"} em ${new Date(feito.em).toLocaleDateString("pt-BR")}</span>` : ""}</small></h2>
+    <div class="concTop"><label class="field"><span>Conta</span>${sel}</label><p class="note">Use as setas do mês, no alto da página, para trocar o período. Envie o extrato do banco desse mês: o NMS confere item por item com o que está lançado nesta conta.</p></div>`;
+  const upload = `<div class="drop concDrop" id="concDrop" role="button" tabindex="0"><b>${c.rows.length ? "Trocar o extrato do banco" : `Enviar o extrato do banco de ${monthName(ym)}`}</b><small>OFX, CSV, Excel ou PDF (o mesmo arquivo que você usa para importar)</small></div><input id="concFile" class="vh" type="file"><div class="note" id="concSay" hidden></div>`;
+  if (!c.rows.length) return `<section class="panel bkDet concBox">${head}
+    <ol class="guiaSteps concPassos"><li><span class="gNum">1</span><div><b>Envie o extrato do banco</b><p>Baixe no app ou site do banco o extrato de ${monthName(ym)} desta conta.</p></div></li>
+      <li><span class="gNum">2</span><div><b>O NMS marca o que bate</b><p>Cada movimento do banco é ligado ao lançamento com o mesmo valor e a mesma data (ou até 5 dias de diferença).</p></div></li>
+      <li><span class="gNum">3</span><div><b>Resolva as diferenças</b><p>Lance o que está no banco e falta no app, e corrija ou exclua o que está no app e não passou no banco.</p></div></li>
+      <li><span class="gNum">4</span><div><b>Confira o saldo e conclua</b><p>Quando o saldo final do banco for igual ao do app, a conta do mês está conciliada.</p></div></li></ol>
+    ${upload}</section>`;
+  const linhaBanco = r => {
+    const opts = m.soApp.filter(a => (a.v >= 0) === (r.v >= 0));
+    return `<div class="concRow"><span class="num concD">${fmtD(r.date)}</span><span class="concT"><b>${esc(r.desc)}</b>${opts.length ? `<select class="concLink" data-r="${esc(r.id)}" aria-label="Ligar a um lançamento do app"><option value="">Já está no app com outro valor ou data? Ligar a…</option>${opts.map(a => `<option value="${esc(a.key)}">${fmtD(a.date)} · ${esc(a.desc).slice(0,40)} · ${money(Math.abs(a.v))}</option>`).join("")}</select>` : ""}</span>
+      <b class="num concV" style="color:${r.v >= 0 ? "var(--k-in)" : "var(--k-out)"}">${r.v >= 0 ? "+" : "−"}${money(Math.abs(r.v))}</b><button class="btn small primary" data-act="concLancar" data-r="${esc(r.id)}">Lançar</button></div>`;
+  };
+  const linhaApp = a => `<div class="concRowApp">${a.k === "tx" ? txRow(a.x) : trfRow(a.x, c.bk)}<span class="concAppD num">${fmtD(a.date)}</span></div>`;
+  const linhaOk = r => { const p = m.par.get(r.id), a = p.a, dd = a.date !== r.date;
+    return `<div class="concRow ok"><span class="num concD">${fmtD(r.date)}</span><span class="concT"><b>${esc(r.desc)}</b><small>No app: ${esc(a.desc)}${dd ? ` · lançado em ${fmtD(a.date)}` : ""}${Math.abs(a.v - r.v) >= 0.005 ? ` · <span style="color:var(--k-out)">valor no app ${money(Math.abs(a.v))}</span>` : ""}${p.como === "manual" ? ` · <button class="lnk" data-act="concDesligar" data-r="${esc(r.id)}">desfazer ligação</button>` : ""}</small></span><b class="num concV" style="color:${r.v >= 0 ? "var(--k-in)" : "var(--k-out)"}">${r.v >= 0 ? "+" : "−"}${money(Math.abs(r.v))}</b><span class="concCk" title="Confere">✓</span></div>`; };
+  const pend = m.soBanco.length + m.soApp.length, fechado = pend === 0 && dif === 0;
+  const kpis = `<div class="summary concKpis">
+    <div class="k-in"><span class="label">Conferidos</span><span class="v">${m.ok.length}</span><span class="hint">de ${plur(c.rows.length, "movimento", "movimentos")} do banco</span></div>
+    <div class="k-out"><span class="label">No banco, falta no app</span><span class="v">${m.soBanco.length}</span><span class="hint">${m.soBanco.length ? `soma ${soma(m.soBanco) < 0 ? "−" : "+"}${money(Math.abs(soma(m.soBanco)))}` : "nada faltando"}</span></div>
+    <div class="k-proj"><span class="label">No app, não passou no banco</span><span class="v">${m.soApp.length}</span><span class="hint">${m.soApp.length ? `soma ${soma(m.soApp) < 0 ? "−" : "+"}${money(Math.abs(soma(m.soApp)))}` : "tudo apareceu no banco"}</span></div>
+    <div class="k-bal"><span class="label">Diferença de saldo</span><span class="v" style="color:${dif === null ? "inherit" : dif === 0 ? "var(--k-in)" : "var(--k-out)"}">${dif === null ? "—" : (dif < 0 ? "−" : dif > 0 ? "+" : "") + money(Math.abs(dif))}</span><span class="hint">${dif === null ? "informe o saldo do banco" : dif === 0 ? "saldo do banco = saldo do app" : "banco menos app"}</span></div></div>`;
+  const saldos = `<div class="concSaldos">
+    <label class="field"><span>Saldo final no extrato do banco em ${fmtD(fim)}</span><input id="concSb" class="money" inputmode="decimal" placeholder="Ex.: 12.345,67" value="${temSb ? (+sb).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ""}"></label>
+    <div class="concSApp"><span class="label">Saldo do app em ${fmtD(fim)}</span><b class="num" style="${saldoApp < 0 ? "color:var(--k-out)" : ""}">${money(saldoApp)}</b></div>
+    <div class="concMsg ${fechado ? "ok" : ""}">${fechado ? "Tudo certo: cada movimento do banco está no app e o saldo bate." : dif === null ? "Digite o saldo final que aparece no extrato do banco para comparar." : pend ? `Resolva ${plur(pend, "diferença", "diferenças")} abaixo. Cada item lançado ou corrigido some da lista.` : dif !== 0 ? `Todos os movimentos batem, mas o saldo está diferente em ${money(Math.abs(dif))}. Confira o saldo inicial da conta (em Editar) e os meses anteriores.` : ""}</div></div>`;
+  const fora = c.fora ? `<p class="note">${plur(c.fora, "movimento do arquivo é", "movimentos do arquivo são")} de outro mês e não ${c.fora > 1 ? "entraram" : "entrou"} nesta conciliação.</p>` : "";
+  return `<section class="panel bkDet concBox">${head}${kpis}${saldos}${fora}
+    <h3 class="concH">No banco e falta no app <small>${m.soBanco.length ? `<button class="btn small primary" data-act="concLancarTodos">Lançar ${m.soBanco.length > 1 ? `os ${m.soBanco.length}` : "este"}</button>` : ""}</small></h3>
+    ${m.soBanco.length ? `<p class="note">Ex.: tarifa do banco, Pix recebido ou pago que não foi lançado. Toque em <b>Lançar</b> para registrar no app nesta conta, ou ligue ao lançamento certo se ele já existe com outra data ou valor.</p><div class="concList">${m.soBanco.map(linhaBanco).join("")}</div>` : `<div class="empty">Nada faltando: tudo o que está no banco já está no app.</div>`}
+    <h3 class="concH">No app e não passou no banco</h3>
+    ${m.soApp.length ? `<p class="note">Ex.: pagamento lançado errado, em dobro, na conta errada ou que ainda não compensou. Toque no item para corrigir a data, o valor ou a conta, ou para excluir.</p><div class="list">${m.soApp.map(linhaApp).join("")}</div>` : `<div class="empty">Tudo o que está no app apareceu no extrato do banco.</div>`}
+    <details class="concOkList" ${m.ok.length && !pend ? "open" : ""}><summary>Conferidos: ${plur(m.ok.length, "movimento bate", "movimentos batem")} com o app</summary><div class="concList">${m.ok.map(linhaOk).join("")}</div></details>
+    <div class="tools concFim"><button class="btn primary" data-act="concConcluir">${fechado ? "Concluir conciliação" : "Concluir mesmo com diferença"}</button><button class="btn" data-act="concLimpar">Começar de novo</button><span class="sp"></span><small class="note">${esc(c.arquivo || "")}</small></div>
+    ${upload}</section>`;
+}
+/* liga eventos que não passam pelo clique geral (arquivo, selects, saldo) */
+function concBind(){
+  const c = state.concil, box = document.querySelector(".concBox"); if (!c || !box) return;
+  const say = (html, spin) => { const s = box.querySelector("#concSay"); if (!s) return; s.hidden = !html; s.innerHTML = (spin ? '<span class="spin"></span>' : "") + (html || ""); };
+  const sel = box.querySelector("#concBk"); if (sel) sel.onchange = () => concAbrir(sel.value, c.ym);
+  const fi = box.querySelector("#concFile"), dr = box.querySelector("#concDrop");
+  const ler = async file => {
+    const ctl = {}; let raw = [];
+    try { raw = await lerArquivoExtrato(file, say, ctl); } catch (e) { say(e?.msg || "Não consegui ler esse arquivo. Tente o formato OFX ou CSV do seu banco."); return; }
+    if (!raw.length) { say(`Não encontrei movimentos em "${esc(file.name)}". Tente exportar o extrato em OFX ou CSV.`); return; }
+    const seen = {}, rows = [];
+    let fora = 0;
+    for (const r of raw.sort((a,b) => a.date.localeCompare(b.date))) {
+      const base = r.fid ? "f" + r.fid + "|" + r.value : r.date + "|" + r.value + "|" + normKey(r.desc);
+      seen[base] = (seen[base] || 0) + 1;
+      if (ymOf(r.date) !== c.ym) { fora++; continue; }
+      rows.push({ id: "i-" + hash(base + (seen[base] > 1 ? "#" + seen[base] : "")), date: r.date, v: Math.round(r.value * 100) / 100, desc: String(r.desc || "Lançamento").slice(0, 140) });
+    }
+    if (!rows.length) { say(`O arquivo não tem movimentos de ${monthName(c.ym)}. Troque o mês nas setas do alto ou envie o extrato certo.`); return; }
+    Object.assign(c, { rows, links: {}, fora, arquivo: file.name, ...(ctl.saldoFinal !== undefined ? { saldoBanco: ctl.saldoFinal } : {}) });
+    concSave(c); render(); toast(`${plur(rows.length, "movimento lido", "movimentos lidos")} do extrato`);
+  };
+  if (fi) fi.onchange = e => { const f = e.target.files[0]; if (f) ler(f); fi.value = ""; };
+  if (dr) { dr.onclick = () => fi.click(); dr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } };
+    dr.ondragover = e => { e.preventDefault(); dr.classList.add("over"); }; dr.ondragleave = () => dr.classList.remove("over");
+    dr.ondrop = e => { e.preventDefault(); dr.classList.remove("over"); e.dataTransfer.files[0] && ler(e.dataTransfer.files[0]); }; }
+  const sb = box.querySelector("#concSb"); if (sb) sb.onchange = () => { const v = sb.value.trim(); c.saldoBanco = v === "" ? null : parseMoney(v); if (c.saldoBanco !== null && !isFinite(c.saldoBanco)) c.saldoBanco = null; concSave(c); render(); };
+  box.querySelectorAll(".concLink").forEach(s => s.onchange = () => { if (!s.value) return; c.links[s.dataset.r] = s.value; concSave(c); render(); toast("Ligado ao lançamento do app"); });
+}
+/* lança no app um movimento do banco que falta (com a categoria que o NMS reconhece ou aprendeu) */
+function concDoc(r, hist){
+  const type = r.v < 0 ? "saida" : "entrada", learned = learnedOf(r.desc, type, hist), cat = learned ? learned.c : guessCat(r.desc, type), sub = learned && learned.s ? learned.s : guessSub(cat, r.desc);
+  return { id: state.tx.some(t => t.id === r.id) ? "i-" + rid() : r.id, date: r.date, type, amount: Math.abs(r.v), desc: r.desc, cat, ...(sub ? { sub } : {}), src: "extrato", banco: state.concil.bk, createdAt: Date.now() };
+}
+async function concAcao(act, el){
+  const c = state.concil; if (!c) return;
+  if (act === "concFechar") { state.concil = null; render(); return; }
+  if (act === "concDesligar") { delete c.links[el.dataset.r]; concSave(c); render(); return; }
+  if (act === "concLimpar") { try { localStorage.removeItem(concKey(c.bk, c.ym)); } catch {} state.concil = concLoad(c.bk, c.ym); state.concil.rows = []; state.concil.links = {}; state.concil.saldoBanco = null; render(); return; }
+  if (act === "concLancar") {
+    const r = c.rows.find(x => x.id === el.dataset.r); if (!r) return;
+    const d = concDoc(r, histIndex());
+    openForm("tx", null, { type: d.type, amount: d.amount, desc: d.desc, date: d.date, cat: d.cat, banco: c.bk });
+    return;
+  }
+  if (act === "concLancarTodos") {
+    const m = concMatch(c); if (!m.soBanco.length) return;
+    const hist = histIndex(), docs = m.soBanco.map(r => concDoc(r, hist));
+    el.disabled = true;
+    try { await putMany("tx", docs, n => el.textContent = `Lançando ${n}/${docs.length}…`); toast(`${plur(docs.length, "lançamento criado", "lançamentos criados")} na conta ${bkNome(c.bk)}. Confira as categorias em Movimentações.`); }
+    catch { toast("Parte não foi salva. Tente de novo; os já lançados não duplicam."); }
+    render(); return;
+  }
+  if (act === "concConcluir") {
+    const m = concMatch(c), fim = `${c.ym}-${pad(dim(c.ym))}`, saldoApp = bkSaldo(c.bk, fim);
+    const temSb = c.saldoBanco !== null && c.saldoBanco !== "" && isFinite(+c.saldoBanco);
+    if (!temSb) { toast("Digite o saldo final do extrato do banco antes de concluir."); document.querySelector("#concSb")?.focus(); return; }
+    const reg = { em: Date.now(), saldoBanco: +c.saldoBanco, saldoApp, dif: Math.round((+c.saldoBanco - saldoApp) * 100) / 100, ok: m.ok.length, soBanco: m.soBanco.length, soApp: m.soApp.length };
+    try { await saveBancos(BK().map(x => x.id === c.bk ? { ...x, conc: { ...(x.conc || {}), [c.ym]: reg } } : x)); toast(reg.dif === 0 && !reg.soBanco && !reg.soApp ? `Conta ${bkNome(c.bk)} conciliada em ${monthName(c.ym)}` : "Conciliação registrada com diferença"); }
+    catch { toast("Não foi possível salvar agora. Tente de novo."); }
+    return;
+  }
+}
 function trfRow(r, ctx){
   const fat = !!r.fatura, saiu = ctx && r.de === ctx, entrou = ctx && r.para === ctx;
   const titulo = fat ? `Pagamento da fatura ${bkNome(r.para)} (${monthShort(r.fatura)})` : (r.desc || "Transferência entre contas");
@@ -3267,6 +3474,7 @@ function render(){
   view.innerHTML = head + pageHint + (state.tab === "chat" || state.tab === "master" ? "" : banner + guia + cartBar) + body;
   if (doAnim) runEnter();
   pedeBancoInicial();
+  if (state.tab === "bancos" && state.concil) concBind();
   mobileFold();
   fitCharts();
   if (state.tab === "chat") { const ci = document.getElementById("chatIn"); if (ci && keep) { ci.value = keep.v; if (!keep.blur) ci.focus(); } const box = document.getElementById("chatLog"); if (box) box.scrollTop = box.scrollHeight; }
@@ -4310,9 +4518,62 @@ function matchAgenda(rows){
   }
 }
 
+/* lê o arquivo do extrato (OFX, CSV, Excel, PDF, texto colado) e devolve [{date, value, desc, fid}]; usado na importação e na conciliação.
+   ctl.saldoFinal recebe o saldo final do banco quando o arquivo traz (OFX: LEDGERBAL) */
+async function lerArquivoExtrato(file, say, ctl = {}){
+  const buf = await file.arrayBuffer();
+  let raw = [];
+    if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+      say("Abrindo o PDF…", true);
+      let { text, pages } = await pdfText(buf);
+      if (text.replace(/\s/g,"").length < 40) {
+        say("Esse PDF é uma imagem. Lendo o texto da imagem… pode levar alguns segundos por página.", true);
+        try { text = await pdfOCR(buf, (p, n) => say(`Lendo a imagem do extrato: página ${p} de ${n}…`, true)); pages = []; }
+        catch { throw { msg: "Esse PDF é uma imagem e não consegui ler o texto dele agora. Confira a internet e tente de novo, ou exporte o extrato em OFX ou CSV." }; }
+        if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
+      }
+      raw = parseBankText(text);
+      if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
+      if (!raw.length) raw = parseCaixaText(text);
+      if (!raw.length) {
+      if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
+      say("O Claude está lendo o extrato e separando os movimentos. Pode levar até um minuto…", true);
+      ctl.busy = new AbortController();
+      const res = await sampleFn.json(`Abaixo está o texto extraído de um extrato bancário ou fatura de cartão brasileira em PDF.
+Extraia TODAS as movimentações (compras, PIX, transferências, pagamentos, depósitos, tarifas). Não inclua linhas de saldo, totais ou limites.
+Para cada uma: data no formato AAAA-MM-DD (se o ano não aparecer, use ${state.ym.slice(0,4)}; datas como 21 OUT = ${state.ym.slice(0,4)}-10-21), descrição como aparece, e valor em reais: NEGATIVO para saída/débito/compra, POSITIVO para entrada/crédito. Em fatura de cartão, compras são negativas e pagamentos da fatura podem ser ignorados.
+Responda só com um array JSON: [{"data":"2026-10-21","descricao":"IFD*RESTAURANTE","valor":-45.9}]
+
+TEXTO DO EXTRATO:
+${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
+      raw = (Array.isArray(res) ? res : []).map(x => ({ date: String(x.data||"").slice(0,10), value: Number(x.valor), desc: String(x.descricao||"Lançamento").slice(0,140), fid: "" }))
+        .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && isFinite(r.value) && r.value !== 0);
+      }
+      say("");
+    } else if (/\.xlsx?$/i.test(file.name) || /spreadsheet|ms-excel/.test(file.type)) {
+      say("Lendo a planilha…", true);
+      if (!/\.xls$/i.test(file.name)) { try { raw = parseCSV(await readXLSX(buf)); } catch {} }
+      if (!raw.length) {
+        const X = await loadXLSX().catch(() => { throw { msg: "Não consegui abrir essa planilha. Tente salvar como .xlsx ou exportar o extrato em CSV ou OFX." }; });
+        const wb = X.read(new Uint8Array(buf), { type: "array", cellDates: true, dateNF: "dd/mm/yyyy" });
+        for (const name of wb.SheetNames) { raw = parseCSV(X.utils.sheet_to_csv(wb.Sheets[name], { FS: ";", dateNF: "dd/mm/yyyy", blankrows: false })); if (raw.length) break; }
+      }
+      say("");
+    } else {
+      let text = new TextDecoder("utf-8").decode(buf);
+      if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
+      raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
+      const lb = /<OFX>|<STMTTRN>/i.test(text) && text.match(/<LEDGERBAL>[\s\S]*?<BALAMT>([^<\r\n]+)/i);
+      if (lb && isFinite(parseMoney(lb[1]))) ctl.saldoFinal = parseMoney(lb[1]);
+      if (!raw.length) raw = parseBankText(text);
+      if (!raw.length) raw = parseCaixaText(text);
+    }
+  return raw;
+}
+
 function openImport(){
   if (!temContaLanc()) return exigeConta(() => openImport());
-  let rows = [], busy = null, phase = 0, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
+  let rows = [], busy = null, ctl = {}, phase = 0, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
   const steps = ["Ler arquivo", "Classificar", "Conferir", "Importar"];
   modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet wide">
     <h3>Importar extrato bancário</h3>
@@ -4333,7 +4594,7 @@ function openImport(){
   const drawSteps = () => { $("#steps").innerHTML = steps.map((t,i) => `<span class="${i < phase ? "done" : i === phase ? "on" : ""}">${i+1}. ${t}</span>`).join(""); };
   const say = (html, spin) => { status.hidden = !html; status.innerHTML = (spin ? '<span class="spin"></span>' : "") + (html || ""); };
   drawSteps();
-  $("#cancelImp").onclick = () => { busy?.abort(); close(); };
+  $("#cancelImp").onclick = () => { busy?.abort(); ctl.busy?.abort(); close(); };
 
   /* subcontas (cofrinhos) que este arquivo pode reconhecer: as da conta escolhida, ou todas se a conta não foi informada */
   const subCands = () => { if (!impBk) return subsBk(); const b = bkById(impBk); return b && b.tipo !== "cartao" && b.tipo !== "sub" ? subsDe(impBk) : []; };
@@ -4420,52 +4681,9 @@ ${list.slice(0, 60000)}`;
   const handle = async file => {
     drop.hidden = true; $("#intro").hidden = true; const pb = $("#pasteBox"); if (pb) pb.hidden = true; prev.innerHTML = ""; btn.disabled = true;
     phase = 0; drawSteps();
-    const buf = await file.arrayBuffer();
     let raw = [];
     try {
-      if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
-        say("Abrindo o PDF…", true);
-        let { text, pages } = await pdfText(buf);
-        if (text.replace(/\s/g,"").length < 40) {
-          say("Esse PDF é uma imagem. Lendo o texto da imagem… pode levar alguns segundos por página.", true);
-          try { text = await pdfOCR(buf, (p, n) => say(`Lendo a imagem do extrato: página ${p} de ${n}…`, true)); pages = []; }
-          catch { throw { msg: "Esse PDF é uma imagem e não consegui ler o texto dele agora. Confira a internet e tente de novo, ou exporte o extrato em OFX ou CSV." }; }
-          if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
-        }
-        raw = parseBankText(text);
-        if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
-        if (!raw.length) raw = parseCaixaText(text);
-        if (!raw.length) {
-        if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
-        say("O Claude está lendo o extrato e separando os movimentos. Pode levar até um minuto…", true);
-        busy = new AbortController();
-        const res = await sampleFn.json(`Abaixo está o texto extraído de um extrato bancário ou fatura de cartão brasileira em PDF.
-Extraia TODAS as movimentações (compras, PIX, transferências, pagamentos, depósitos, tarifas). Não inclua linhas de saldo, totais ou limites.
-Para cada uma: data no formato AAAA-MM-DD (se o ano não aparecer, use ${state.ym.slice(0,4)}; datas como 21 OUT = ${state.ym.slice(0,4)}-10-21), descrição como aparece, e valor em reais: NEGATIVO para saída/débito/compra, POSITIVO para entrada/crédito. Em fatura de cartão, compras são negativas e pagamentos da fatura podem ser ignorados.
-Responda só com um array JSON: [{"data":"2026-10-21","descricao":"IFD*RESTAURANTE","valor":-45.9}]
-
-TEXTO DO EXTRATO:
-${text.slice(0, 120000)}`, { modelTier: "default", signal: busy.signal });
-        raw = (Array.isArray(res) ? res : []).map(x => ({ date: String(x.data||"").slice(0,10), value: Number(x.valor), desc: String(x.descricao||"Lançamento").slice(0,140), fid: "" }))
-          .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && isFinite(r.value) && r.value !== 0);
-        }
-        say("");
-      } else if (/\.xlsx?$/i.test(file.name) || /spreadsheet|ms-excel/.test(file.type)) {
-        say("Lendo a planilha…", true);
-        if (!/\.xls$/i.test(file.name)) { try { raw = parseCSV(await readXLSX(buf)); } catch {} }
-        if (!raw.length) {
-          const X = await loadXLSX().catch(() => { throw { msg: "Não consegui abrir essa planilha. Tente salvar como .xlsx ou exportar o extrato em CSV ou OFX." }; });
-          const wb = X.read(new Uint8Array(buf), { type: "array", cellDates: true, dateNF: "dd/mm/yyyy" });
-          for (const name of wb.SheetNames) { raw = parseCSV(X.utils.sheet_to_csv(wb.Sheets[name], { FS: ";", dateNF: "dd/mm/yyyy", blankrows: false })); if (raw.length) break; }
-        }
-        say("");
-      } else {
-        let text = new TextDecoder("utf-8").decode(buf);
-        if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
-        raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
-        if (!raw.length) raw = parseBankText(text);
-        if (!raw.length) raw = parseCaixaText(text);
-      }
+      raw = await lerArquivoExtrato(file, say, ctl);
     } catch (e) {
       say(e?.msg || (e?.code === "cancelled" ? "" : e?.code === "not_granted" ? "Para ler PDF é preciso permitir que o NMS use o Claude. Ou exporte em OFX/CSV." : "Não consegui ler esse arquivo. Tente o formato OFX ou CSV do seu banco."));
       drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return;
@@ -4583,6 +4801,8 @@ document.addEventListener("click", async e => {
   else if (act === "cart") { state.cart = el.dataset.v || ""; state.selDay = null; state.selCat = null; state.fcat = ""; try { localStorage.setItem("nms.cart." + (state.space || "pessoal"), state.cart); } catch {} render(); }
   else if (act === "cartNew") openCart();
   else if (act === "cartDel") openCartDel(el.dataset.v);
+  else if (act === "concAbrir") concAbrir(el.dataset.id);
+  else if (act.startsWith("conc")) concAcao(act, el);
   else if (act === "bkNew") openBanco(el.dataset.v, null, null, el.dataset.pai);
   else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" || b.tipo === "sub" ? b.tipo : "conta", b); }
   else if (act === "bkSel") {

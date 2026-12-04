@@ -2313,7 +2313,8 @@ function renderPJ(){
   const M2 = pjAgg(addMonths(ym,-2)), yr = ym.slice(0,4), mon = +ym.slice(5);
   const Y = [...Array(mon)].map((_,i) => pjAgg(`${yr}-${pad(i+1)}`)).reduce((acc, x) => { for (const k in x) if (typeof x[k] === "number") acc[k] = (acc[k]||0) + x[k]; return acc; }, {});
   const cols = [[monthShort(addMonths(ym,-2)), M2], [monthShort(addMonths(ym,-1)), P], [monthShort(ym), A]];
-  const v = (x, k, sign) => { const n = x[k] || 0; return `${sign && n ? "(" : ""}${money(Math.abs(n)).replace("R$","").trim()}${sign && n ? ")" : ""}`; };
+  /* deduções (custos positivos) ficam entre parênteses; resultado negativo mostra o sinal de menos */
+  const v = (x, k, sign) => { const n = x[k] || 0, a = money(Math.abs(n)).replace("R$","").trim(); return sign ? (n > 0 ? `(${a})` : a) : (n < 0 ? `−${a}` : a); };
   const line = (lbl, k, opt={}) => {
     const n = A[k] || 0, dv = delta(n, P[k] || 0), good = !opt.cost;
     return `<tr class="${opt.cls || ""}"><td class="${opt.ind ? "ind" : ""}">${lbl}</td>${cols.map(([,x], i) => `<td class="r num ${i===2?"cur":"hideS"}">${v(x, k, opt.cost)}</td>`).join("")}<td class="r num mMuted">${A.rev ? pct(n/A.rev,1) : "—"}</td><td class="r num">${dTag(dv, good)}</td><td class="r num hideM">${v(Y, k, opt.cost)}</td></tr>`;
@@ -3188,7 +3189,7 @@ function runEnter(){
     if (target === null || !isFinite(target)) return;
     const t0 = performance.now(), dur = 750;
     const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = (txt.startsWith("−") ? "−" : "") + money(Math.abs(target) * e).replace("-", "");
+      el.textContent = (target < 0 ? "−" : "") + money(Math.abs(target) * e);
       if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
     requestAnimationFrame(step);
   });

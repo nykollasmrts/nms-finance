@@ -162,6 +162,7 @@ main{min-width:0;padding-block:16px 110px;padding-left:max(16px,env(safe-area-in
 /* listas */
 .list{display:flex;flex-direction:column}
 .day{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:14px 2px 6px;display:flex;justify-content:space-between}
+.day{gap:10px;align-items:baseline} .day>span:first-child{white-space:nowrap} .day>.num{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 6px;text-align:right} .day .dayParts{font-weight:500} .day .dayNet{font-weight:700} .day .dayNet.pos{color:var(--k-in)} .day .dayNet.neg{color:var(--k-out)}
 .row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
 .row:hover{background:var(--sunk)}
 .ico{width:36px;height:36px;border-radius:var(--r);display:grid;place-items:center;font-family:var(--f-num);font-weight:500;font-size:13px;background:var(--sunk);color:var(--fg);border:1px solid var(--line)}
@@ -3356,7 +3357,8 @@ function renderLanc(){
         <button class="btn small primary" data-act="bulk" id="bulkBtn" ${nSel ? "" : "disabled"}>Ações em grupo</button></div>
       <div class="list">${Object.entries(groups).map(([d,ts]) => {
         const ds = sums(ts);
-        return `<div class="day"><span>${dayLabel(d)}</span><span class="num">${ds.out?"−"+money(ds.out):""}${ds.in?" +"+money(ds.in):""}</span></div>${ts.map(t => `<div class="selRow ${state.sel.has(t.id) ? "on" : ""}"><label class="selBox"><input type="checkbox" data-sel="${esc(t.id)}" ${state.sel.has(t.id) ? "checked" : ""} aria-label="Selecionar ${esc(t.desc || t.cat)}"></label>${txRow(t)}</div>`).join("")}`; }).join("")}</div>`
+        const dn = ds.in - ds.out;
+        return `<div class="day"><span>${dayLabel(d)}</span><span class="num">${ds.in && ds.out ? `<span class="dayParts">+${money(ds.in)} −${money(ds.out)} =</span> ` : ""}<span class="dayNet ${dn < 0 ? "neg" : dn > 0 ? "pos" : ""}" title="Resultado do dia: entradas menos saídas">${dn < 0 ? "−" : dn > 0 ? "+" : ""}${money(Math.abs(dn))}</span></span></div>${ts.map(t => `<div class="selRow ${state.sel.has(t.id) ? "on" : ""}"><label class="selBox"><input type="checkbox" data-sel="${esc(t.id)}" ${state.sel.has(t.id) ? "checked" : ""} aria-label="Selecionar ${esc(t.desc || t.cat)}"></label>${txRow(t)}</div>`).join("")}`; }).join("")}</div>`
       : `<div class="empty">Nenhum lançamento ${filtrando ? "com esses filtros" : "neste mês"}.<br>Toque em + Lançamento ou importe o arquivo OFX/CSV do seu banco.</div>`}
     </section>`;
 }

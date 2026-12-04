@@ -635,6 +635,14 @@ body.corp .btn{font-weight:500}
 .ckLine{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px}
 /* v1.15: filtros juntos e ações em grupo no extrato */
 .fltTools .search{flex:1 1 170px;min-width:0}
+/* v1.24: barra de Lançamentos enxuta (busca, Filtros e + Lançamento; o resto abre em Filtros) */
+.fltTools{flex-wrap:nowrap}
+.fltTools .btn{flex:0 0 auto}
+.fltTools .btn.on{border-color:var(--fg);font-weight:800}
+.fltMore{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.fltMore .search{flex:1 1 170px;min-width:0}
+.fltLinks{display:flex;gap:8px;flex-wrap:wrap;width:100%;justify-content:flex-end}
+@media (max-width:600px){.tools.fltTools .search{flex:1 1 0}.tools.fltTools .btn{flex:0 0 auto}.tools.fltTools .btn.primary{display:none}.fltLinks .btn{flex:1 1 auto}}
 .bulkBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 4px 8px;border-bottom:1px solid var(--line)}
 .bulkBar .note{margin:0}
 .selAll{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;user-select:none}
@@ -3261,16 +3269,19 @@ function renderLanc(){
   const nSel = state.visTx.filter(id => state.sel.has(id)).length, filtrando = state.q || state.ftipo || state.fcat || state.fsub || state.fcc;
   const og = (rot, l) => `<optgroup label="${rot}">${l.map(c => `<option ${state.fcat===c.k?"selected":""}>${esc(c.k)}</option>`).join("")}</optgroup>`;
   const opts = (state.ftipo !== "entrada" ? og(state.tipo === "pj" ? "Despesas" : "Saídas", CATS.saida) : "") + (state.ftipo !== "saida" ? og(state.tipo === "pj" ? "Receitas" : "Entradas", CATS.entrada) : "");
+  const nFlt = [state.ftipo, state.fcat, state.fsub, state.fcc].filter(Boolean).length, abre = state.fltOpen || nFlt;
   return `<div class="tools fltTools">
-      <select class="search" id="ftipo" aria-label="Filtrar por entrada ou saída"><option value="">Entradas e saídas</option><option value="entrada" ${state.ftipo === "entrada" ? "selected" : ""}>Só ${L("entradas","receitas (entradas)")}</option><option value="saida" ${state.ftipo === "saida" ? "selected" : ""}>Só ${L("saídas","despesas (saídas)")}</option></select>
-      <input class="search" id="q" type="search" placeholder="Descrição" aria-label="Filtrar por descrição" value="${esc(state.q)}">
-      <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}</select>
-      ${subOpts.length || state.fsub ? `<select class="search" id="fsub" aria-label="Filtrar por subcategoria"><option value="">Todas as subcategorias</option>${subOpts.map(n => `<option ${state.fsub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__sem" ${state.fsub === "__sem" ? "selected" : ""}>Sem subcategoria</option></select>` : ""}
-      ${CCS().length ? `<select class="search" id="fcc" aria-label="Filtrar por centro de custo"><option value="">Todos os centros de custo</option>${CCS().map(c => `<option value="${esc(c.id)}" ${state.fcc === c.id ? "selected" : ""}>${esc(c.nome)}${c.inativo ? " (encerrado)" : ""}</option>`).join("")}<option value="__sem" ${state.fcc === "__sem" ? "selected" : ""}>Sem centro de custo</option></select>` : `<button class="btn" data-act="ccMan">Centros de custo</button>`}
-      <button class="btn" data-act="catMan">Categorias</button>
-      ${filtrando ? `<button class="btn" data-act="fltClear">Limpar filtros</button>` : ""}
+      <input class="search" id="q" type="search" placeholder="Buscar pela descrição" aria-label="Filtrar por descrição" value="${esc(state.q)}">
+      <button class="btn ${nFlt ? "on" : ""}" data-act="fltToggle" aria-expanded="${abre ? "true" : "false"}">Filtros${nFlt ? ` (${nFlt})` : ""}</button>
       <button class="btn primary" data-act="newTx">+ Lançamento</button>
     </div>
+    ${abre ? `<div class="fltMore">
+      <select class="search" id="ftipo" aria-label="Filtrar por entrada ou saída"><option value="">Entradas e saídas</option><option value="entrada" ${state.ftipo === "entrada" ? "selected" : ""}>Só ${L("entradas","receitas (entradas)")}</option><option value="saida" ${state.ftipo === "saida" ? "selected" : ""}>Só ${L("saídas","despesas (saídas)")}</option></select>
+      <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}</select>
+      ${subOpts.length || state.fsub ? `<select class="search" id="fsub" aria-label="Filtrar por subcategoria"><option value="">Todas as subcategorias</option>${subOpts.map(n => `<option ${state.fsub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__sem" ${state.fsub === "__sem" ? "selected" : ""}>Sem subcategoria</option></select>` : ""}
+      ${CCS().length ? `<select class="search" id="fcc" aria-label="Filtrar por centro de custo"><option value="">Todos os centros de custo</option>${CCS().map(c => `<option value="${esc(c.id)}" ${state.fcc === c.id ? "selected" : ""}>${esc(c.nome)}${c.inativo ? " (encerrado)" : ""}</option>`).join("")}<option value="__sem" ${state.fcc === "__sem" ? "selected" : ""}>Sem centro de custo</option></select>` : ""}
+      <div class="fltLinks">${filtrando ? `<button class="btn small" data-act="fltClear">Limpar filtros</button>` : ""}<button class="btn small" data-act="catMan">Editar categorias</button><button class="btn small" data-act="ccMan">Centros de custo</button></div>
+    </div>` : ""}
     <button class="impStrip" data-act="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span><b>Importar extrato bancário</b><small>OFX, CSV ou PDF do seu banco · classifica e reconhece pagamentos da agenda</small></span></button>
     ${renderParcelas()}
     ${renderCCResumo(ccList)}
@@ -4323,6 +4334,7 @@ document.addEventListener("click", async e => {
   else if (act === "newTx") openForm("tx");
   else if (act === "delAllTx") openDelAllTx();
   else if (act === "fltClear") { state.q = ""; state.ftipo = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; render(); }
+  else if (act === "fltToggle") { state.fltOpen = !(state.fltOpen || [state.ftipo, state.fcat, state.fsub, state.fcc].some(Boolean)); if (!state.fltOpen) { state.ftipo = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; } render(); }
   else if (act === "bulk") openBulk();
   else if (act === "guiaOk") { try { localStorage.setItem("nms.guia.ok." + (state.space || "pessoal"), "1"); } catch {} render(); }
   else if (act === "newAg") openForm("ag", null, el.dataset.day ? {date: el.dataset.day} : null);

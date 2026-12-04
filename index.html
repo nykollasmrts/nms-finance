@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NMS Controle Financeiro</title>
 <meta name="description" content="Controle financeiro pessoal e empresarial">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#0E1B2A">
 <script>try{var t=localStorage.getItem("nms.tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark")}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;600&display=swap">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -982,6 +982,163 @@ body.corp .btn{font-weight:500}
   .pjKpis.mini > .pjK:nth-child(n+5){display:none}
   .kpiMore{width:100%;justify-content:center;margin-top:-6px}
 }
+
+/* =====================================================================
+   Visual "Cores Vivas" (v2.0.0, 04/12/2026)
+   Azul da logo (#7CC8F2) como cor principal, fonte Plus Jakarta Sans,
+   cantos arredondados, cartões coloridos, menu no topo (computador)
+   e barra fixa embaixo (celular). Backup do visual antigo: v1.26.0.
+   ===================================================================== */
+:root{
+  --bg:#F6F8FB; --surface:#FFFFFF; --sunk:#EEF3F8; --line:#E3EAF1;
+  --fg:#0E1B2A; --muted:#5F6D7B; --accent:#1F6FA8; --on-accent:#FFFFFF; --accent-soft:#DCF0FC; --brand-blue:#7CC8F2;
+  --nav-bg:#0E1B2A; --nav-fg:#FFFFFF; --nav-muted:#A9BCCD; --nav-sel:#1B3047;
+  --in:#1D9A63; --in-soft:#DFF7EA; --out:#E0522E; --out-soft:#FFE6DC; --warn:#7A6210; --warn-soft:#FFF2C2;
+  --k-in:#1D9A63; --k-out:#E0522E; --k-bal:#1F6FA8; --k-proj:#9A7400;
+  --kc-in:#DFF7EA; --kc-out:#FFE6DC; --kc-bal:#DCF0FC; --kc-proj:#FFF2C2;
+  --kv-in:#0F5A37; --kv-out:#A8391A; --kv-bal:#17588A; --kv-proj:#5C4800;
+  --hero:#1F6FA8; --hero-2:#7CC8F2; --hero-3:#FFD84A; --fab:#FFD84A; --on-fab:#0E1B2A;
+  --f-display:"Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-num:"Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --r:12px; --r-card:20px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A121C; --surface:#111C2A; --sunk:#182638; --line:#22344A;
+  --fg:#EEF3F8; --muted:#93A4B6; --accent:#7CC8F2; --on-accent:#0E1B2A; --accent-soft:#12304A; --brand-blue:#7CC8F2;
+  --nav-bg:#060D16; --nav-fg:#EEF3F8; --nav-muted:#8DA1B5; --nav-sel:#1B3047;
+  --in:#4FD08F; --in-soft:#123024; --out:#FF8A6B; --out-soft:#3A1C14; --warn:#F2C94C; --warn-soft:#2E2710;
+  --k-in:#4FD08F; --k-out:#FF8A6B; --k-bal:#7CC8F2; --k-proj:#F2C94C;
+  --kc-in:#12301F; --kc-out:#3A1D14; --kc-bal:#12304A; --kc-proj:#332A0C;
+  --kv-in:#6FE0A6; --kv-out:#FF9D82; --kv-bal:#9AD6F6; --kv-proj:#F5D46A;
+  --hero:#1A5E8F; --fab:#FFD84A;
+}}
+:root[data-theme="dark"]{
+  --bg:#0A121C; --surface:#111C2A; --sunk:#182638; --line:#22344A;
+  --fg:#EEF3F8; --muted:#93A4B6; --accent:#7CC8F2; --on-accent:#0E1B2A; --accent-soft:#12304A; --brand-blue:#7CC8F2;
+  --nav-bg:#060D16; --nav-fg:#EEF3F8; --nav-muted:#8DA1B5; --nav-sel:#1B3047;
+  --in:#4FD08F; --in-soft:#123024; --out:#FF8A6B; --out-soft:#3A1C14; --warn:#F2C94C; --warn-soft:#2E2710;
+  --k-in:#4FD08F; --k-out:#FF8A6B; --k-bal:#7CC8F2; --k-proj:#F2C94C;
+  --kc-in:#12301F; --kc-out:#3A1D14; --kc-bal:#12304A; --kc-proj:#332A0C;
+  --kv-in:#6FE0A6; --kv-out:#FF9D82; --kv-bal:#9AD6F6; --kv-proj:#F5D46A;
+  --hero:#1A5E8F; --fab:#FFD84A;
+}
+.num,.summary .v{font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+
+/* títulos e rótulos: sem caixa alta, mais amigáveis */
+.top h1{font-weight:800;letter-spacing:-.025em}
+.panel{border-radius:var(--r-card);padding:18px 20px}
+.panel h2{font-size:16px;font-weight:700;text-transform:none;letter-spacing:-.01em}
+.label{text-transform:none;letter-spacing:0;font-size:13px}
+.banner{border-radius:14px}
+.corpBand{border-radius:14px}
+.btn{border-radius:999px;padding:9px 16px}
+.btn.small{padding:6px 12px}
+.btn.primary{font-weight:700}
+.search,.field input,.field select,.field textarea,.pasteBox,.pasteBox textarea,.chatBar input{border-radius:12px}
+.seg{border-radius:999px;padding:3px}
+.seg button{border-radius:999px}
+.month{border-radius:999px}
+.month button{border-radius:50%}
+.chipBtn{border-radius:999px}
+.sheet{border-radius:24px 24px 0 0}
+@media (min-width:600px){.sheet{border-radius:24px}}
+.lockCard{border-radius:24px}
+.tbar,.tbar i,.mBar,.mBar i,.agBar,.agBar i{border-radius:99px}
+.cpTabs button[aria-selected="true"]{border-bottom-color:var(--brand-blue)}
+.guia{border-left:0;border:1px solid var(--line)}
+.guia .gNum,.gNum{background:var(--accent);color:var(--on-accent)}
+.execSum{border-left:0;border:1px solid var(--line)}
+.dreBox{border-top:1px solid var(--line)}
+.capHead div{border-left:1px solid var(--line);border-radius:16px;background:color-mix(in srgb, var(--k) 12%, var(--surface))}
+.privNote,.isWhat{border-left:0;border-radius:12px}
+.pieSide{border-left:0;padding-left:0}
+.ptyCard,.bkCard{border-radius:var(--r-card)}
+.bkSub{border-radius:12px}
+
+/* resumo: cada número no seu cartão colorido */
+.summary{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
+.summary > div{border:0;border-radius:var(--r-card);padding:16px 18px;background:var(--kc,var(--surface))}
+.summary .k-in{--kc:var(--kc-in);--kv:var(--kv-in)} .summary .k-out{--kc:var(--kc-out);--kv:var(--kv-out)} .summary .k-bal{--kc:var(--kc-bal);--kv:var(--kv-bal)} .summary .k-proj{--kc:var(--kc-proj);--kv:var(--kv-proj)}
+.summary > div .label,.summary > div .hint{color:color-mix(in srgb, var(--kv,var(--fg)) 78%, var(--muted))}
+.summary .v{font-weight:800;font-size:clamp(19px,3.6vw,25px);color:var(--kv,var(--fg))}
+.summary .k-bal .v{color:var(--kv-bal)} .summary .k-proj .v{color:var(--kv-proj)}
+.summary .v.neg,.summary .v.pos.neg{color:var(--kv-out)}
+.pfCards div{border:0;border-radius:var(--r-card);background:color-mix(in srgb, var(--k) 14%, var(--surface))}
+.pfCards b{font-weight:800}
+.pjKpis{gap:12px;background:none;border:0}
+.pjK{border-radius:var(--r-card);box-shadow:none;background:color-mix(in srgb, var(--k) 13%, var(--surface))}
+.pjK b{font-weight:800}
+.pfHero{border-left:1px solid color-mix(in srgb, var(--k) 30%, var(--line));border-radius:var(--r-card)}
+
+/* saldo geral: bloco azul da marca com formas redondas */
+.sgBox{position:relative;overflow:hidden;isolation:isolate;background:var(--hero);color:#fff;border:0;border-radius:24px;padding:22px 24px;gap:14px 24px}
+.sgBox::before{content:"";position:absolute;z-index:-1;right:12%;top:-60px;width:120px;height:120px;border-radius:50%;background:var(--hero-3);opacity:.9}
+.sgBox::after{content:"";position:absolute;z-index:-1;right:-50px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:var(--hero-2);opacity:.5}
+.sgBox .label{color:rgba(255,255,255,.85)}
+.sgMain b{color:#fff;font-weight:800;font-size:clamp(30px,5vw,44px);letter-spacing:-.03em}
+.sgMain small{color:rgba(255,255,255,.85);font-size:13px}
+.sgChip{background:rgba(255,255,255,.16);border:0;color:#fff;backdrop-filter:blur(2px)}
+.sgChip b,.sgChip span{color:#fff}
+@media (max-width:599px){.sgBox::before{right:-30px;top:-70px;width:110px;height:110px}.sgBox::after{width:160px;height:160px;right:-70px;bottom:-90px}}
+
+/* agenda: cartões arredondados */
+.agHero{border-top:1px solid var(--line)}
+.agCard{border-top:1px solid var(--line);border-radius:18px;background:color-mix(in srgb, var(--k) 6%, var(--surface))}
+.agDate b{font-weight:800}
+.agDate span{text-transform:none;letter-spacing:0}
+
+/* botão + do celular em amarelo */
+.fab{background:var(--fab);color:var(--on-fab,#0E1B2A);border-radius:20px;font-weight:700;box-shadow:0 10px 24px -8px rgba(14,27,42,.45)}
+
+/* ---------- menu: barra fixa embaixo no celular ---------- */
+.navTabs{display:contents}
+@media (max-width:899px){
+  .nav{border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px -12px rgba(14,27,42,.5);padding-top:8px}
+  .nav button{color:var(--nav-muted);gap:3px}
+  .nav button[aria-current="page"]{color:var(--brand-blue)}
+  .nav button svg{width:34px !important;height:26px !important;padding:3px 7px;border-radius:10px}
+  .nav button[aria-current="page"] svg{background:var(--brand-blue);color:#0E1B2A}
+}
+
+/* ---------- menu no topo no computador ---------- */
+@media (min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .nav{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;gap:10px;overflow:visible;border-right:0;border-bottom:0;padding:10px max(28px,env(safe-area-inset-right,0px)) 10px max(28px,env(safe-area-inset-left,0px))}
+  .brand{display:flex !important;padding:0 14px 0 0 !important;justify-content:flex-start}
+  .brand .nmsLogo{--s:88px !important;margin:0}
+  .navTabs{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .navTabs::-webkit-scrollbar{display:none}
+  .navTabs button{flex:none;flex-direction:row;gap:8px;padding:9px 14px;border-left:0;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--nav-muted)}
+  .navTabs button svg{width:18px;height:18px}
+  .navTabs button:hover{background:rgba(255,255,255,.08);color:var(--nav-fg)}
+  .navTabs button[aria-current="page"]{background:var(--brand-blue);color:#0E1B2A;border-left:0}
+  .navTabs button[aria-current="page"] svg{color:#0E1B2A}
+  .navSpace:not([hidden]){display:none !important} /* a troca de conta já aparece no topo da página (Conta: Pessoal / NMS) */
+  .navSpace .label{display:none}
+  .navSpace button{padding:6px 12px !important;border:0 !important;border-radius:999px !important;font-size:13px !important;white-space:nowrap}
+  .navSpace button small{display:none}
+  .navSpace button[aria-pressed="true"]{background:rgba(255,255,255,.16) !important;color:var(--nav-fg) !important}
+  .navTheme{flex-direction:row;align-items:center;margin:0 !important;padding:3px;border:0;border-radius:999px;background:rgba(255,255,255,.07)}
+  .navTheme .label{display:none}
+  .navTheme .tSeg{display:flex;gap:2px}
+  .navTheme .tSeg button{padding:6px 10px !important;border:0 !important;border-radius:999px !important;font-size:12.5px !important}
+  .navTheme .tSeg button[aria-pressed="true"]{background:rgba(255,255,255,.16) !important}
+  .instBtn:not([hidden]){margin:0 !important;border-radius:999px !important;padding:8px 14px !important;flex-direction:row;gap:6px;white-space:nowrap}
+  .instBtn svg{width:16px;height:16px}
+  .logout{margin:0 !important;flex-direction:row;gap:6px;padding:8px 12px !important;border-left:0 !important;border-radius:999px !important;white-space:nowrap}
+  .logout svg{width:16px;height:16px}
+  .logout:hover{background:rgba(255,255,255,.08)}
+  .nav .sync{display:none !important}
+  main{padding-block:24px 48px}
+  .wrap{max-width:1320px}
+}
+@media (min-width:900px) and (max-width:1279px){
+  .navTabs button{padding:8px 11px;font-size:13.5px}
+  .navTabs button svg{display:none}
+  .navTheme{display:none !important}
+  .mTema{display:inline-flex}
+}
 </style>
 
 <div class="lock" id="lock">
@@ -998,6 +1155,7 @@ body.corp .btn{font-weight:500}
 <div class="app">
   <nav class="nav" aria-label="Seções">
     <div class="brand"><span class="nmsLogo" style="--s:132px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span><small id="brandSub" hidden></small></div>
+    <div class="navTabs">
     <button data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl" data-pf="Painel" data-pj="Visão geral" data-pjs="Visão">Painel</span></button>
     <button data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M8 21h8"/></svg><span class="nl" data-pf="Dashboard" data-pj="DRE financeiro" data-pjs="DRE">Dashboard</span></button>
     <button data-tab="lancamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="nl" data-pf="Lançamentos" data-pfs="Extrato" data-pj="Movimentações" data-pjs="Movim.">Lançamentos</span></button>
@@ -1007,6 +1165,7 @@ body.corp .btn{font-weight:500}
     <button data-act="staff" id="navStaff" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg><span class="nl" data-pf="Staff" data-pj="Staff">Staff</span></button>
     <button data-tab="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="nl" data-pf="Agenda" data-pj="Pagar e receber" data-pjs="Contas">Agenda</span></button>
     <button data-tab="bancos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span class="nl" data-pf="Contas e cartões" data-pfs="Bancos" data-pj="Bancos e cartões" data-pjs="Bancos">Contas e cartões</span></button>
+    </div>
     <button class="instBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Instalar app</button>
     <div class="navSpace" id="navSpace" hidden></div>
     <div class="navTheme" id="navTheme"></div>

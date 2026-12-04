@@ -287,7 +287,7 @@ select.search{flex:0 1 auto}
 .chip.ag{background:color-mix(in srgb, var(--k-in) 18%, var(--surface));color:var(--k-in)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}}
 
 .pieWrap{display:grid;grid-template-columns:1fr;gap:16px;align-items:center;margin-bottom:16px}
 @media (min-width:900px){.pieWrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
@@ -663,6 +663,11 @@ body.corp .btn{font-weight:500}
 .nmsMark::after{content:"";position:absolute;right:0;top:calc(var(--s)*.012);width:calc(var(--s)*.065);height:calc(var(--s)*.065);border-radius:50%;background:var(--nms-dot)}
 .nmsLogo i{font-style:normal;font-weight:300;font-size:calc(var(--s)*.105);letter-spacing:.02em;white-space:nowrap;opacity:.9}
 .brand .nmsLogo,.lockLogo .nmsLogo{margin:0 auto;color:var(--nav-fg);--logo-ink:var(--nav-bg)}
+.lockLogo .nmsLogo{color:var(--fg);--logo-ink:var(--surface)}
+/* bolinha girando enquanto o app carrega (v1.21.1); gira mesmo com "reduzir movimento", só que mais devagar, para não parecer travado */
+.lockSpin{width:34px;height:34px;margin:2px auto 0;border:3px solid var(--line);border-top-color:#7CC8F2;border-radius:50%;animation:sp .8s linear infinite}
+.lockSpin[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.lockSpin{animation-duration:1.6s}}
 @media (min-width:900px){.brand{display:flex !important;justify-content:center;padding:4px 0 28px !important}}
 .lockLogo{display:flex;justify-content:center;margin-bottom:4px}
 .mLogo{display:none}
@@ -970,6 +975,7 @@ body.corp .btn{font-weight:500}
   <form class="lockCard" id="lockForm" novalidate autocomplete="on">
     <div class="lockLogo"><span class="nmsLogo" style="--s:150px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span></div>
     <div class="lockTitle" id="lockTitle">Carregando…</div>
+    <div class="lockSpin" id="lockSpin" role="status" aria-label="Carregando"></div>
     <div id="lockFields" style="display:flex;flex-direction:column;gap:14px"></div>
     <label class="keep"><input type="checkbox" id="lgKeep"> Manter conectado neste aparelho por 30 dias</label>
     <p class="lockErr" id="lgErr" role="alert" hidden></p>
@@ -1577,6 +1583,7 @@ async function drawLock(){
       <span class="thumb" aria-hidden="true"></span></div>`;
   const link = (act, txt) => `<button type="button" class="lkLink" data-lk="${act}">${txt}</button>`;
   btn.hidden = false;
+  const sp = document.getElementById("lockSpin"); if (sp) sp.hidden = lockMode !== "loading";
   if (lockMode === "loading") { t.textContent = "Carregando…"; f.innerHTML = ""; btn.hidden = true; }
   else if (lockMode === "login") {
     t.textContent = loginTipo === "pj" ? "Acesso da empresa" : "Acesso pessoal"; btn.textContent = "Entrar";

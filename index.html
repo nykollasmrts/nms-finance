@@ -453,6 +453,8 @@ button.mRow:hover{background:var(--sunk)}
 .cartBar .cartIt>button[data-act="cart"]{padding-right:30px}
 .cartBar .cartDel{position:absolute;top:5px;right:5px;min-width:0;width:24px;height:24px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
 .cartBar .cartDel:hover,.cartBar .cartDel:focus-visible{background:var(--line);color:var(--k-out)}
+.cartPanel .cartBar{margin:0}
+.cartAviso .btn{flex:none}
 .cartBar .cartAdd{min-width:0;justify-content:center;align-items:center;border-style:dashed;color:var(--muted);font-weight:600;font-size:13px}
 .spaceBar{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 .spaceBar .seg.tom button{font-size:12px;padding:5px 10px}
@@ -2604,6 +2606,19 @@ function exigeConta(depois){
   modal.querySelector("#ec-conta").onclick = () => openBanco("conta", null, id => depois(id));
   modal.querySelector("#ec-card").onclick = () => openBanco("cartao", null, id => depois(id));
 }
+/* quem entra sem nenhuma conta bancária cadastrada (pessoa nova) precisa cadastrar o banco antes de usar o app (v1.21.0) */
+function pedeBancoInicial(){
+  if (typeof unlocked !== "undefined" && !unlocked) return;
+  if (!["nuvem","local"].includes(state.mode) || state.tab === "master" || contasBk().length) return;
+  if (modal.innerHTML.trim()) return; /* já tem uma janela aberta (ex.: o próprio cadastro da conta) */
+  modal.innerHTML = `<div class="scrim" id="pbScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pbT">
+    <h3 id="pbT">Cadastre seu banco para começar</h3>
+    <p class="note">Antes de usar o NMS, cadastre a conta bancária onde seu dinheiro entra e sai (ex.: Nubank, Itaú, Caixa, Mercado Pago). Todo lançamento fica ligado a uma conta, para o saldo de cada banco ficar certo.</p>
+    <p class="note" style="margin:0">Leva menos de um minuto. Depois você pode cadastrar outras contas e cartões em <b>Contas e cartões</b>.</p>
+    <div class="actions"><button type="button" class="btn" data-act="logout">Sair</button><span class="sp"></span><button type="button" class="btn primary" id="pb-conta">Cadastrar conta bancária</button></div>
+  </div></div>`;
+  modal.querySelector("#pb-conta").onclick = () => { close(); openBanco("conta", null, () => { close(); render(); toast("Pronto! Sua conta foi cadastrada."); }); };
+}
 async function saveBancos(next){
   const prev = state.bancos; state.bancos = next;
   try { await saveBase(); render(); } catch (e) { state.bancos = prev; throw e; }
@@ -2970,7 +2985,10 @@ function render(){
   const hasEx = state.tx.some(t => t.exemplo) || state.ag.some(a => a.exemplo) || state.forn.some(f => f.exemplo) || state.cli.some(c => c.exemplo);
   const banner = (state.mode === "local" ? `<div class="banner"><span class="sp"><b>Modo local.</b> Os dados ficam só neste navegador. Configure o servidor (arquivo config.js) para sincronizar entre aparelhos e ter contas de usuário.</span></div>` : "")
     + (hasEx ? `<div class="banner"><span class="sp"><b>Dados de exemplo.</b> Os itens marcados como exemplo mostram como o app funciona. Apague quando for começar.</span><button class="btn small" data-act="clearEx">Apagar exemplos</button></div>` : "");
-  const cartBar = state.tipo !== "pj" && state.mode !== "loading" && !["chat","master","bancos"].includes(state.tab) ? `<div class="cartBar" role="group" aria-label="Contas">${[{id:"", nome:"Conta principal"}, ...(state.carteiras||[])].map(c => { const s = cartSaldo(c.id); const b = `<button data-act="cart" data-v="${esc(c.id)}" aria-pressed="${(state.cart||"")===c.id}"><span>${esc(c.nome)}</span><b class="num" style="${s<0?"color:var(--k-out)":""}">${money(s)}</b><small>saldo</small></button>`; return c.id ? `<div class="cartIt">${b}<button class="cartDel" data-act="cartDel" data-v="${esc(c.id)}" title="Excluir esta conta" aria-label="Excluir a conta ${esc(c.nome)}">✕</button></div>` : b; }).join("")}<button class="cartAdd" data-act="cartNew" aria-label="Nova conta">+ Conta</button></div>` : "";
+  /* contas do Painel (Conta principal, Ticket…) ficam na aba Contas e cartões (v1.21.0); nas outras abas só aparece um aviso quando há outra conta escolhida */
+  const cartSel = state.tipo !== "pj" && state.cart && (state.carteiras || []).find(c => c.id === state.cart);
+  const cartAviso = state.tipo !== "pj" && state.mode !== "loading" && cartSel && !["chat","master","bancos"].includes(state.tab) ? `<div class="banner cartAviso"><span class="sp">Mostrando só a conta <b>${esc(cartSel.nome)}</b>.</span><button class="btn small" data-act="cart" data-v="">Voltar para a Conta principal</button><button class="btn small" data-act="tab" data-tab="bancos">Trocar conta</button></div>` : "";
+  const cartBar = state.tipo !== "pj" && state.mode !== "loading" && state.tab === "bancos" ? `<section class="panel cartPanel"><h2>Contas do Painel do mês <small>toque para escolher qual conta o Painel, os Lançamentos e a Agenda mostram</small></h2><div class="cartBar" role="group" aria-label="Contas">${[{id:"", nome:"Conta principal"}, ...(state.carteiras||[])].map(c => { const s = cartSaldo(c.id); const b = `<button data-act="cart" data-v="${esc(c.id)}" aria-pressed="${(state.cart||"")===c.id}"><span>${esc(c.nome)}</span><b class="num" style="${s<0?"color:var(--k-out)":""}">${money(s)}</b><small>saldo</small></button>`; return c.id ? `<div class="cartIt">${b}<button class="cartDel" data-act="cartDel" data-v="${esc(c.id)}" title="Excluir esta conta" aria-label="Excluir a conta ${esc(c.nome)}">✕</button></div>` : b; }).join("")}<button class="cartAdd" data-act="cartNew" aria-label="Nova conta">+ Conta</button></div></section>` : cartAviso;
   const body = state.mode === "loading" ? `<div class="panel empty">Carregando seus dados…</div>` :
     state.tab === "painel" ? renderPainel() : state.tab === "dashboard" ? renderDash() : state.tab === "lancamentos" ? renderLanc() : state.tab === "calendario" ? renderCal() : state.tab === "chat" ? renderChat() : state.tab === "master" ? renderMaster() : state.tab === "bancos" ? renderBancos() : (state.tipo === "pj" ? renderContas() : renderAgenda());
   const animKey = `${state.tab}|${state.ym}|${state.space}|${state.cpTab}|${state.mode === "loading" ? 0 : 1}`;
@@ -2978,6 +2996,7 @@ function render(){
   lastAnimKey = animKey;
   view.innerHTML = head + pageHint + (state.tab === "chat" || state.tab === "master" ? "" : banner + guia + cartBar) + body;
   if (doAnim) runEnter();
+  pedeBancoInicial();
   mobileFold();
   fitCharts();
   if (state.tab === "chat") { const ci = document.getElementById("chatIn"); if (ci && keep) { ci.value = keep.v; if (!keep.blur) ci.focus(); } const box = document.getElementById("chatLog"); if (box) box.scrollTop = box.scrollHeight; }
@@ -3420,7 +3439,7 @@ function openCCs(){
 
 /* ---------- formulários ---------- */
 const modal = document.getElementById("modal");
-const close = () => { modal.innerHTML = ""; };
+const close = () => { modal.innerHTML = ""; setTimeout(pedeBancoInicial, 0); }; /* sem conta bancária, a janela de cadastro do banco volta */
 function catOptions(type, sel, novo = true){
   const list = type === "entrada" ? CATS.entrada : CATS.saida, o = c => `<option ${c.k===sel?"selected":""}>${esc(c.k)}</option>`;
   const extra = sel && !list.some(c => c.k === sel) ? `<option selected>${esc(sel)}</option>` : "";
@@ -4356,7 +4375,7 @@ document.addEventListener("change", e => {
   if (e.target.id === "selAll") { if (e.target.checked) state.visTx.forEach(id => state.sel.add(id)); else state.visTx.forEach(id => state.sel.delete(id)); syncSel(); return; }
   if (e.target.id === "fsub") { state.fsub = e.target.value; render(); }
   if (e.target.id === "fcat") { state.fcat = e.target.value; render(); } if (e.target.id === "fcc") { state.fcc = e.target.value; render(); } if (e.target.id === "mCat") { state.mCat = e.target.value; render(); } });
-document.addEventListener("keydown", e => { if (e.key === "Escape") close(); if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[role=button][data-act]")) { e.preventDefault(); e.target.click(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("pbScrim")) close(); if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[role=button][data-act]")) { e.preventDefault(); e.target.click(); } });
 document.addEventListener("submit", e => { if (e.target.id === "chatForm") { e.preventDefault(); const i = document.getElementById("chatIn"); const v = i.value; i.value = ""; sendChat(v); } });
 
 const h = (location.hash || "").slice(1);

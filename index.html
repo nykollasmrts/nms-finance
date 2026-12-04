@@ -287,7 +287,7 @@ select.search{flex:0 1 auto}
 .chip.ag{background:color-mix(in srgb, var(--k-in) 18%, var(--surface));color:var(--k-in)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--fg);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:1.6s}}
 
 .pieWrap{display:grid;grid-template-columns:1fr;gap:16px;align-items:center;margin-bottom:16px}
 @media (min-width:900px){.pieWrap{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
@@ -559,6 +559,7 @@ body.corp .btn{font-weight:500}
 .ptyAv{width:40px;height:40px;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px;border-radius:var(--r)}
 .ptyContact{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);user-select:all}
 .bkTools{margin-bottom:12px}
+.bkVoltar{margin:0 0 8px}
 .bkCard.on{border-color:var(--brand-blue);box-shadow:0 0 0 1px var(--brand-blue)}
 .bkAv{display:grid;place-items:center;color:var(--k-bal);background:var(--sunk)}
 .bkAv.card{color:var(--k-out)}
@@ -663,6 +664,11 @@ body.corp .btn{font-weight:500}
 .nmsMark::after{content:"";position:absolute;right:0;top:calc(var(--s)*.012);width:calc(var(--s)*.065);height:calc(var(--s)*.065);border-radius:50%;background:var(--nms-dot)}
 .nmsLogo i{font-style:normal;font-weight:300;font-size:calc(var(--s)*.105);letter-spacing:.02em;white-space:nowrap;opacity:.9}
 .brand .nmsLogo,.lockLogo .nmsLogo{margin:0 auto;color:var(--nav-fg);--logo-ink:var(--nav-bg)}
+.lockLogo .nmsLogo{color:var(--fg);--logo-ink:var(--surface)}
+/* bolinha girando enquanto o app carrega (v1.22.2); gira mesmo com "reduzir movimento", só que mais devagar, para não parecer travado */
+.lockSpin{width:34px;height:34px;margin:2px auto 0;border:3px solid var(--line);border-top-color:#7CC8F2;border-radius:50%;animation:sp .8s linear infinite}
+.lockSpin[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.lockSpin{animation-duration:1.6s}}
 @media (min-width:900px){.brand{display:flex !important;justify-content:center;padding:4px 0 28px !important}}
 .lockLogo{display:flex;justify-content:center;margin-bottom:4px}
 .mLogo{display:none}
@@ -973,6 +979,7 @@ body.corp .btn{font-weight:500}
   <form class="lockCard" id="lockForm" novalidate autocomplete="on">
     <div class="lockLogo"><span class="nmsLogo" style="--s:150px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span></div>
     <div class="lockTitle" id="lockTitle">Carregando…</div>
+    <div class="lockSpin" id="lockSpin" role="status" aria-label="Carregando"></div>
     <div id="lockFields" style="display:flex;flex-direction:column;gap:14px"></div>
     <label class="keep"><input type="checkbox" id="lgKeep"> Manter conectado neste aparelho por 30 dias</label>
     <p class="lockErr" id="lgErr" role="alert" hidden></p>
@@ -1288,7 +1295,7 @@ async function comDesfazer(run, msg){
 }
 
 /* ---------- armazenamento ---------- */
-const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], catsP: [], subsP: {}, fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
+const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], catsP: [], subsP: {}, fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", ftipo: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
 catsPRef = () => state.catsP || [];
 const LS = "meucaixa.v1";
 const LOCAL_SEED = {"pessoal": {"tx": [{"amount": 1400, "cat": "Moradia", "createdAt": 13, "date": "2026-10-10", "desc": "Aluguel", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-aluguel-2026-10"}, {"amount": 119.9, "cat": "Contas e assinaturas", "createdAt": 14, "date": "2026-10-15", "desc": "Internet", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-internet-2026-10"}, {"amount": 5200, "cat": "Salário", "createdAt": 1, "date": "2026-10-05", "desc": "Salário", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-01"}, {"amount": 584.37, "cat": "Mercado", "createdAt": 2, "date": "2026-10-06", "desc": "Supermercado do mês", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-02"}, {"amount": 48.9, "cat": "Delivery", "createdAt": 3, "date": "2026-10-08", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-03"}, {"amount": 96.5, "cat": "Restaurante", "createdAt": 4, "date": "2026-10-11", "desc": "Almoço de domingo", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-04"}, {"amount": 200, "cat": "Transporte", "createdAt": 5, "date": "2026-10-13", "desc": "Posto de combustível", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-05"}, {"amount": 31.4, "cat": "Padaria e lanches", "createdAt": 6, "date": "2026-10-14", "desc": "Padaria", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-06"}, {"amount": 289.9, "cat": "Compras", "createdAt": 7, "date": "2026-10-16", "desc": "Compras online", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-07"}, {"amount": 72.3, "cat": "Delivery", "createdAt": 8, "date": "2026-10-17", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-08"}, {"amount": 138.6, "cat": "Saúde", "createdAt": 9, "date": "2026-10-18", "desc": "Farmácia", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-09"}, {"amount": 120, "cat": "Lazer", "createdAt": 10, "date": "2026-10-19", "desc": "Cinema", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-10"}, {"amount": 650, "cat": "Freelas e extras", "createdAt": 11, "date": "2026-10-20", "desc": "Edição de vídeo", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-11"}, {"amount": 212.15, "cat": "Mercado", "createdAt": 12, "date": "2026-10-20", "desc": "Feira e hortifrúti", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-12"}, {"amount": 39.9, "cat": "Delivery", "createdAt": 15, "date": "2026-10-12", "desc": "IFD*PIZZARIA BELLA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-13"}, {"amount": 58, "cat": "Delivery", "createdAt": 16, "date": "2026-10-15", "desc": "IFD*SUSHI DA CASA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-14"}, {"amount": 44.5, "cat": "Delivery", "createdAt": 17, "date": "2026-10-20", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-15"}], "ag": [{"amount": 1400, "ate": "", "cat": "Moradia", "createdAt": 1, "date": "2026-10-10", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel", "type": "saida", "id": "exa-aluguel"}, {"amount": 820, "ate": "", "cat": "Outros gastos", "createdAt": 9, "date": "2026-10-31", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Fatura do cartão", "type": "saida", "id": "exa-cartao"}, {"amount": 69.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 3, "date": "2026-10-18", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Plano de celular", "type": "saida", "id": "exa-celular"}, {"amount": 230, "ate": "", "cat": "Moradia", "createdAt": 4, "date": "2026-10-23", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Conta de energia", "type": "saida", "id": "exa-energia"}, {"amount": 650, "ate": "", "cat": "Compras", "createdAt": 7, "date": "2026-10-29", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Microfone de lapela para gravações", "type": "saida", "id": "exa-equip"}, {"amount": 380, "ate": "", "cat": "Educação", "createdAt": 6, "date": "2026-10-27", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Mensalidade da escolinha", "type": "saida", "id": "exa-escola"}, {"amount": 450, "ate": "", "cat": "Mercado", "createdAt": 5, "date": "2026-10-24", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Mercado da quinzena", "type": "saida", "id": "exa-feira"}, {"amount": 900, "ate": "", "cat": "Freelas e extras", "createdAt": 8, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pagamento de freela previsto", "type": "entrada", "id": "exa-freela"}, {"amount": 119.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 2, "date": "2026-10-15", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Internet", "type": "saida", "id": "exa-internet"}], "tipo": "pf", "tom": "normal", "vigias": [{"termo": "iFood", "limite": 200, "vezes": 4}]}, "nms": {"tx": [{"amount": 8500, "cat": "Prestação de serviços", "createdAt": 1, "date": "2026-09-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-01"}, {"amount": 3200, "cat": "Prestação de serviços", "createdAt": 2, "date": "2026-09-18", "desc": "Edição de VT institucional", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-02"}, {"amount": 702, "cat": "Impostos e taxas", "createdAt": 3, "date": "2026-09-20", "desc": "DAS Simples Nacional", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-03"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 4, "date": "2026-09-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-04"}, {"amount": 1900, "cat": "Serviços terceirizados", "createdAt": 5, "date": "2026-09-12", "desc": "Cinegrafista freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-05"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 6, "date": "2026-09-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-06"}, {"amount": 420, "cat": "Comissões e fretes", "createdAt": 7, "date": "2026-09-22", "desc": "Deslocamento e fretes de equipamento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-07"}, {"amount": 8500, "cat": "Prestação de serviços", "createdAt": 8, "date": "2026-10-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-08"}, {"amount": 4600, "cat": "Prestação de serviços", "createdAt": 9, "date": "2026-10-14", "desc": "Cobertura de evento corporativo", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-09"}, {"amount": 1350, "cat": "Vendas de produtos", "createdAt": 10, "date": "2026-10-17", "desc": "Venda de pacote de imagens", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-10"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 11, "date": "2026-10-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-11"}, {"amount": 2400, "cat": "Serviços terceirizados", "createdAt": 12, "date": "2026-10-15", "desc": "Cinegrafista e editor freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-12"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 13, "date": "2026-10-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-13"}, {"amount": 650, "cat": "Comissões e fretes", "createdAt": 14, "date": "2026-10-14", "desc": "Fretes e deslocamento do evento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-14"}, {"amount": 480, "cat": "Marketing", "createdAt": 15, "date": "2026-10-08", "desc": "Meta Ads – anúncios", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-15"}, {"amount": 3890, "cat": "Equipamentos e investimentos", "createdAt": 16, "date": "2026-10-11", "desc": "Câmera e lente", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-16"}, {"amount": 39.9, "cat": "Tarifas bancárias", "createdAt": 17, "date": "2026-10-02", "desc": "Cesta de serviços PJ", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-17"}], "ag": [{"amount": 1200, "ate": "", "cat": "Aluguel e estrutura", "createdAt": 2, "date": "2026-10-25", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel do estúdio", "type": "saida", "id": "pja-aluguel", "forn": "f-imob", "forma": "Boleto"}, {"amount": 2800, "ate": "", "cat": "Prestação de serviços", "createdAt": 4, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Vídeo da campanha de verão", "type": "entrada", "id": "pja-cliente", "cli": "c-pulsar", "forma": "Pix", "doc": "000187"}, {"amount": 350, "ate": "", "cat": "Contabilidade e jurídico", "createdAt": 3, "date": "2026-10-28", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Honorários contábeis", "type": "saida", "id": "pja-contador", "forn": "f-contab", "forma": "Pix"}, {"amount": 8500, "ate": "", "cat": "Prestação de serviços", "createdAt": 5, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Contrato mensal – produção", "type": "entrada", "id": "pja-contrato", "cli": "c-vida", "forma": "Transferência", "doc": "000188"}, {"amount": 868, "ate": "", "cat": "Impostos e taxas", "createdAt": 1, "date": "2026-10-20", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "DAS Simples Nacional", "type": "saida", "id": "pja-das", "forn": "f-receita", "forma": "Boleto"}, {"amount": 3000, "ate": "", "cat": "Folha e pró-labore", "createdAt": 6, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pró-labore", "type": "saida", "id": "pja-prolabore"}, {"id": "pja-lente1", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (1/2)", "date": "2026-10-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 7, "exemplo": true}, {"id": "pja-lente2", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (2/2)", "date": "2026-11-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 8, "exemplo": true}, {"id": "pja-feira", "type": "entrada", "amount": 3600, "cat": "Prestação de serviços", "title": "Cobertura do evento de negócios", "date": "2026-10-16", "rec": "unica", "ate": "", "pulados": {}, "cli": "c-feira", "forma": "Boleto", "doc": "000185", "createdAt": 9, "exemplo": true}], "forn": [{"id": "f-imob", "nome": "Imobiliária Centro Sul", "documento": "12.345.678/0001-90", "telefone": "(62) 3333-1000", "email": "financeiro@centrosul.exemplo", "categoria": "Aluguel e estrutura", "obs": "Boleto enviado todo dia 15", "exemplo": true}, {"id": "f-contab", "nome": "Contábil Prime", "documento": "23.456.789/0001-01", "telefone": "(62) 98888-2000", "email": "atendimento@contabilprime.exemplo", "categoria": "Contabilidade e jurídico", "obs": "Pix no CNPJ", "exemplo": true}, {"id": "f-receita", "nome": "Receita Federal (Simples Nacional)", "documento": "", "telefone": "", "email": "", "categoria": "Impostos e taxas", "obs": "DAS vence todo dia 20", "exemplo": true}, {"id": "f-foto", "nome": "Locadora FotoCine", "documento": "34.567.890/0001-12", "telefone": "(62) 97777-3000", "email": "locacao@fotocine.exemplo", "categoria": "Fornecedores e insumos", "obs": "Aluguel de lentes e iluminação", "exemplo": true}], "cli": [{"id": "c-pulsar", "nome": "Agência Pulsar", "documento": "45.678.901/0001-23", "telefone": "(62) 96666-4000", "email": "producao@pulsar.exemplo", "categoria": "Prestação de serviços", "obs": "Paga em até 15 dias após a entrega", "exemplo": true}, {"id": "c-vida", "nome": "Rede Vida Saúde", "documento": "56.789.012/0001-34", "telefone": "(62) 95555-5000", "email": "marketing@redevida.exemplo", "categoria": "Prestação de serviços", "obs": "Contrato mensal de produção de vídeos", "exemplo": true}, {"id": "c-feira", "nome": "Feira Goiana de Negócios", "documento": "67.890.123/0001-45", "telefone": "", "email": "eventos@feiragoiana.exemplo", "categoria": "Prestação de serviços", "obs": "Cobertura de eventos", "exemplo": true}], "tipo": "pj", "tom": "normal", "vigias": []}};
@@ -1495,7 +1502,7 @@ async function ticketInicial(space){
 }
 async function openSpace(space){
   unsubs.forEach(u => { try { u(); } catch {} }); unsubs = [];
-  state.space = space; state.tx = []; state.ag = []; state.forn = []; state.cli = []; state.trf = []; state.bkSel = null; state.selDay = null; state.selCat = null; state.fcat = ""; state.fsub = ""; state.fcc = ""; state.q = ""; state.sel = new Set();
+  state.space = space; state.tx = []; state.ag = []; state.forn = []; state.cli = []; state.trf = []; state.bkSel = null; state.selDay = null; state.selCat = null; state.fcat = ""; state.fsub = ""; state.fcc = ""; state.q = ""; state.ftipo = ""; state.sel = new Set();
   try { state.chat = JSON.parse(localStorage.getItem(CHAT_LS + "." + space) || "[]"); } catch { state.chat = []; }
   memberCounted = false; state.membro = null;
   try { state.cart = localStorage.getItem("nms.cart." + space) || ""; } catch { state.cart = ""; }
@@ -1595,6 +1602,7 @@ async function drawLock(){
       <span class="thumb" aria-hidden="true"></span></div>`;
   const link = (act, txt) => `<button type="button" class="lkLink" data-lk="${act}">${txt}</button>`;
   btn.hidden = false;
+  const sp = document.getElementById("lockSpin"); if (sp) sp.hidden = lockMode !== "loading";
   if (lockMode === "loading") { t.textContent = "Carregando…"; f.innerHTML = ""; btn.hidden = true; }
   else if (lockMode === "login") {
     t.textContent = loginTipo === "pj" ? "Acesso da empresa" : "Acesso pessoal"; btn.textContent = "Entrar";
@@ -2686,17 +2694,19 @@ function renderBancos(){
   /* extrato da conta ou fatura do cartão escolhido */
   let det = "";
   const b = state.bkSel && bkById(state.bkSel);
+  const voltar = `<div class="tools bkVoltar"><button class="btn small" data-act="bkBack">← Voltar para contas e cartões</button></div>`;
   if (b && b.tipo === "cartao") {
     const f = fatura(b, ym);
-    det = `<section class="panel bkDet"><h2>Fatura ${esc(b.nome)} · ${monthName(ym)} <small>vence ${fmtD(f.venc)} · ${money(f.total)}${f.pago ? ` · pago ${money(f.pago)}` : ""}</small></h2>
+    det = `<section class="panel bkDet">${voltar}<h2>Fatura ${esc(b.nome)} · ${monthName(ym)} <small>vence ${fmtD(f.venc)} · ${money(f.total)}${f.pago ? ` · pago ${money(f.pago)}` : ""}</small></h2>
       ${f.itens.length || f.pags.length ? `<div class="list">${f.itens.map(txRow).join("")}${f.pags.map(trfRow).join("")}</div>` : `<div class="empty">Nenhuma compra nesta fatura. Use as setas do mês para ver outras faturas.</div>`}
-      <div class="tools" style="margin-top:10px">${f.falta > 0.004 ? `<button class="btn small primary" data-act="fatPay" data-id="${esc(b.id)}" data-ym="${ym}">Pagar ${money(f.falta)}</button>` : ""}<button class="btn small" data-act="cardTx" data-id="${esc(b.id)}">+ Despesa no cartão</button></div></section>`;
+      <div class="tools" style="margin-top:10px">${f.falta > 0.004 ? `<button class="btn small primary" data-act="fatPay" data-id="${esc(b.id)}" data-ym="${ym}">Pagar ${money(f.falta)}</button>` : ""}<button class="btn small" data-act="cardTx" data-id="${esc(b.id)}">+ Despesa no cartão</button><span class="sp"></span><button class="btn small" data-act="bkBack">← Voltar</button></div></section>`;
   } else if (b) {
     const ini = `${ym}-01`, antes = bkSaldo(b.id, addMonths(ym, -1) + "-" + pad(dim(addMonths(ym, -1))));
     const itens = [...state.tx.filter(t => t.banco === b.id && t.date && ymOf(t.date) === ym).map(t => ({ k:"tx", d:t.date, c:t.createdAt||0, x:t })),
       ...trfMes.filter(r => r.de === b.id || r.para === b.id).map(r => ({ k:"trf", d:r.date, c:r.createdAt||0, x:r }))].sort((p,q) => q.d.localeCompare(p.d) || q.c - p.c);
-    det = `<section class="panel bkDet"><h2>Extrato ${esc(b.nome)} · ${monthName(ym)} <small>saldo em ${fmtD(ini)}: ${money(antes)} · em ${fmtD(fim)}: ${money(bkSaldo(b.id, fim))}</small></h2>
-      ${itens.length ? `<div class="list">${itens.map(i => i.k === "tx" ? txRow(i.x) : trfRow(i.x, b.id)).join("")}</div>` : `<div class="empty">Nenhuma movimentação nesta conta em ${monthName(ym)}.</div>`}</section>`;
+    det = `<section class="panel bkDet">${voltar}<h2>Extrato ${esc(b.nome)} · ${monthName(ym)} <small>saldo em ${fmtD(ini)}: ${money(antes)} · em ${fmtD(fim)}: ${money(bkSaldo(b.id, fim))}</small></h2>
+      ${itens.length ? `<div class="list">${itens.map(i => i.k === "tx" ? txRow(i.x) : trfRow(i.x, b.id)).join("")}</div>` : `<div class="empty">Nenhuma movimentação nesta conta em ${monthName(ym)}.</div>`}
+      <div class="tools" style="margin-top:10px"><span class="sp"></span><button class="btn small" data-act="bkBack">← Voltar</button></div></section>`;
   }
   const semNota = semConta && cs.length ? `<p class="note bkNote">${plur(semConta, "lançamento", "lançamentos")} de ${monthName(ym)} ainda sem conta bancária definida. Abra o lançamento e escolha a conta em <b>Pagar com</b> para o saldo de cada banco ficar certo.</p>` : "";
   return acoes + kpis + semNota + det
@@ -2704,6 +2714,15 @@ function renderBancos(){
     + `<section class="panel"><h2>Cartões de crédito <small><button class="btn small primary" data-act="bkNew" data-v="cartao">+ Cartão de crédito</button></small></h2>${ks.length ? `<div class="ptyGrid">${ks.map(cartaoCard).join("")}</div>` : `<div class="empty">Nenhum cartão cadastrado. Cadastre para lançar despesas no cartão e controlar as faturas.</div>`}</section>`
     + `<section class="panel"><h2>Transferências e pagamentos de fatura · ${monthName(ym)} <small><button class="btn small" data-act="trfNew" ${podeTrf ? "" : "disabled"}>+ Transferência</button></small></h2>${trfMes.length ? `<div class="list">${trfMes.map(r => trfRow(r)).join("")}</div>` : `<div class="empty">Nenhuma transferência em ${monthName(ym)}.</div>`}</section>`;
 }
+/* fecha o extrato/fatura aberto e volta para o cartão da conta (botão Voltar ou voltar do celular) */
+function bkFecha(viaHist){
+  const id = state.bkSel; if (!id) return;
+  if (!viaHist && history.state && history.state.bk) { try { history.back(); return; } catch {} }
+  state.bkSel = null; render();
+  setTimeout(() => { const c = document.querySelector(`.bkCard [data-act="bkSel"][data-id="${CSS.escape(id)}"], .bkSub [data-act="bkSel"][data-id="${CSS.escape(id)}"]`); (c && (c.closest(".bkSub") || c.closest(".bkCard")) || document.querySelector(".bkTools"))?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 30);
+}
+/* se o Voltar veio de uma janela aberta (ou do fechamento dela), quem fecha é a janela, não o extrato */
+window.addEventListener("popstate", () => { if (state.bkSel && !(janelaHist.aberta || janelaHist.voltando)) bkFecha(true); });
 function trfRow(r, ctx){
   const fat = !!r.fatura, saiu = ctx && r.de === ctx, entrou = ctx && r.para === ctx;
   const titulo = fat ? `Pagamento da fatura ${bkNome(r.para)} (${monthShort(r.fatura)})` : (r.desc || "Transferência entre contas");
@@ -3230,7 +3249,8 @@ function renderLanc(){
   let list = txOfMonth(state.ym);
   const ccList = list, subOpts = fsubOpts(list);
   if (state.fsub && state.fsub !== "__sem" && !subOpts.includes(state.fsub)) state.fsub = "";
-  /* os filtros valem juntos: descrição E categoria E subcategoria E centro de custo */
+  /* os filtros valem juntos: tipo (entrada/saída) E descrição E categoria E subcategoria E centro de custo */
+  if (state.ftipo) list = list.filter(t => state.ftipo === "entrada" ? t.type === "entrada" : t.type !== "entrada");
   if (state.q) { const q = plain(state.q).trim(); list = list.filter(t => plain(t.desc).includes(q) || (t.descOrig && plain(t.descOrig).includes(q))); }
   if (state.fcat || state.fsub) list = list.filter(t => partsOf(t).some(p => (!state.fcat || p.cat === state.fcat) && (!state.fsub || (state.fsub === "__sem" ? !p.sub : p.sub === state.fsub))));
   if (state.fcc) list = list.filter(t => state.fcc === "__sem" ? !(t.cc && ccNome(t.cc)) : t.cc === state.fcc);
@@ -3238,10 +3258,11 @@ function renderLanc(){
   const groups = {}; list.forEach(t => (groups[t.date] ||= []).push(t));
   const s = sums(list);
   state.visTx = list.map(t => t.id);
-  const nSel = state.visTx.filter(id => state.sel.has(id)).length, filtrando = state.q || state.fcat || state.fsub || state.fcc;
+  const nSel = state.visTx.filter(id => state.sel.has(id)).length, filtrando = state.q || state.ftipo || state.fcat || state.fsub || state.fcc;
   const og = (rot, l) => `<optgroup label="${rot}">${l.map(c => `<option ${state.fcat===c.k?"selected":""}>${esc(c.k)}</option>`).join("")}</optgroup>`;
-  const opts = og(state.tipo === "pj" ? "Despesas" : "Saídas", CATS.saida) + og(state.tipo === "pj" ? "Receitas" : "Entradas", CATS.entrada);
+  const opts = (state.ftipo !== "entrada" ? og(state.tipo === "pj" ? "Despesas" : "Saídas", CATS.saida) : "") + (state.ftipo !== "saida" ? og(state.tipo === "pj" ? "Receitas" : "Entradas", CATS.entrada) : "");
   return `<div class="tools fltTools">
+      <select class="search" id="ftipo" aria-label="Filtrar por entrada ou saída"><option value="">Entradas e saídas</option><option value="entrada" ${state.ftipo === "entrada" ? "selected" : ""}>Só ${L("entradas","receitas (entradas)")}</option><option value="saida" ${state.ftipo === "saida" ? "selected" : ""}>Só ${L("saídas","despesas (saídas)")}</option></select>
       <input class="search" id="q" type="search" placeholder="Descrição" aria-label="Filtrar por descrição" value="${esc(state.q)}">
       <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}</select>
       ${subOpts.length || state.fsub ? `<select class="search" id="fsub" aria-label="Filtrar por subcategoria"><option value="">Todas as subcategorias</option>${subOpts.map(n => `<option ${state.fsub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__sem" ${state.fsub === "__sem" ? "selected" : ""}>Sem subcategoria</option></select>` : ""}
@@ -3457,6 +3478,7 @@ function openCCs(){
 
 /* ---------- formulários ---------- */
 const modal = document.getElementById("modal");
+const janelaHist = { aberta: false, voltando: false }; /* janela aberta no histórico do Voltar (ver fim do arquivo) */
 const close = () => { modal.innerHTML = ""; setTimeout(pedeBancoInicial, 0); }; /* sem conta bancária, a janela de cadastro do banco volta */
 function catOptions(type, sel, novo = true){
   const list = type === "entrada" ? CATS.entrada : CATS.saida, o = c => `<option ${c.k===sel?"selected":""}>${esc(c.k)}</option>`;
@@ -4300,7 +4322,7 @@ document.addEventListener("click", async e => {
   else if (act === "prev" || act === "next") { state.ym = addMonths(state.ym, act==="prev"?-1:1); state.selDay = null; render(); }
   else if (act === "newTx") openForm("tx");
   else if (act === "delAllTx") openDelAllTx();
-  else if (act === "fltClear") { state.q = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; render(); }
+  else if (act === "fltClear") { state.q = ""; state.ftipo = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; render(); }
   else if (act === "bulk") openBulk();
   else if (act === "guiaOk") { try { localStorage.setItem("nms.guia.ok." + (state.space || "pessoal"), "1"); } catch {} render(); }
   else if (act === "newAg") openForm("ag", null, el.dataset.day ? {date: el.dataset.day} : null);
@@ -4325,7 +4347,12 @@ document.addEventListener("click", async e => {
   else if (act === "cartDel") openCartDel(el.dataset.v);
   else if (act === "bkNew") openBanco(el.dataset.v, null, null, el.dataset.pai);
   else if (act === "bkEdit") { const b = bkById(el.dataset.id); if (b) openBanco(b.tipo === "cartao" || b.tipo === "sub" ? b.tipo : "conta", b); }
-  else if (act === "bkSel") { state.bkSel = state.bkSel === el.dataset.id ? null : el.dataset.id; render(); if (state.bkSel) setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
+  else if (act === "bkSel") {
+    const id = el.dataset.id;
+    if (state.bkSel === id) bkFecha();
+    else { const tinha = !!state.bkSel; state.bkSel = id; try { if (!tinha) history.pushState({ bk: 1 }, "", location.hash || "#" + state.tab); } catch {} render(); setTimeout(() => document.querySelector(".bkDet")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
+  }
+  else if (act === "bkBack") bkFecha();
   else if (act === "trfNew") openTransf(null, el.dataset.de ? { de: el.dataset.de, ...(el.dataset.para ? { para: el.dataset.para } : {}) } : null);
   else if (act === "trfEdit") { const r = (state.trf || []).find(x => x.id === el.dataset.id); if (r) openTransf(r); }
   else if (act === "fatPay") { const c = bkById(el.dataset.id); if (c) openFatura(c, el.dataset.ym); }
@@ -4346,7 +4373,7 @@ document.addEventListener("click", async e => {
   else if (act === "fcc") { state.fcc = state.fcc === el.dataset.v && el.dataset.v ? "" : el.dataset.v; if (el.dataset.dash) state.tab = "lancamentos"; render(); }
   else if (act === "ccMan") openCCs();
   else if (act === "catMan") openCats();
-  else if (act === "filterCat") { state.fcat = el.dataset.cat; state.tab = "lancamentos"; render(); }
+  else if (act === "filterCat") { state.fcat = el.dataset.cat; state.ftipo = ""; state.tab = "lancamentos"; render(); }
   else if (act === "pay" || act === "unpay") {
     const a = state.ag.find(x => x.id === el.dataset.id), ym = el.dataset.ym; if (!a) return;
     const occ = occurrences(ym).find(o => o.ag.id === a.id);
@@ -4392,6 +4419,7 @@ document.addEventListener("change", e => {
   if (e.target.dataset?.sel) { if (e.target.checked) state.sel.add(e.target.dataset.sel); else state.sel.delete(e.target.dataset.sel); syncSel(); return; }
   if (e.target.id === "selAll") { if (e.target.checked) state.visTx.forEach(id => state.sel.add(id)); else state.visTx.forEach(id => state.sel.delete(id)); syncSel(); return; }
   if (e.target.id === "fsub") { state.fsub = e.target.value; render(); }
+  if (e.target.id === "ftipo") { state.ftipo = e.target.value; if (state.fcat && !CATS[state.ftipo === "entrada" ? "entrada" : "saida"].some(c => c.k === state.fcat) && state.ftipo) { state.fcat = ""; state.fsub = ""; } render(); }
   if (e.target.id === "fcat") { state.fcat = e.target.value; render(); } if (e.target.id === "fcc") { state.fcc = e.target.value; render(); } if (e.target.id === "mCat") { state.mCat = e.target.value; render(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("pbScrim")) close(); if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[role=button][data-act]")) { e.preventDefault(); e.target.click(); } });
 document.addEventListener("submit", e => { if (e.target.id === "chatForm") { e.preventDefault(); const i = document.getElementById("chatIn"); const v = i.value; i.value = ""; sendChat(v); } });
@@ -4442,16 +4470,16 @@ document.addEventListener("keydown", e => {
 })();
 /* botão Voltar do celular fecha a janela aberta em vez de sair do app */
 (() => {
-  let aberta = false, voltando = false;
+  const J = janelaHist;
   new MutationObserver(() => {
     const agora = modal.childElementCount > 0;
-    if (agora === aberta) return; aberta = agora;
+    if (agora === J.aberta) return; J.aberta = agora;
     if (agora) { if (!history.state?.nmsJanela) try { history.pushState({ nmsJanela: 1 }, "", location.href); } catch {} }
-    else if (history.state?.nmsJanela) { voltando = true; history.back(); }
+    else if (history.state?.nmsJanela) { J.voltando = true; history.back(); }
   }).observe(modal, { childList: true });
   addEventListener("popstate", () => {
-    if (voltando) { voltando = false; if (aberta) try { history.pushState({ nmsJanela: 1 }, "", location.href); } catch {} return; }
-    if (!aberta) return;
+    if (J.voltando) { J.voltando = false; if (J.aberta) try { history.pushState({ nmsJanela: 1 }, "", location.href); } catch {} return; }
+    if (!J.aberta) return;
     if (document.getElementById("pbScrim")) { try { history.pushState({ nmsJanela: 1 }, "", location.href); } catch {} return; }
     const s2 = document.querySelector(".scrim2"); if (s2) { s2.click(); try { history.pushState({ nmsJanela: 1 }, "", location.href); } catch {} return; }
     close();

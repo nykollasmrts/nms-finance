@@ -1415,7 +1415,7 @@ const RULES = [
   [/pet ?shop|petz|cobasi|petlove|veterinar|racao|banho e tosa|agropecuar/, "Pets"],
   [/material de constr|leroy|telhanorte|obramax|\bc ?& ?c\b|tintas|pedreiro|eletricista|encanador|marcenar|marceneiro|vidracar|serralher|reforma|porcelanato|cimento|ferrag|madeireira|home center/, "Reforma e manutenção da casa"],
   [/moveis|mobilia|eletrodomest|eletro ?moveis|colchao|tok ?& ?stok|tok ?stok|etna|mobly|madeira ?madeira|camicado|\bsofa\b|geladeira|fogao|maquina de lavar|ar condicionado|micro.?ondas/, "Móveis e eletrodomésticos"],
-  [/renner|riachuelo|\bc ?& ?a\b|\bcea\b|zara|hering|marisa|pernambucanas|youcom|arezzo|havaianas|calcad|sapatar|roupa|vestuario|moda /, "Vestuário"],
+  [/renner|riachuelo|caedu|\bc ?& ?a\b|\bcea\b|zara|hering|marisa|pernambucanas|youcom|arezzo|havaianas|calcad|sapatar|roupa|vestuario|moda /, "Vestuário"],
   [/salao|cabel[e]?ireir|barbear|manicure|estetica|depilac|boticario|natura|sephora|perfumar|cosmetic|avon|eudora|maquiag/, "Cuidados pessoais"],
   [/presente|doacao|dizimo|oferta|vaquinha|floricultura|flores/, "Presentes e doações"],
   [/hotel|pousada|airbnb|booking|decolar|123 ?milhas|hurb|\bcvc\b|latam|gol linhas|azul linh|passagem aerea|smiles|hostel|resort/, "Viagens"],
@@ -1424,10 +1424,10 @@ const RULES = [
   [/seguro|seguradora|porto seguro|mapfre|tokio marine|sulamerica seg|bb seguros|caixa seguradora|allianz|bradesco seg/, "Seguros"],
   [/ifood|\bifd\b|ifd\*|rappi|ze delivery|ze entrega|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery|entrega de comida/, "Delivery"],
   [/academia|fitness|smart ?fit|bluefit|bodytech|selfit|crossfit|cross fit|pilates|musculac|natacao|futebol|futsal|quadra|society|arena|centauro|decathlon|netshoes|personal|jiu.?jitsu|muay|karate|judo|\bboxe\b|corrida|maratona|ticket sports|gympass|wellhub|totalpass|esporte|esportiv|clube de tiro|tenis|beach|surf|ciclismo|bike/, "Esporte e academia"],
-  [/farmac|drogaria|drogasil|droga ?raia|pague menos|panvel|pacheco|nissei|ultrafarma|unimed|hapvida|amil|bradesco saude|sulamerica saude|notredame|hospital|clinica|consultorio|laborator|exame|odonto|dentist|medic|psicolog|terapia|fisioter|otica|optica|vacina/, "Saúde"],
+  [/farmac|drogaria|\bdroga|drogasil|droga ?raia|pague menos|panvel|pacheco|nissei|ultrafarma|unimed|hapvida|amil|bradesco saude|sulamerica saude|notredame|hospital|clinica|consultorio|laborator|exame|odonto|dentist|medic|psicolog|terapia|fisioter|otica|optica|vacina/, "Saúde"],
   [/supermerc|hipermerc|minimerc|mercearia|mercadinho|\bmercado\b(?! ?(livre|pago))|atacad|assai|carrefour|\bextra\b|pao de acucar|bretas|tatico|super ?vi|hortifr|sacolao|\bfeira\b|acougue|peixaria|emporio|big box|\bdia\b supermerc|oba horti|sams club|makro|comper|fort atacad|mateus|guanabara|zona sul|st marche|daki|quitanda/, "Mercado"],
   [/padaria|panific|confeitar|doceria|cafeteria|\bcafe\b|starbucks|lanchonete|\blanche|salgad|pastel|acai|sorvet|gelato|cacau show|kopenhagen|chocolat|bolo|donut|coxinha|tapioca|espetinho|hot ?dog|cachorro quente/, "Padaria e lanches"],
-  [/restaur|churrasc|pizza|hamburg|burger|mc ?donald|\bbk\b|subway|outback|madero|coco bambu|habib|spoleto|giraffas|\bbobs\b|kfc|popeyes|sushi|temaki|japones|bistro|grill|cantina|boteco|\bbar\b|choperia|cervejaria|petiscaria|comida|almoco|jantar|marmita|self.?service|buffet|food/, "Restaurante"],
+  [/restaur|churrasc|\bzamp\b|burger king|popeyes|pizza|hamburg|burger|mc ?donald|\bbk\b|subway|outback|madero|coco bambu|habib|spoleto|giraffas|\bbobs\b|kfc|popeyes|sushi|temaki|japones|bistro|grill|cantina|boteco|\bbar\b|choperia|cervejaria|petiscaria|comida|almoco|jantar|marmita|self.?service|buffet|food/, "Restaurante"],
   [/uber|\b99\b|99 ?tecnologia|99pop|99app|cabify|indrive|posto|combust|gasolina|etanol|shell|ipiranga|petrobras|br mania|estacion|estapar|zona azul|pedagio|sem parar|conectcar|veloe|metro|cptm|onibus|sitpass|bilhete|\bbrt\b|passagem|latam|gol linhas|azul linhas|buser|clickbus|rodoviaria|oficina|auto ?pecas|mecanic|borracharia|lava.?jato|detran|ipva|licenciamento/, "Transporte"],
   [/aluguel|condomin|energia|enel|equatorial|cemig|copel|light s|coelba|celpe|cpfl|neoenergia|saneago|sabesp|copasa|embasa|sanepar|\bagua\b|\bgas\b|ultragaz|liquigas|supergasbras|iptu|imobiliar|material de constr|leroy|telhanorte|moveis|eletro/, "Moradia"],
   [/netflix|spotify|disney|prime video|amazon prime|hbo|\bmax\b|globoplay|youtube|deezer|apple\.com|apple com|icloud|google|microsoft|xbox|playstation|steam|claro|vivo|\btim\b|\boi\b|nextel|internet|telefon|\bsky\b|chatgpt|openai|canva|adobe|dropbox|assinatura|mensalidade app|recarga/, "Contas e assinaturas"],
@@ -4378,7 +4378,10 @@ function parseBBLinhas(text, ctl){
     const abaixo = L.slice(r.i + 1, proxTemTipo ? prox - 1 : prox);
     const party = [resto, ...abaixo].join(" ").replace(/\b\d{2}\/\d{2}\s+\d{2}:\d{2}\b/g, "").replace(/\b\d{8,}\b/g, "").replace(/\s+/g, " ").trim();
     const v = parseMoney(val); if (!isFinite(v) || !v) return;
-    out.push({ date, value: sg === "-" ? -v : v, desc: (party && tipo && party.toLowerCase() !== tipo.toLowerCase() ? `${party} · ${tipo}` : party || tipo || "Lançamento").slice(0, 140), fid: doc ? `${date}|${doc}` : "" });
+    /* o BB lança Pix de fim de semana no dia útil seguinte; a data real ("05/12 19:10") vem no texto. O id continua pela data do banco. */
+    const real = [resto, ...abaixo].join(" ").match(/\b(\d{2})\/(\d{2})\s+\d{2}:\d{2}\b/), dr = real && `${+real[2] > +mm ? +yy - 1 : yy}-${real[2]}-${real[1]}`;
+    const dia = dr && dr <= date && (new Date(date) - new Date(dr)) / 864e5 <= 7 ? dr : date;
+    out.push({ date: dia, value: sg === "-" ? -v : v, desc: (party && tipo && party.toLowerCase() !== tipo.toLowerCase() ? `${party} · ${tipo}` : party || tipo || "Lançamento").slice(0, 140), fid: doc ? `${date}|${doc}` : "", ...(dia !== date ? { dataBanco: date } : {}) });
   });
   return out;
 }
@@ -4672,6 +4675,7 @@ async function lerArquivoExtrato(file, say, ctl = {}){
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
       say("Abrindo o PDF…", true);
       let { text, pages } = await pdfText(buf);
+      ctl.titular = titularDoTexto(text);
       if (text.replace(/\s/g,"").length < 40) {
         say("Esse PDF é uma imagem. Lendo o texto da imagem… pode levar alguns segundos por página.", true);
         try { text = await pdfOCR(buf, (p, n) => say(`Lendo a imagem do extrato: página ${p} de ${n}…`, true)); pages = []; }
@@ -4710,6 +4714,7 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
     } else {
       let text = new TextDecoder("utf-8").decode(buf);
       if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
+      ctl.titular = titularDoTexto(text);
       raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksXPText(text) ? parseXPText(text, ctl) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
       const lb = /<OFX>|<STMTTRN>/i.test(text) && text.match(/<LEDGERBAL>[\s\S]*?<BALAMT>([^<\r\n]+)/i);
       if (lb && isFinite(parseMoney(lb[1]))) ctl.saldoFinal = parseMoney(lb[1]);
@@ -4720,6 +4725,24 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
   return raw;
 }
 
+/* nome do titular no cabeçalho do extrato ("Cliente: FULANO" no BB; a primeira linha só com nome em maiúsculas na XP e no Itaú) */
+function titularDoTexto(text){
+  const ls = String(text || "").split(/\r?\n/).slice(0, 30);
+  for (const l of ls) { const m = l.match(/(?:[Cc]liente|[Tt]itular|[Nn]ome)\s*:\s*([A-ZÀ-Ú][A-ZÀ-Ú.]*(?: [A-ZÀ-Ú][A-ZÀ-Ú.]*){1,7})/); if (m) return m[1].trim(); }
+  for (const l of ls) {
+    const m = l.trim().match(/^([A-ZÀ-Ú]{2,}(?: [A-ZÀ-Ú]{1,}){1,7})(?=\s{2,}|\s*$)/);
+    if (m && !/EXTRATO|CONTA|BANCO|SALDO|LIMITE|AG[EÊ]NCIA|CPF|CNPJ|LAN[CÇ]AMENTO/.test(m[1])) return m[1];
+  }
+  return "";
+}
+/* o movimento é com o próprio titular (Pix entre contas dele)? "NYKOLLAS MA" casa com "NYKOLLAS M SOUZA SILVA" */
+function ehTitular(desc, titular){
+  const w = x => plain(x).replace(/[^a-z ]/g, " ").split(" ").filter(Boolean), tw = w(titular), pw = w(String(desc).split(" · ")[0]);
+  if (tw.length < 2 || pw.length < 2 || pw[0] !== tw[0]) return false;
+  let j = 1;
+  for (const p of pw.slice(1)) { while (j < tw.length && !(tw[j].startsWith(p) || p.startsWith(tw[j]))) j++; if (j >= tw.length) return false; j++; }
+  return true;
+}
 /* põe os movimentos do extrato na ordem em que aconteceram (o mais antigo primeiro), inclusive dentro do mesmo dia:
    extratos que vêm do mais novo para o mais antigo (XP, Itaú) são invertidos; quando há hora, ela manda. Cada um recebe "ord". */
 function ordemCrono(raw){
@@ -4859,7 +4882,7 @@ ${list.slice(0, 60000)}`;
   const handle = async file => {
     drop.hidden = true; $("#intro").hidden = true; const pb = $("#pasteBox"); if (pb) pb.hidden = true; prev.innerHTML = ""; btn.disabled = true;
     phase = 0; drawSteps();
-    let raw = []; delete ctl.saldoFinal;
+    let raw = []; delete ctl.saldoFinal; delete ctl.titular;
     try {
       raw = await lerArquivoExtrato(file, say, ctl);
     } catch (e) {
@@ -4879,10 +4902,13 @@ ${list.slice(0, 60000)}`;
       const base = r.fid ? "f" + r.fid + "|" + r.value : r.date + "|" + r.value + "|" + normKey(r.desc);
       seenKey[base] = (seenKey[base] || 0) + 1;
       const id = "i-" + hash(base + (seenKey[base] > 1 ? "#" + seenKey[base] : ""));
-      const learned = learnedOf(r.desc, type, hist), cat = learned ? learned.c : guessCat(r.desc, type);
+      const learned = learnedOf(r.desc, type, hist);
+      /* Pix para ou de uma conta do próprio titular: é transferência, não despesa nem receita */
+      const tk = type === "entrada" ? "Transferências recebidas" : "Transferências", propria = !learned && ctl.titular && ehTitular(r.desc, ctl.titular) && CATS[type].some(c => c.k === tk);
+      const cat = learned ? learned.c : propria ? tk : guessCat(r.desc, type);
       const how = learned ? "aprendido" : (cat === "Outros gastos" || cat === "Outras entradas") ? "padrao" : "regra";
       const dup = existing.has(id) || existingTrf.has(id);
-      return { id, ord: r.ord, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
+      return { id, ord: r.ord, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : propria ? (type === "entrada" ? "De outra conta minha" : "Para outra conta minha") : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
     }).sort((a,b) => a.date.localeCompare(b.date) || a.ord - b.ord);
     // não repetir o que já foi importado antes (mesmo dia, valor e quem recebeu/pagou), mesmo vindo de outro formato
     const fk = x => `${x.date}|${(+x.amount).toFixed(2)}|${x.type}|${normKey(String(x.desc).split(" · ")[0])}`, already = {};

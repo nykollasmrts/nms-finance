@@ -4353,6 +4353,35 @@ function parseBankText(text){
   }
   return out;
 }
+/* Banco do Brasil, modelo em que o tipo fica na linha de cima e o favorecido na de baixo:
+   "Pix - Enviado" / "01/12/2026  13105  120101  13,10 (-)" / "01/12 08:09 99 TECNOLOGIA LTDA" */
+function parseBBLinhas(text, ctl){
+  let t = String(text || "").replace(/\r/g, "");
+  const cut = t.search(/Lan[cç]amentos Futuros/i); if (cut > 0) t = t.slice(0, cut);
+  const RE = /^(\d{2})\/(\d{2})\/(\d{4})\s+(?:(\d{1,6})\s+)?(?:(\d{3,20})\s+)?(.*?)\s*(\d[\d.]*,\d{2})\s*\(\s*([+-])\s*\)$/;
+  const ruido = /^(extrato de conta corrente|cliente:|per[ií]odo:|lan[cç]amentos$|dia\s+lote|ag[eê]ncia:|informa[cç][oõ]es (adicionais|complementares))/i;
+  const ls = t.split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(l => l && !ruido.test(l));
+  const fimIdx = ls.findIndex(l => /^informa[cç][oõ]es adicionais|^saldo \d/i.test(l));
+  const L = fimIdx > 0 ? ls.slice(0, fimIdx) : ls;
+  const rows = []; L.forEach((l, i) => { const m = l.match(RE); if (m) rows.push({ i, m }); });
+  const out = [];
+  rows.forEach((r, k) => {
+    const [, dd, mm, yy, , doc, resto, val, sg] = r.m, date = `${yy}-${mm}-${dd}`;
+    if (/^(s ?a ?l ?d ?o|saldo do dia|saldo anterior)$/i.test(resto.trim())) {
+      if (ctl && /^s ?a ?l ?d ?o$/i.test(resto.trim())) ctl.saldoFinal = parseMoney(val) * (sg === "-" ? -1 : 1);
+      return;
+    }
+    const ini = k ? rows[k - 1].i : -1, prox = rows[k + 1] ? rows[k + 1].i : L.length;
+    /* a linha logo acima do próximo lançamento é o tipo dele (menos quando é linha de saldo) */
+    const proxTemTipo = rows[k + 1] && !/^(s ?a ?l ?d ?o|saldo do dia|saldo anterior)$/i.test(rows[k + 1].m[6].trim()) && prox - 1 > r.i;
+    const tipo = r.i - 1 > ini ? L[r.i - 1] : "";
+    const abaixo = L.slice(r.i + 1, proxTemTipo ? prox - 1 : prox);
+    const party = [resto, ...abaixo].join(" ").replace(/\b\d{2}\/\d{2}\s+\d{2}:\d{2}\b/g, "").replace(/\b\d{8,}\b/g, "").replace(/\s+/g, " ").trim();
+    const v = parseMoney(val); if (!isFinite(v) || !v) return;
+    out.push({ date, value: sg === "-" ? -v : v, desc: (party && tipo && party.toLowerCase() !== tipo.toLowerCase() ? `${party} · ${tipo}` : party || tipo || "Lançamento").slice(0, 140), fid: doc ? `${date}|${doc}` : "" });
+  });
+  return out;
+}
 /* extrato da Caixa ("Extrato por período"), em texto ou lido da imagem (OCR):
    "28/11/2026 - 01:13:49 280113 DEB PIX QR COD DIN Flat Pay Sistemas **984.396/0*** 25,00 D 0,44 C" */
 const CAIXA_RE = /(\d{2})\/(\d{2})\/(\d{4})\s*-\s*(\d{2}:\d{2}(?::\d{2})?)\s+(\d{3,})\s+(.+?)\s+(\d[\d.]*,\d{2}|\d{3,})\s*([CD])\b(?:\s+(\d[\d.]*,?\d{2})\s*([CD])\b)?/;
@@ -4512,7 +4541,7 @@ async function pdfText(buf){
   let out = ""; const pages = [];
   for (let p = 1; p <= Math.min(doc.numPages, 150); p++) {
     const page = await doc.getPage(p), tc = await page.getTextContent(), lines = new Map(), its = [];
-    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; its.push({ s: it.str.trim(), x: it.transform[4], y: it.transform[5], h: it.height || 8 }); const y = Math.round(it.transform[5] / 3); (lines.get(y) || lines.set(y, []).get(y)).push(it); }
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; its.push({ s: it.str.trim(), x: it.transform[4], y: it.transform[5], h: it.height || 8, w: it.width || 0 }); const y = Math.round(it.transform[5] / 3); (lines.get(y) || lines.set(y, []).get(y)).push(it); }
     pages.push(its);
     [...lines.keys()].sort((a,b) => b-a).forEach(y => { out += lines.get(y).sort((a,b) => a.transform[4]-b.transform[4]).map(i => i.str.trim()).join("  ") + "\n"; });
     out += "\n";
@@ -4562,6 +4591,59 @@ function parsePdfColumns(pages){
     return { date: r.date, value: r.value, desc, fid: r.id ? `${r.date}|${r.id}` : "" };
   }).filter(r => isFinite(r.value) && r.value !== 0 && !/^saldo/i.test(r.desc));
 }
+/* extrato em PDF com tabela Data | Lançamentos | Descrição | Valor (R$) | Saldo (R$), como o do Itaú:
+   o tipo e o nome podem quebrar em duas linhas (abaixo da data), e as linhas só com saldo do dia são ignoradas.
+   O pdf.js separa letras acentuadas em pedaços ("Descriç" "ã" "o"): pedaços colados são juntados antes. */
+function juntaItens(its){
+  const out = [];
+  for (const it of [...its].sort((p, q) => Math.abs(p.y - q.y) < 2 ? p.x - q.x : q.y - p.y)) {
+    const u = out[out.length - 1], gap = u ? it.x - (u.x + u.w) : 99;
+    if (u && u.w && Math.abs(u.y - it.y) < 2 && gap > -1 && gap < 3) { u.s += (gap > 0.8 ? " " : "") + it.s; u.w = it.x + it.w - u.x; }
+    else out.push({ ...it });
+  }
+  return out;
+}
+function parsePdfTabela(pages, ctl){
+  const isDate = s => /^\d{2}\/\d{2}\/(\d{2}|\d{4})$/.test(s), isMoney = s => /^(R\$\s*)?-?\s*(R\$\s*)?[\d.]*\d,\d{2}(\s*[CD-])?$/i.test(s);
+  const linha = (its, y) => its.filter(j => Math.abs(j.y - y) < 3);
+  const out = [], saldos = []; let col = null;
+  for (const raw of pages) {
+    const its = juntaItens(raw);
+    const head = its.find(i => /^data$/i.test(i.s) && linha(its, i.y).some(j => /^valor\b/i.test(j.s)) && linha(its, i.y).some(j => /^saldo\b/i.test(j.s)));
+    if (head) {
+      const L = linha(its, head.y), f = re => L.find(j => re.test(j.s));
+      const dsc = f(/^descri|^hist[oó]rico/i), lan = f(/^lan[cç]amentos?$/i);
+      col = { x: head.x, lan: lan && dsc && lan.x < dsc.x ? lan.x : null, desc: dsc ? dsc.x : head.x + 50, val: f(/^valor\b/i), saldo: f(/^saldo\b/i).x };
+      col.val = col.val.x + col.val.w;
+    }
+    if (!col) continue;
+    const body = head ? its.filter(i => i.y < head.y - 2) : its, first = col.lan ?? col.desc;
+    const anchors = body.filter(i => isDate(i.s) && i.x < col.x + 15).sort((p, q) => q.y - p.y);
+    /* o que fica fora das colunas (ex.: "Posição consolidada") marca o fim da tabela */
+    const fim = Math.max(-1e9, ...body.filter(i => !isDate(i.s) && i.x < first - 5 && anchors.length && i.y < anchors[0].y).map(i => i.y));
+    anchors.forEach((a, k) => {
+      const prox = anchors[k + 1] ? anchors[k + 1].y + 3 : -1e9, lim = Math.max(prox, a.y - 50, fim + 3);
+      const row = body.filter(i => i !== a && i.y <= a.y + 4 && i.y > lim && i.x >= first - 5);
+      const money = row.filter(i => isMoney(i.s) && Math.abs(i.y - a.y) < 4 && i.x + i.w > col.desc + 60);
+      const val = money.find(i => i.x + i.w < col.saldo + 5), sal = money.find(i => i.x + i.w >= col.saldo + 5);
+      const [dd, mm, yy] = a.s.split("/"), date = `${yy.length === 2 ? "20" + yy : yy}-${mm}-${dd}`;
+      if (sal) saldos.push({ date, v: parseMoney(sal.s), k: out.length + saldos.length });
+      if (!val) return;
+      const txt = arr => arr.sort((p, q) => Math.abs(p.y - q.y) < 2 ? p.x - q.x : q.y - p.y).map(i => i.s).join(" ").replace(/\s+/g, " ").trim();
+      const resto = row.filter(i => !money.includes(i));
+      const tipo = col.lan != null ? txt(resto.filter(i => i.x < col.desc - 5)) : "", quem = txt(resto.filter(i => col.lan == null || i.x >= col.desc - 5));
+      const v = parseMoney(val.s.replace(/\s*C$/i, "").replace(/\s*D$/i, "-"));
+      if (!isFinite(v) || !v || /^saldo\b/i.test(tipo || quem)) return;
+      const T = tipo ? tipo[0].toUpperCase() + tipo.slice(1).toLowerCase() : "";
+      out.push({ date, value: v, desc: (quem && T ? `${quem} · ${T}` : quem || T || "Lançamento").slice(0, 140), fid: "" });
+    });
+  }
+  if (ctl && out.length && saldos.length) {
+    const desc = out[0].date >= out[out.length - 1].date, top = saldos.reduce((m, x) => !m || x.date > m.date || (x.date === m.date && !desc && x.k > m.k) ? x : m, null);
+    if (isFinite(top.v)) ctl.saldoFinal = top.v;
+  }
+  return out;
+}
 const VALID_OUT = CATS.saida.map(c => c.k), VALID_IN = CATS.entrada.map(c => c.k);
 
 function matchAgenda(rows){
@@ -4597,8 +4679,9 @@ async function lerArquivoExtrato(file, say, ctl = {}){
         if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
       }
       raw = parseXPText(text, ctl);
-      if (!raw.length) raw = parseBankText(text);
+      if (!raw.length) { raw = parseBankText(text); const bb = parseBBLinhas(text, ctl); if (bb.length > raw.length) raw = bb; }
       if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
+      if (!raw.length) { try { raw = parsePdfTabela(pages, ctl); } catch { raw = []; } }
       if (!raw.length) raw = parseCaixaText(text);
       if (!raw.length) {
       if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
@@ -4631,6 +4714,7 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
       const lb = /<OFX>|<STMTTRN>/i.test(text) && text.match(/<LEDGERBAL>[\s\S]*?<BALAMT>([^<\r\n]+)/i);
       if (lb && isFinite(parseMoney(lb[1]))) ctl.saldoFinal = parseMoney(lb[1]);
       if (!raw.length) raw = parseBankText(text);
+      if (looksBankText(text)) { const bb = parseBBLinhas(text, ctl); if (bb.length > raw.length) raw = bb; }
       if (!raw.length) raw = parseCaixaText(text);
     }
   return raw;

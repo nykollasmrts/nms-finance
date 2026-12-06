@@ -4449,7 +4449,7 @@ function parseXPText(text, ctl){
   }
   const sf = String(text || "").split(/\r?\n/).map(xpLine).join("\n").match(/saldo dispon[ií]vel no final do per[ií]odo[^:\n]*:? ?(-?) ?R\$ ?(-?) ?(\d[\d.]*,\d{2})/i);
   if (ctl && out.length) ctl.saldoFinal = sf ? parseMoney(sf[3]) * (sf[1] || sf[2] ? -1 : 1) : (out[0].date >= out[out.length - 1].date ? out[0] : out[out.length - 1]).saldo;
-  return out.map(r => ({ date: r.date, value: r.value, desc: xpDesc([r.desc, ...r.extra].join(" ")).slice(0, 140) || "Lançamento", fid: `${r.date}|${r.hora}|${Math.round(Math.abs(r.value) * 100)}` }));
+  return out.map(r => ({ date: r.date, value: r.value, hora: r.hora, desc: xpDesc([r.desc, ...r.extra].join(" ")).slice(0, 140) || "Lançamento", fid: `${r.date}|${r.hora}|${Math.round(Math.abs(r.value) * 100)}` }));
 }
 /* PDF que é só imagem (print de tela): lê o texto com OCR no próprio navegador */
 let ocrReady = null;
@@ -4720,9 +4720,20 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
   return raw;
 }
 
+/* põe os movimentos do extrato na ordem em que aconteceram (o mais antigo primeiro), inclusive dentro do mesmo dia:
+   extratos que vêm do mais novo para o mais antigo (XP, Itaú) são invertidos; quando há hora, ela manda. Cada um recebe "ord". */
+function ordemCrono(raw){
+  let L = raw.slice();
+  const h = r => r.hora || "";
+  const desc = L.length > 1 && (L[0].date > L[L.length - 1].date || (L[0].date === L[L.length - 1].date && h(L[0]) > h(L[L.length - 1])));
+  if (desc) L.reverse();
+  L = L.map((r, i) => ({ r, i })).sort((p, q) => p.r.date.localeCompare(q.r.date) || (h(p.r) && h(q.r) ? h(p.r).localeCompare(h(q.r)) : 0) || p.i - q.i).map(x => x.r);
+  return L.map((r, ord) => ({ ...r, ord }));
+}
+const diaAntes = d => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - 1); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
 function openImport(){
   if (!temContaLanc()) return exigeConta(() => openImport());
-  let rows = [], busy = null, ctl = {}, phase = 0, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
+  let rows = [], busy = null, ctl = {}, phase = 0, bancoAntes = null, ajSaldo = true, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
   const steps = ["Ler arquivo", "Classificar", "Conferir", "Importar"];
   modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet wide">
     <h3>Importar extrato bancário</h3>
@@ -4756,6 +4767,18 @@ function openImport(){
   const autoSub = () => { const cs = subCands(); rows.forEach(r => { if (r.subManual) { if (r.sub && !cs.some(x => x.id === r.sub)) { r.subManual = false; setSub(r, ""); } else return; } const m = subDoExtrato(r.desc, cs); setSub(r, m ? m.id : ""); }); };
   const subOpts = r => { const cs = subCands(); if (!cs.length) return ""; return `<optgroup label="${r.type === "entrada" ? "Retirada de cofrinho (transferência)" : "Guardado em cofrinho (transferência)"}">${cs.map(x => `<option value="@sub:${esc(x.id)}" ${r.sub === x.id ? "selected" : ""}>${r.type === "entrada" ? "↩ Veio de" : "↪ Para"} ${esc(x.nome)}</option>`).join("")}</optgroup>`; };
 
+  /* diferença entre o saldo do banco antes do primeiro dia do arquivo e o saldo da conta no NMS nesse dia */
+  const ajusteSaldo = conta => {
+    if (!conta || !bancoAntes) return null;
+    const app = bkSaldo(conta.id, diaAntes(bancoAntes.date)), d = Math.round((bancoAntes.v - app) * 100) / 100;
+    return Math.abs(d) >= 0.01 ? { app, d } : null;
+  };
+  /* lançamentos deste arquivo já importados que estão fora da ordem do extrato dentro do dia */
+  const ordemFix = () => {
+    const txs = new Map(state.tx.map(t => [t.id, t])), dias = {};
+    rows.filter(r => r.dup && r.dupTx && txs.has(r.dupTx)).forEach(r => (dias[r.date] = dias[r.date] || []).push(r));
+    return Object.values(dias).flatMap(L => { L.sort((a, b) => a.ord - b.ord); const c = L.map(r => +txs.get(r.dupTx).createdAt || 0); return c.some((x, i) => i && x <= c[i - 1]) ? L.map(r => ({ r, tx: txs.get(r.dupTx) })) : []; });
+  };
   const drawPreview = () => {
     const on = rows.filter(r => r.on), onTx = on.filter(r => !r.sub), onSub = on.filter(r => r.sub);
     const byCat = {}; onTx.filter(r => r.type !== "entrada").forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.amount);
@@ -4767,6 +4790,10 @@ function openImport(){
         ${nEcon ? `<small class="catHelp">Encontrei ${plur(nEcon, "movimento que parece", "movimentos que parecem")} de cofrinho ou reserva. Na coluna Categoria, escolha o cofrinho certo: vira transferência (não é despesa) e o NMS lembra nas próximas importações.</small>` : ""}</div>`
       : (!impBk && subsBk().length && onSub.length ? `<small class="catHelp">Os movimentos de cofrinho vão para a conta principal de cada cofrinho.</small>` : "");
     const nConv = on.filter(r => r.conv).length;
+    const aj = ajusteSaldo(contaImp), fixOrd = ordemFix(), extra = (aj && ajSaldo ? 1 : 0) + fixOrd.length;
+    const corr = (aj ? `<div class="impSaldo"><label class="ckLine"><input type="checkbox" id="impAjSaldo" ${ajSaldo ? "checked" : ""}> Ajustar o saldo inicial de ${esc(contaImp.nome)} em <b class="num">${aj.d > 0 ? "+" : "−"}${money(Math.abs(aj.d))}</b></label>
+        <small class="catHelp">O extrato do banco mostra saldo de <b>${money(bancoAntes.v)}</b> antes de ${fmtD(bancoAntes.date)}; no NMS a conta está com <b>${money(aj.app)}</b> nesse dia. Ajustando, o saldo do NMS fica igual ao do banco.</small></div>` : "")
+      + (fixOrd.length ? `<small class="catHelp">${plur(fixOrd.length, "lançamento já importado vai", "lançamentos já importados vão")} ficar na ordem do extrato (na hora em que aconteceram), para o saldo de cada linha bater com o do banco.</small>` : "");
     const nAg = on.filter(r => r.match).length, nIa = on.filter(r => r.how === "ia").length;
     prev.innerHTML = `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão? <span class="opt">obrigatório</span></label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Escolha a conta…", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : !impBk ? `<small class="catHelp" style="color:var(--k-out)">Escolha a conta para poder importar.</small>` : ""}</div>` + subBar + `<div class="impSum">
         <span><b class="num" style="color:var(--k-in)">+${money(ins)}</b></span><span><b class="num" style="color:var(--k-out)">−${money(outs)}</b></span>
@@ -4775,6 +4802,7 @@ function openImport(){
         ${onSub.length ? `<span class="chip cof">${plur(onSub.length, "transferência", "transferências")} de cofrinho (não entra como despesa nem receita)</span>` : ""}
         ${nConv ? `<span class="chip cof">${nConv} já importado${nConv>1?"s":""} como lançamento vira${nConv>1?"m":""} transferência</span>` : ""}
       </div>
+      ${corr}
       <div class="impSum">${Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<span><span class="dot" style="background:${catColor(k)}"></span>${esc(k)} <b class="num">${money(v)}</b></span>`).join("")}</div>
       <div class="imp"><table><thead><tr><th></th><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th></tr></thead><tbody>
       ${rows.map((r,i) => `<tr class="${r.on?"":"off"}">
@@ -4785,7 +4813,8 @@ function openImport(){
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
-    btn.disabled = !on.length || !impBk; btn.textContent = !on.length ? "Nada novo para importar" : !impBk ? "Escolha a conta acima" : `Importar ${on.length}`;
+    btn.disabled = (!on.length && !extra) || !impBk; btn.textContent = !impBk ? "Escolha a conta acima" : on.length ? `Importar ${on.length}` : extra ? "Aplicar as correções" : "Nada novo para importar";
+    const ajc = prev.querySelector("#impAjSaldo"); if (ajc) ajc.onchange = () => { ajSaldo = ajc.checked; drawPreview(); };
     const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); autoSub(); drawPreview(); };
     prev.querySelectorAll(".ck").forEach(c => c.onchange = () => { rows[+c.dataset.i].on = c.checked; drawPreview(); });
     prev.querySelectorAll(".cs").forEach(c => c.onchange = () => {
@@ -4830,7 +4859,7 @@ ${list.slice(0, 60000)}`;
   const handle = async file => {
     drop.hidden = true; $("#intro").hidden = true; const pb = $("#pasteBox"); if (pb) pb.hidden = true; prev.innerHTML = ""; btn.disabled = true;
     phase = 0; drawSteps();
-    let raw = [];
+    let raw = []; delete ctl.saldoFinal;
     try {
       raw = await lerArquivoExtrato(file, say, ctl);
     } catch (e) {
@@ -4840,6 +4869,9 @@ ${list.slice(0, 60000)}`;
     if (!raw.length) { say(`Não encontrei movimentos em "${esc(file.name)}". O arquivo precisa ter uma tabela com colunas de data e valor (ou crédito e débito). Formatos aceitos: OFX, CSV, Excel${sampleFn ? " e PDF com texto" : ""}. Dica: no app do banco, procure "Exportar extrato" e escolha OFX.`); drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return; }
 
     phase = 1; drawSteps();
+    raw = ordemCrono(raw);
+    /* saldo do banco antes do primeiro dia do arquivo (quando o extrato traz o saldo final) */
+    bancoAntes = ctl.saldoFinal !== undefined && isFinite(ctl.saldoFinal) ? { date: raw[0].date, v: Math.round((ctl.saldoFinal - raw.reduce((a, r) => a + r.value, 0)) * 100) / 100 } : null;
     const existing = new Set(state.tx.map(t => t.id)), existingTrf = new Set((state.trf || []).map(r => r.id));
     const seenKey = {}, hist = histIndex();
     rows = raw.map(r => {
@@ -4850,8 +4882,8 @@ ${list.slice(0, 60000)}`;
       const learned = learnedOf(r.desc, type, hist), cat = learned ? learned.c : guessCat(r.desc, type);
       const how = learned ? "aprendido" : (cat === "Outros gastos" || cat === "Outras entradas") ? "padrao" : "regra";
       const dup = existing.has(id) || existingTrf.has(id);
-      return { id, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
-    }).sort((a,b) => a.date.localeCompare(b.date));
+      return { id, ord: r.ord, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
+    }).sort((a,b) => a.date.localeCompare(b.date) || a.ord - b.ord);
     // não repetir o que já foi importado antes (mesmo dia, valor e quem recebeu/pagou), mesmo vindo de outro formato
     const fk = x => `${x.date}|${(+x.amount).toFixed(2)}|${x.type}|${normKey(String(x.desc).split(" · ")[0])}`, already = {};
     state.tx.filter(t => t.src === "extrato" || t.src === "agenda").forEach(t => { (already[fk(t)] = already[fk(t)] || []).push({ tx: t.id }); });
@@ -4892,13 +4924,19 @@ ${list.slice(0, 60000)}`;
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]); };
   btn.onclick = async () => {
     const all = rows.filter(r => r.on && (!r.dup || r.conv)), pick = all.filter(r => !r.sub), subRows = all.filter(r => r.sub && bkById(r.sub));
+    const base = Date.now(), contaImp = impBk && bkById(impBk) && !isCard(impBk) && !isSub(impBk) ? bkById(impBk) : null;
+    const aj = ajSaldo ? ajusteSaldo(contaImp) : null, fixOrd = ordemFix();
     btn.disabled = true; phase = 3; drawSteps();
     /* movimentos de cofrinho viram transferência entre a conta principal e a subconta */
-    const trfDocs = subRows.map(r => { const sb = bkById(r.sub), pai = sb.pai; return { id: r.id, de: r.type === "entrada" ? sb.id : pai, para: r.type === "entrada" ? pai : sb.id, amount: r.amount, date: r.date, desc: r.desc, src: "extrato", createdAt: Date.now() }; });
-    const docs = pick.map(r => ({ id:r.id, date:r.date, type:r.type, amount:r.amount, desc:r.desc, cat:r.cat, ...(r.subcat && !(r.match && temRateio(r.match.ag)) ? { sub: r.subcat } : {}), ...(r.match ? herdaCR(r.match.ag, r.amount) : {}), src: r.match ? "agenda" : "extrato", createdAt: Date.now(), ...(impBk ? { banco: impBk } : {}) }));
+    const trfDocs = subRows.map(r => { const sb = bkById(r.sub), pai = sb.pai; return { id: r.id, de: r.type === "entrada" ? sb.id : pai, para: r.type === "entrada" ? pai : sb.id, amount: r.amount, date: r.date, desc: r.desc, src: "extrato", createdAt: base + (r.ord || 0) }; });
+    const docs = pick.map(r => ({ id:r.id, date:r.date, type:r.type, amount:r.amount, desc:r.desc, cat:r.cat, ...(r.subcat && !(r.match && temRateio(r.match.ag)) ? { sub: r.subcat } : {}), ...(r.match ? herdaCR(r.match.ag, r.amount) : {}), src: r.match ? "agenda" : "extrato", createdAt: base + (r.ord || 0), ...(impBk ? { banco: impBk } : {}) }));
     try {
       await putMany("tx", docs, n => btn.textContent = `Importando ${n}/${docs.length + trfDocs.length}…`);
       if (trfDocs.length) await putMany("trf", trfDocs, n => btn.textContent = `Importando ${docs.length + n}/${docs.length + trfDocs.length}…`);
+      /* já importados: passam a seguir a ordem do extrato dentro do dia */
+      if (fixOrd.length) await putMany("tx", fixOrd.map(({ r, tx }) => ({ ...tx, createdAt: base + (r.ord || 0) })), () => btn.textContent = "Arrumando a ordem…");
+      /* saldo inicial da conta ajustado para bater com o banco */
+      if (aj) await saveBancos(BK().map(b => b.id === contaImp.id ? { ...b, saldoIni: Math.round(((+b.saldoIni || 0) + aj.d) * 100) / 100 } : b));
       /* o que já tinha entrado como despesa/receita e agora é cofrinho: sai dos lançamentos */
       for (const r of subRows) if (r.conv && r.dupTx) { try { await store.remove("tx", r.dupTx); } catch {} }
       await learn(pick.filter(r => r.edited || r.how === "ia").map(r => [r.desc, r.cat, r.type, r.subcat]));
@@ -4908,7 +4946,7 @@ ${list.slice(0, 60000)}`;
       if (Object.keys(novos).length) { try { await saveBancos(BK().map(b => novos[b.id] ? { ...b, termos: [...(b.termos || []), ...novos[b.id]].slice(-40) } : b)); } catch {} }
       close();
       const nAg = pick.filter(r => r.match).length;
-      toast(`${docs.length} lançamentos importados${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
+      toast(`${docs.length} lançamentos importados${aj ? ` · saldo inicial de ${contaImp.nome} ajustado` : ""}${fixOrd.length ? ` · ordem do dia corrigida` : ""}${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
       const latest = [...docs, ...trfDocs].map(r => r.date).sort().pop(); if (latest) { state.ym = ymOf(latest); render(); }
     } catch (x) { btn.disabled = false; btn.textContent = "Tentar de novo"; toast(x?.code === "quota_exceeded" ? "Espaço de dados cheio" : "Parte não foi salva. Tente de novo; os já salvos não duplicam."); }
   };

@@ -4383,6 +4383,45 @@ function parseCaixaText(text){
   }
   return out.map(({ saldo, ...r }) => r);
 }
+/* extrato da Conta Digital XP (PDF ou texto copiado), uma linha por movimento, do mais novo para o mais antigo:
+   "05/12/26 às 17:54:14  Pix enviado para Fulano  -R$ 65,03  R$ 473,86". O pdf.js separa a pontuação em pedaços
+   ("05  /  12  /  26", "R  $  1  .  150  ,  00"), então as linhas são remontadas antes de ler. */
+const XP_RE = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4}) ?(?:[àa]s)? ?(\d{2}:\d{2}(?::\d{2})?) ?(.*?) ?(-?) ?R\$ ?(-?) ?(\d[\d.]*,\d{2}) ?(-?) ?R\$ ?(-?) ?(\d[\d.]*,\d{2})$/i;
+const xpLine = l => String(l).replace(/\s+/g, " ").replace(/ ?([\/:.,*$]) ?/g, "$1").replace(/R\$(?=\d|-)/g, "R$ ").replace(/ ?- ?(?=R\$)/g, " -").replace(/\$ - ?/g, "$ -").replace(/(\d{2}\/\d{2}\/\d{2,4})(?=[àa]s\b|\d)/i, "$1 ").replace(/\b([àa]s)(?=\d)/i, "$1 ").trim();
+const looksXPText = t => String(t || "").split(/\r?\n/).some(l => XP_RE.test(xpLine(l)));
+function xpDesc(d){
+  d = d.replace(/\s+/g, " ").replace(/\s+BR$/, "").trim();
+  const m = d.match(/^(pix enviado para|pix recebido de|pagamento para|pagamento de|ted enviada para|ted recebida de|transfer[eê]ncia enviada para|transfer[eê]ncia recebida de)\s+(.+)$/i);
+  if (!m || /^a conta /i.test(m[2])) return d;
+  const quem = m[2].replace(/^[\d.\/-]{8,}\s+/, "").replace(/\.$/, "").trim(), tipo = m[1].replace(/\s+(para|de)$/i, "");
+  return `${quem || m[2]} · ${tipo[0].toUpperCase()}${tipo.slice(1).toLowerCase()}`;
+}
+function parseXPText(text, ctl){
+  const out = []; let ultimo = null, depois = false;
+  const ruido = /conta digital|data da consulta|^data descri|saldo dispon[ií]vel|^documento|ag[eê]ncia|extrato simples|^importante|banco xp|^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/i;
+  const HEAD = /^\d{2}\/\d{2}\/(\d{2}|\d{4}) ?(?:[àa]s)? ?\d{2}:\d{2}/i;
+  let pend = null; /* linha com data cuja descrição quebrou antes do valor */
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    let l = xpLine(raw); if (!l) continue;
+    if (HEAD.test(l) && !XP_RE.test(l) && !/R\$/.test(l)) { pend = l; continue; }
+    if (pend && !HEAD.test(l)) { l = xpLine(pend + " " + l); pend = null; } else pend = null;
+    const m = l.match(XP_RE);
+    if (!m) {
+      /* descrição longa que quebrou em outra linha: junta à linha de cima */
+      if (ultimo && !depois && !ruido.test(l) && l.length < 80 && !/R\$/.test(l)) ultimo.extra.push(l); else if (ultimo) depois = true;
+      continue;
+    }
+    depois = false;
+    const [, dd, mm, yy, hora, desc, s1, s2, val, s3, s4, saldo] = m;
+    const y = yy.length === 2 ? "20" + yy : yy, v = parseMoney(val) * (s1 || s2 ? -1 : 1), sd = parseMoney(saldo) * (s3 || s4 ? -1 : 1);
+    if (!isFinite(v) || !v || /^saldo\b/i.test(desc)) continue;
+    ultimo = { date: `${y}-${mm}-${dd}`, value: v, desc, extra: [], hora, saldo: sd };
+    out.push(ultimo);
+  }
+  const sf = String(text || "").split(/\r?\n/).map(xpLine).join("\n").match(/saldo dispon[ií]vel no final do per[ií]odo[^:\n]*:? ?(-?) ?R\$ ?(-?) ?(\d[\d.]*,\d{2})/i);
+  if (ctl && out.length) ctl.saldoFinal = sf ? parseMoney(sf[3]) * (sf[1] || sf[2] ? -1 : 1) : (out[0].date >= out[out.length - 1].date ? out[0] : out[out.length - 1]).saldo;
+  return out.map(r => ({ date: r.date, value: r.value, desc: xpDesc([r.desc, ...r.extra].join(" ")).slice(0, 140) || "Lançamento", fid: `${r.date}|${r.hora}|${Math.round(Math.abs(r.value) * 100)}` }));
+}
 /* PDF que é só imagem (print de tela): lê o texto com OCR no próprio navegador */
 let ocrReady = null;
 const OCR_CDN = "https://cdn.jsdelivr.net/npm/";
@@ -4408,7 +4447,7 @@ async function pdfOCR(buf, onPage){
   } finally { worker.terminate(); }
   return out;
 }
-const looksBankText = t => (/\(\s*[+-]\s*\)/.test(t) && /\d{2}\/\d{2}\/\d{4}[ \t]+\d{1,6}[ \t]+/.test(t)) || looksCaixaText(t);
+const looksBankText = t => (/\(\s*[+-]\s*\)/.test(t) && /\d{2}\/\d{2}\/\d{4}[ \t]+\d{1,6}[ \t]+/.test(t)) || looksCaixaText(t) || looksXPText(t);
 async function readXLSX(buf){
   const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), dec = new TextDecoder();
   let eocd = -1;
@@ -4557,7 +4596,8 @@ async function lerArquivoExtrato(file, say, ctl = {}){
         catch { throw { msg: "Esse PDF é uma imagem e não consegui ler o texto dele agora. Confira a internet e tente de novo, ou exporte o extrato em OFX ou CSV." }; }
         if (text.replace(/\s/g,"").length < 40) throw { msg: "Esse PDF parece ser uma imagem escaneada, sem texto para ler. Exporte o extrato em OFX ou CSV." };
       }
-      raw = parseBankText(text);
+      raw = parseXPText(text, ctl);
+      if (!raw.length) raw = parseBankText(text);
       if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
       if (!raw.length) raw = parseCaixaText(text);
       if (!raw.length) {
@@ -4587,7 +4627,7 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
     } else {
       let text = new TextDecoder("utf-8").decode(buf);
       if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
-      raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
+      raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksXPText(text) ? parseXPText(text, ctl) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
       const lb = /<OFX>|<STMTTRN>/i.test(text) && text.match(/<LEDGERBAL>[\s\S]*?<BALAMT>([^<\r\n]+)/i);
       if (lb && isFinite(parseMoney(lb[1]))) ctl.saldoFinal = parseMoney(lb[1]);
       if (!raw.length) raw = parseBankText(text);

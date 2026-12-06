@@ -633,6 +633,7 @@ body.corp .btn{font-weight:500}
 .ccIt input{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:9px 10px;width:100%;min-width:0}
 .ccIt.off input{color:var(--muted);text-decoration:line-through}
 @media (max-width:600px){.rtLine{grid-template-columns:minmax(0,1fr) 108px 36px}.rtLine select,.rtLine input{min-height:44px;font-size:16px}}
+.trfAviso{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin:0 0 14px;border-radius:14px;background:color-mix(in srgb,var(--k-bal) 12%,var(--card,#fff));border:1px solid color-mix(in srgb,var(--k-bal) 35%,transparent);font-size:14px}
 .impConf{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}.impConf.ok{background:color-mix(in srgb,var(--k-in) 14%,transparent);color:var(--k-in)}.impConf.bad{background:color-mix(in srgb,var(--k-out) 14%,transparent);color:var(--k-out)}.chip.saldoErr{background:color-mix(in srgb,var(--k-out) 16%,transparent);color:var(--k-out)}
 .ckLine{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px}
 /* v1.15: filtros juntos e ações em grupo no extrato */
@@ -2288,7 +2289,8 @@ function caixaAtual(){
   return s;
 }
 /* saldo geral: dinheiro que existe hoje somando o saldo inicial das contas bancárias (v1.12.1) */
-function saldoGeralBox(){
+function saldoGeralBox(){ return avisoTransferencias() + saldoGeralBox0(); }
+function saldoGeralBox0(){
   const cs = contasBk(), total = caixaAtual(), neg = total < 0;
   const ini = [...cs, ...subsBk()].reduce((a,b) => a + (+b.saldoIni||0), 0);
   const red = v => v < 0 ? "color:var(--k-out)" : "";
@@ -2811,6 +2813,35 @@ const bkNome = id => id ? (bkById(id)?.nome || "Conta removida") : "";
 const isCard = id => bkById(id)?.tipo === "cartao";
 const bkIco = (tipo, size=18) => `<svg class="cIco" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[tipo === "cartao" ? "card" : tipo === "trf" ? "swap" : "bank"]}"/></svg>`;
 const sgn = t => (t.type === "entrada" ? 1 : -1) * (+t.amount || 0);
+/* transferências entre as contas do próprio usuário que entraram como lançamentos (saída numa conta e entrada na outra):
+   mesmo valor, contas diferentes, até 3 dias de diferença e o mesmo nome dos dois lados (Pix para si mesmo) ou as duas
+   categorias de transferência. Viram uma transferência entre contas e saem de Entrou e Saiu. */
+function paresTransferencia(){
+  const ids = new Set(contasBk().map(b => b.id)), parte = t => String(t.desc || "").split(" · ")[0];
+  const L = state.tx.filter(t => ids.has(t.banco) && t.date && (+t.amount || 0) > 0 && t.src !== "agenda");
+  const ent = {}; L.filter(t => t.type === "entrada").forEach(t => { const k = Math.round(+t.amount * 100); (ent[k] = ent[k] || []).push(t); });
+  const usados = new Set(), pares = [];
+  const nomeIgual = (a, b) => { const pa = parte(a), pb = parte(b); return pa.split(" ").length > 1 && pb.split(" ").length > 1 && (ehTitular(pa, pb) || ehTitular(pb, pa)); };
+  const ehTrfCat = (a, b) => a.cat === "Transferências" && b.cat === "Transferências recebidas";
+  for (const s of L.filter(t => t.type !== "entrada").sort((a, b) => a.date.localeCompare(b.date))) {
+    const cands = (ent[Math.round(+s.amount * 100)] || []).filter(e => !usados.has(e.id) && e.banco !== s.banco && Math.abs(new Date(e.date) - new Date(s.date)) <= 3 * 864e5 && (nomeIgual(s, e) || ehTrfCat(s, e)));
+    if (!cands.length) continue;
+    const e = cands.sort((a, b) => Math.abs(new Date(a.date) - new Date(s.date)) - Math.abs(new Date(b.date) - new Date(s.date)))[0];
+    usados.add(e.id); pares.push({ s, e });
+  }
+  return pares;
+}
+async function converteTransferencias(pares){
+  for (const { s, e } of pares) {
+    await store.put("trf", { id: "t-" + s.id, de: s.banco, para: e.banco, amount: Math.round(+s.amount * 100) / 100, date: s.date, desc: "Pix entre contas", src: "extrato", txIds: [s.id, e.id], createdAt: s.createdAt || Date.now() });
+    await store.remove("tx", s.id); await store.remove("tx", e.id);
+  }
+  return pares.length;
+}
+function avisoTransferencias(){
+  const n = paresTransferencia().length; if (!n) return "";
+  return `<div class="trfAviso"><span>Encontrei <b>${plur(n, "transferência", "transferências")}</b> entre as suas contas contando como entrada e saída. Ajustando, ${n > 1 ? "elas viram" : "ela vira"} transferência e ${n > 1 ? "saem" : "sai"} de Entrou e Saiu; o saldo das contas não muda.</span><button class="btn small primary" data-act="ajTrf">Ajustar</button></div>`;
+}
 /* saldo da conta (ou, no cartão, o negativo do que se deve) até uma data, incluída */
 function bkSaldo(id, ate){
   const b = bkById(id); let s = b && b.tipo !== "cartao" ? (+b.saldoIni || 0) : 0;
@@ -4951,7 +4982,7 @@ ${list.slice(0, 60000)}`;
     conf = confereSaldos(raw, ctl); raw.forEach((r, i) => { if (conf.ruins.includes(i)) r.saldoErr = true; });
     /* saldo do banco antes do primeiro dia do arquivo (quando o extrato traz o saldo final) */
     bancoAntes = ctl.saldoFinal !== undefined && isFinite(ctl.saldoFinal) ? { date: raw[0].date, v: Math.round((ctl.saldoFinal - raw.reduce((a, r) => a + r.value, 0)) * 100) / 100 } : null;
-    const existing = new Set(state.tx.map(t => t.id)), existingTrf = new Set((state.trf || []).map(r => r.id));
+    const existing = new Set(state.tx.map(t => t.id)), existingTrf = new Set((state.trf || []).flatMap(r => [r.id, ...(r.txIds || [])]));
     const seenKey = {}, hist = histIndex();
     rows = raw.map(r => {
       const type = r.value < 0 ? "saida" : "entrada", amount = Math.round(Math.abs(r.value)*100)/100;
@@ -5019,6 +5050,8 @@ ${list.slice(0, 60000)}`;
       if (fixOrd.length) await putMany("tx", fixOrd.map(({ r, tx }) => ({ ...tx, createdAt: base + (r.ord || 0) })), () => btn.textContent = "Arrumando a ordem…");
       /* saldo inicial da conta ajustado para bater com o banco */
       if (aj) await saveBancos(BK().map(b => b.id === contaImp.id ? { ...b, saldoIni: Math.round(((+b.saldoIni || 0) + aj.d) * 100) / 100 } : b));
+      /* Pix entre as suas contas (este extrato com outro já importado): vira transferência, fora de Entrou e Saiu */
+      let nTrf = 0; try { nTrf = await converteTransferencias(paresTransferencia()); } catch {}
       /* o que já tinha entrado como despesa/receita e agora é cofrinho: sai dos lançamentos */
       for (const r of subRows) if (r.conv && r.dupTx) { try { await store.remove("tx", r.dupTx); } catch {} }
       await learn(pick.filter(r => r.edited || r.how === "ia").map(r => [r.desc, r.cat, r.type, r.subcat]));
@@ -5028,7 +5061,7 @@ ${list.slice(0, 60000)}`;
       if (Object.keys(novos).length) { try { await saveBancos(BK().map(b => novos[b.id] ? { ...b, termos: [...(b.termos || []), ...novos[b.id]].slice(-40) } : b)); } catch {} }
       close();
       const nAg = pick.filter(r => r.match).length;
-      toast(`${docs.length} lançamentos importados${aj ? ` · saldo inicial de ${contaImp.nome} ajustado` : ""}${fixOrd.length ? ` · ordem do dia corrigida` : ""}${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
+      toast(`${docs.length} lançamentos importados${nTrf ? ` · ${plur(nTrf, "transferência", "transferências")} entre contas` : ""}${aj ? ` · saldo inicial de ${contaImp.nome} ajustado` : ""}${fixOrd.length ? ` · ordem do dia corrigida` : ""}${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
       const latest = [...docs, ...trfDocs].map(r => r.date).sort().pop(); if (latest) { state.ym = ymOf(latest); render(); }
     } catch (x) { btn.disabled = false; btn.textContent = "Tentar de novo"; toast(x?.code === "quota_exceeded" ? "Espaço de dados cheio" : "Parte não foi salva. Tente de novo; os já salvos não duplicam."); }
   };
@@ -5046,6 +5079,7 @@ document.addEventListener("click", async e => {
   else if (act === "prev" || act === "next") { state.ym = addMonths(state.ym, act==="prev"?-1:1); state.selDay = null; render(); }
   else if (act === "newTx") openForm("tx");
   else if (act === "delAllTx") openDelAllTx();
+  else if (act === "ajTrf") { el.disabled = true; try { const n = await converteTransferencias(paresTransferencia()); toast(`${plur(n, "transferência ajustada", "transferências ajustadas")}: fora de Entrou e Saiu`); } catch { el.disabled = false; toast("Não consegui ajustar agora. Tente de novo."); } }
   else if (act === "fltClear") { state.q = ""; state.ftipo = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; render(); }
   else if (act === "fltToggle") { state.fltOpen = !(state.fltOpen || [state.ftipo, state.fcat, state.fsub, state.fcc].some(Boolean)); if (!state.fltOpen) { state.ftipo = ""; state.fcat = ""; state.fsub = ""; state.fcc = ""; } render(); }
   else if (act === "bulk") openBulk();

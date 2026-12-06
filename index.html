@@ -633,6 +633,7 @@ body.corp .btn{font-weight:500}
 .ccIt input{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:9px 10px;width:100%;min-width:0}
 .ccIt.off input{color:var(--muted);text-decoration:line-through}
 @media (max-width:600px){.rtLine{grid-template-columns:minmax(0,1fr) 108px 36px}.rtLine select,.rtLine input{min-height:44px;font-size:16px}}
+.impConf{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600}.impConf.ok{background:color-mix(in srgb,var(--k-in) 14%,transparent);color:var(--k-in)}.impConf.bad{background:color-mix(in srgb,var(--k-out) 14%,transparent);color:var(--k-out)}.chip.saldoErr{background:color-mix(in srgb,var(--k-out) 16%,transparent);color:var(--k-out)}
 .ckLine{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 8px}
 /* v1.15: filtros juntos e ações em grupo no extrato */
 .fltTools .search{flex:1 1 170px;min-width:0}
@@ -1415,7 +1416,7 @@ const RULES = [
   [/pet ?shop|petz|cobasi|petlove|veterinar|racao|banho e tosa|agropecuar/, "Pets"],
   [/material de constr|leroy|telhanorte|obramax|\bc ?& ?c\b|tintas|pedreiro|eletricista|encanador|marcenar|marceneiro|vidracar|serralher|reforma|porcelanato|cimento|ferrag|madeireira|home center/, "Reforma e manutenção da casa"],
   [/moveis|mobilia|eletrodomest|eletro ?moveis|colchao|tok ?& ?stok|tok ?stok|etna|mobly|madeira ?madeira|camicado|\bsofa\b|geladeira|fogao|maquina de lavar|ar condicionado|micro.?ondas/, "Móveis e eletrodomésticos"],
-  [/renner|riachuelo|\bc ?& ?a\b|\bcea\b|zara|hering|marisa|pernambucanas|youcom|arezzo|havaianas|calcad|sapatar|roupa|vestuario|moda /, "Vestuário"],
+  [/renner|riachuelo|caedu|\bc ?& ?a\b|\bcea\b|zara|hering|marisa|pernambucanas|youcom|arezzo|havaianas|calcad|sapatar|roupa|vestuario|moda /, "Vestuário"],
   [/salao|cabel[e]?ireir|barbear|manicure|estetica|depilac|boticario|natura|sephora|perfumar|cosmetic|avon|eudora|maquiag/, "Cuidados pessoais"],
   [/presente|doacao|dizimo|oferta|vaquinha|floricultura|flores/, "Presentes e doações"],
   [/hotel|pousada|airbnb|booking|decolar|123 ?milhas|hurb|\bcvc\b|latam|gol linhas|azul linh|passagem aerea|smiles|hostel|resort/, "Viagens"],
@@ -1424,10 +1425,10 @@ const RULES = [
   [/seguro|seguradora|porto seguro|mapfre|tokio marine|sulamerica seg|bb seguros|caixa seguradora|allianz|bradesco seg/, "Seguros"],
   [/ifood|\bifd\b|ifd\*|rappi|ze delivery|ze entrega|aiqfome|99 ?food|keeta|james delivery|uber ?eats|delivery|entrega de comida/, "Delivery"],
   [/academia|fitness|smart ?fit|bluefit|bodytech|selfit|crossfit|cross fit|pilates|musculac|natacao|futebol|futsal|quadra|society|arena|centauro|decathlon|netshoes|personal|jiu.?jitsu|muay|karate|judo|\bboxe\b|corrida|maratona|ticket sports|gympass|wellhub|totalpass|esporte|esportiv|clube de tiro|tenis|beach|surf|ciclismo|bike/, "Esporte e academia"],
-  [/farmac|drogaria|drogasil|droga ?raia|pague menos|panvel|pacheco|nissei|ultrafarma|unimed|hapvida|amil|bradesco saude|sulamerica saude|notredame|hospital|clinica|consultorio|laborator|exame|odonto|dentist|medic|psicolog|terapia|fisioter|otica|optica|vacina/, "Saúde"],
+  [/farmac|drogaria|\bdroga|drogasil|droga ?raia|pague menos|panvel|pacheco|nissei|ultrafarma|unimed|hapvida|amil|bradesco saude|sulamerica saude|notredame|hospital|clinica|consultorio|laborator|exame|odonto|dentist|medic|psicolog|terapia|fisioter|otica|optica|vacina/, "Saúde"],
   [/supermerc|hipermerc|minimerc|mercearia|mercadinho|\bmercado\b(?! ?(livre|pago))|atacad|assai|carrefour|\bextra\b|pao de acucar|bretas|tatico|super ?vi|hortifr|sacolao|\bfeira\b|acougue|peixaria|emporio|big box|\bdia\b supermerc|oba horti|sams club|makro|comper|fort atacad|mateus|guanabara|zona sul|st marche|daki|quitanda/, "Mercado"],
   [/padaria|panific|confeitar|doceria|cafeteria|\bcafe\b|starbucks|lanchonete|\blanche|salgad|pastel|acai|sorvet|gelato|cacau show|kopenhagen|chocolat|bolo|donut|coxinha|tapioca|espetinho|hot ?dog|cachorro quente/, "Padaria e lanches"],
-  [/restaur|churrasc|pizza|hamburg|burger|mc ?donald|\bbk\b|subway|outback|madero|coco bambu|habib|spoleto|giraffas|\bbobs\b|kfc|popeyes|sushi|temaki|japones|bistro|grill|cantina|boteco|\bbar\b|choperia|cervejaria|petiscaria|comida|almoco|jantar|marmita|self.?service|buffet|food/, "Restaurante"],
+  [/restaur|churrasc|\bzamp\b|burger king|popeyes|pizza|hamburg|burger|mc ?donald|\bbk\b|subway|outback|madero|coco bambu|habib|spoleto|giraffas|\bbobs\b|kfc|popeyes|sushi|temaki|japones|bistro|grill|cantina|boteco|\bbar\b|choperia|cervejaria|petiscaria|comida|almoco|jantar|marmita|self.?service|buffet|food/, "Restaurante"],
   [/uber|\b99\b|99 ?tecnologia|99pop|99app|cabify|indrive|posto|combust|gasolina|etanol|shell|ipiranga|petrobras|br mania|estacion|estapar|zona azul|pedagio|sem parar|conectcar|veloe|metro|cptm|onibus|sitpass|bilhete|\bbrt\b|passagem|latam|gol linhas|azul linhas|buser|clickbus|rodoviaria|oficina|auto ?pecas|mecanic|borracharia|lava.?jato|detran|ipva|licenciamento/, "Transporte"],
   [/aluguel|condomin|energia|enel|equatorial|cemig|copel|light s|coelba|celpe|cpfl|neoenergia|saneago|sabesp|copasa|embasa|sanepar|\bagua\b|\bgas\b|ultragaz|liquigas|supergasbras|iptu|imobiliar|material de constr|leroy|telhanorte|moveis|eletro/, "Moradia"],
   [/netflix|spotify|disney|prime video|amazon prime|hbo|\bmax\b|globoplay|youtube|deezer|apple\.com|apple com|icloud|google|microsoft|xbox|playstation|steam|claro|vivo|\btim\b|\boi\b|nextel|internet|telefon|\bsky\b|chatgpt|openai|canva|adobe|dropbox|assinatura|mensalidade app|recarga/, "Contas e assinaturas"],
@@ -4368,6 +4369,7 @@ function parseBBLinhas(text, ctl){
   rows.forEach((r, k) => {
     const [, dd, mm, yy, , doc, resto, val, sg] = r.m, date = `${yy}-${mm}-${dd}`;
     if (/^(s ?a ?l ?d ?o|saldo do dia|saldo anterior)$/i.test(resto.trim())) {
+      if (ctl) (ctl.saldosDia = ctl.saldosDia || {})[date] = parseMoney(val) * (sg === "-" ? -1 : 1);
       if (ctl && /^s ?a ?l ?d ?o$/i.test(resto.trim())) ctl.saldoFinal = parseMoney(val) * (sg === "-" ? -1 : 1);
       return;
     }
@@ -4378,7 +4380,10 @@ function parseBBLinhas(text, ctl){
     const abaixo = L.slice(r.i + 1, proxTemTipo ? prox - 1 : prox);
     const party = [resto, ...abaixo].join(" ").replace(/\b\d{2}\/\d{2}\s+\d{2}:\d{2}\b/g, "").replace(/\b\d{8,}\b/g, "").replace(/\s+/g, " ").trim();
     const v = parseMoney(val); if (!isFinite(v) || !v) return;
-    out.push({ date, value: sg === "-" ? -v : v, desc: (party && tipo && party.toLowerCase() !== tipo.toLowerCase() ? `${party} · ${tipo}` : party || tipo || "Lançamento").slice(0, 140), fid: doc ? `${date}|${doc}` : "" });
+    /* o BB lança Pix de fim de semana no dia útil seguinte; a data real ("05/12 19:10") vem no texto. O id continua pela data do banco. */
+    const real = [resto, ...abaixo].join(" ").match(/\b(\d{2})\/(\d{2})\s+\d{2}:\d{2}\b/), dr = real && `${+real[2] > +mm ? +yy - 1 : yy}-${real[2]}-${real[1]}`;
+    const dia = dr && dr <= date && (new Date(date) - new Date(dr)) / 864e5 <= 7 ? dr : date;
+    out.push({ date: dia, value: sg === "-" ? -v : v, desc: (party && tipo && party.toLowerCase() !== tipo.toLowerCase() ? `${party} · ${tipo}` : party || tipo || "Lançamento").slice(0, 140), fid: doc ? `${date}|${doc}` : "", ...(dia !== date ? { dataBanco: date } : {}) });
   });
   return out;
 }
@@ -4410,7 +4415,7 @@ function parseCaixaText(text){
     const exp = c2(ch[i].saldo - ch[i - 1].saldo);
     if (exp && Math.sign(exp) === Math.sign(ch[i].value)) ch[i].value = exp;
   }
-  return out.map(({ saldo, ...r }) => r);
+  return out.map(({ saldo, ...r }) => saldo == null ? r : { ...r, saldo });
 }
 /* extrato da Conta Digital XP (PDF ou texto copiado), uma linha por movimento, do mais novo para o mais antigo:
    "05/12/26 às 17:54:14  Pix enviado para Fulano  -R$ 65,03  R$ 473,86". O pdf.js separa a pontuação em pedaços
@@ -4449,7 +4454,56 @@ function parseXPText(text, ctl){
   }
   const sf = String(text || "").split(/\r?\n/).map(xpLine).join("\n").match(/saldo dispon[ií]vel no final do per[ií]odo[^:\n]*:? ?(-?) ?R\$ ?(-?) ?(\d[\d.]*,\d{2})/i);
   if (ctl && out.length) ctl.saldoFinal = sf ? parseMoney(sf[3]) * (sf[1] || sf[2] ? -1 : 1) : (out[0].date >= out[out.length - 1].date ? out[0] : out[out.length - 1]).saldo;
-  return out.map(r => ({ date: r.date, value: r.value, desc: xpDesc([r.desc, ...r.extra].join(" ")).slice(0, 140) || "Lançamento", fid: `${r.date}|${r.hora}|${Math.round(Math.abs(r.value) * 100)}` }));
+  return out.map(r => ({ date: r.date, value: r.value, hora: r.hora, saldo: r.saldo, desc: xpDesc([r.desc, ...r.extra].join(" ")).slice(0, 140) || "Lançamento", fid: `${r.date}|${r.hora}|${Math.round(Math.abs(r.value) * 100)}` }));
+}
+/* leitor genérico para extratos de outros bancos, uma linha por movimento:
+   "05/12/2026  PIX ENVIADO FULANO  150,00 D  1.234,56 C", "05/12 COMPRA X -R$ 10,00 R$ 90,00", "05/12/26 TED 1.000,00 (+)".
+   Sem sinal no valor, o sinal vem da diferença entre um saldo e o anterior, ou do tipo (recebido, crédito, depósito…). */
+function parseLinhasGenericas(text, ctl){
+  const NUM = "-?\\s?(?:R\\$\\s?)?-?\\s?\\d{1,3}(?:\\.?\\d{3})*,\\d{2}(?:\\s?(?:[CD]\\b|\\(\\s?[+-]\\s?\\)|-))?";
+  const RE = new RegExp(`^(\\d{2})[\\/.-](\\d{2})(?:[\\/.-](\\d{2,4}))?\\s+(.+?)\\s+(${NUM})(?:\\s+(${NUM}))?$`, "i");
+  const anos = [...String(text || "").matchAll(/\b\d{2}\/\d{2}\/(\d{4})\b/g)].map(m => +m[1]).filter(y => y > 2000 && y < 2100);
+  const ano = anos.length ? Math.max(...anos) : +state.ym.slice(0, 4);
+  const sinal = s => /(^|\s)-|-$|[\d\s]D$|\(\s?-\s?\)/i.test(s.trim()) ? -1 : /[\d\s]C$|\(\s?\+\s?\)/i.test(s.trim()) ? 1 : 0;
+  const num = s => Math.abs(parseMoney(s.replace(/\s?[CD]$/i, "").replace(/\(\s?[+-]\s?\)/, "").replace(/-$/, "")));
+  const lin = [];
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const l = raw.replace(/\s+/g, " ").trim(), m = l.match(RE); if (!m) continue;
+    const [, dd, mm, yy, desc0, v1, v2] = m;
+    if (+dd < 1 || +dd > 31 || +mm < 1 || +mm > 12) continue;
+    const y = yy ? (yy.length === 2 ? "20" + yy : yy) : String(ano), date = `${y}-${mm}-${dd}`;
+    const desc = desc0.replace(/\s+\d{6,}$/, "").trim(), sal = v2 ? num(v2) * (sinal(v2) || 1) : null;
+    if (/^(saldo|s a l d o|total|limite)\b/i.test(desc)) { if (ctl && (sal != null || v1)) (ctl.saldosDia = ctl.saldosDia || {})[date] = sal != null ? sal : num(v1) * (sinal(v1) || 1); continue; }
+    lin.push({ date, desc, v: num(v1), s: sinal(v1), saldo: sal });
+  }
+  if (lin.length < 2) return [];
+  const crono = lin[0].date > lin[lin.length - 1].date ? [...lin].reverse() : lin;
+  let ant = null;
+  for (const r of crono) {
+    if (!r.s && r.saldo != null && ant != null) { const d = Math.round((r.saldo - ant) * 100) / 100; if (Math.abs(Math.abs(d) - r.v) < 0.011) r.s = d < 0 ? -1 : 1; }
+    if (!r.s) r.s = /receb|\brec\b|\bcred\b|credito|cr[eé]d\.?\b|deposito|dep[oó]sito|entrada|estorno|rendiment|resgate|devolu|salario|sal[aá]rio/i.test(plain(r.desc)) ? 1 : -1;
+    if (r.saldo != null) ant = r.saldo; else if (ant != null) ant = Math.round((ant + r.s * r.v) * 100) / 100;
+  }
+  return lin.filter(r => r.v).map(r => ({ date: r.date, value: r.s * r.v, desc: r.desc.slice(0, 140), fid: "", ...(r.saldo != null ? { saldo: r.saldo } : {}) }));
+}
+/* confere os movimentos lidos com os saldos que o próprio extrato mostra (por linha ou no fim do dia) e com o saldo final.
+   Recebe os movimentos já na ordem do tempo. Devolve quantos saldos foram conferidos e quais linhas não batem. */
+function confereSaldos(L, ctl){
+  const dias = ctl.saldosDia || {}, dia = r => r.dataBanco || r.date, c2 = x => Math.round(x * 100) / 100;
+  if (!L.length) return { n: 0, ruins: [] };
+  let run = null; const ruins = new Set(); let n = 0;
+  const antes = Object.keys(dias).filter(d => d < dia(L[0])).sort().pop();
+  if (antes) run = dias[antes];
+  else if (L[0].saldo != null) run = c2(L[0].saldo - L[0].value);
+  else if (dias[dia(L[0])] != null) run = c2(dias[dia(L[0])] - L.filter(r => dia(r) === dia(L[0])).reduce((a, r) => a + r.value, 0));
+  L.forEach((r, i) => {
+    if (run != null) run = c2(run + r.value);
+    if (r.saldo != null) { n++; if (run != null && Math.abs(run - r.saldo) > 0.005) ruins.add(i); run = r.saldo; }
+    const fimDia = i === L.length - 1 || dia(L[i + 1]) !== dia(r);
+    if (fimDia && dias[dia(r)] != null && !L.some((x, j) => j > i && dia(x) === dia(r))) { n++; if (run != null && Math.abs(run - dias[dia(r)]) > 0.005) ruins.add(i); run = dias[dia(r)]; }
+  });
+  if (ctl.saldoFinal !== undefined && run != null && L[L.length - 1].saldo == null && !Object.keys(dias).some(d => dias[d] === ctl.saldoFinal)) { n++; if (Math.abs(run - ctl.saldoFinal) > 0.005) ruins.add(L.length - 1); }
+  return { n, ruins: [...ruins] };
 }
 /* PDF que é só imagem (print de tela): lê o texto com OCR no próprio navegador */
 let ocrReady = null;
@@ -4564,7 +4618,7 @@ function parsePdfColumns(pages){
     const anchors = body.filter(i => isDate(i.s) && i.x < col.x + 20).map(a => {
       const row = body.filter(j => j !== a && Math.abs(j.y - a.y) < 2);
       const vals = row.filter(j => isMoney(j.s) && j.x > vx - 40).sort((p, q) => p.x - q.x);
-      return { a, y: a.y, val: vals[0], id: (row.find(j => isNum(j.s)) || {}).s || "", lines: [] };
+      return { a, y: a.y, val: vals[0], sal: vals[1], id: (row.find(j => isNum(j.s)) || {}).s || "", lines: [] };
     }).filter(r => r.val).sort((p, q) => q.y - p.y);
     if (!anchors.length) continue;
     const lo = col.lo, hi = Math.min(vx, ...body.filter(i => isNum(i.s) && anchors.some(r => Math.abs(r.y - i.y) < 2)).map(i => i.x)) - 2;
@@ -4582,13 +4636,14 @@ function parsePdfColumns(pages){
     for (const r of anchors) {
       if (carry.length) r.lines.unshift(...carry.splice(0));
       const [dd, mm, yy] = r.a.s.split(/[-\/.]/), v = parseMoney(r.val.s.replace(/\s*C$/i, "").replace(/\s*D$/i, "-"));
-      out.push({ date: `${yy}-${mm}-${dd}`, value: v, lines: r.lines, extra: [], id: r.id });
+      const sv = r.sal ? parseMoney(r.sal.s.replace(/\s*C$/i, "").replace(/\s*D$/i, "-")) : NaN;
+      out.push({ date: `${yy}-${mm}-${dd}`, value: v, lines: r.lines, extra: [], id: r.id, ...(isFinite(sv) ? { saldo: sv } : {}) });
     }
   }
   return out.map(r => {
     const full = [...r.lines, ...r.extra].join(" ").replace(/\s+/g, " ").trim(), m = full.match(TIPOS);
     const desc = (m ? `${m[2]} · ${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()}` : full || "Lançamento").slice(0, 140);
-    return { date: r.date, value: r.value, desc, fid: r.id ? `${r.date}|${r.id}` : "" };
+    return { date: r.date, value: r.value, desc, fid: r.id ? `${r.date}|${r.id}` : "", ...(r.saldo !== undefined ? { saldo: r.saldo } : {}) };
   }).filter(r => isFinite(r.value) && r.value !== 0 && !/^saldo/i.test(r.desc));
 }
 /* extrato em PDF com tabela Data | Lançamentos | Descrição | Valor (R$) | Saldo (R$), como o do Itaú:
@@ -4627,7 +4682,7 @@ function parsePdfTabela(pages, ctl){
       const money = row.filter(i => isMoney(i.s) && Math.abs(i.y - a.y) < 4 && i.x + i.w > col.desc + 60);
       const val = money.find(i => i.x + i.w < col.saldo + 5), sal = money.find(i => i.x + i.w >= col.saldo + 5);
       const [dd, mm, yy] = a.s.split("/"), date = `${yy.length === 2 ? "20" + yy : yy}-${mm}-${dd}`;
-      if (sal) saldos.push({ date, v: parseMoney(sal.s), k: out.length + saldos.length });
+      if (sal) { saldos.push({ date, v: parseMoney(sal.s), k: out.length + saldos.length }); if (ctl && !val && isFinite(parseMoney(sal.s))) (ctl.saldosDia = ctl.saldosDia || {})[date] = parseMoney(sal.s); }
       if (!val) return;
       const txt = arr => arr.sort((p, q) => Math.abs(p.y - q.y) < 2 ? p.x - q.x : q.y - p.y).map(i => i.s).join(" ").replace(/\s+/g, " ").trim();
       const resto = row.filter(i => !money.includes(i));
@@ -4672,6 +4727,7 @@ async function lerArquivoExtrato(file, say, ctl = {}){
     if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
       say("Abrindo o PDF…", true);
       let { text, pages } = await pdfText(buf);
+      ctl.titular = titularDoTexto(text);
       if (text.replace(/\s/g,"").length < 40) {
         say("Esse PDF é uma imagem. Lendo o texto da imagem… pode levar alguns segundos por página.", true);
         try { text = await pdfOCR(buf, (p, n) => say(`Lendo a imagem do extrato: página ${p} de ${n}…`, true)); pages = []; }
@@ -4683,6 +4739,7 @@ async function lerArquivoExtrato(file, say, ctl = {}){
       if (!raw.length) { try { raw = parsePdfColumns(pages); } catch { raw = []; } }
       if (!raw.length) { try { raw = parsePdfTabela(pages, ctl); } catch { raw = []; } }
       if (!raw.length) raw = parseCaixaText(text);
+      if (!raw.length) raw = parseLinhasGenericas(text, ctl);
       if (!raw.length) {
       if (!sampleFn) throw { msg: "Não reconheci os lançamentos desse PDF. Tente copiar o texto do extrato e colar no campo abaixo, ou exporte em OFX ou CSV." };
       say("O Claude está lendo o extrato e separando os movimentos. Pode levar até um minuto…", true);
@@ -4710,19 +4767,50 @@ ${text.slice(0, 120000)}`, { modelTier: "default", signal: ctl.busy.signal });
     } else {
       let text = new TextDecoder("utf-8").decode(buf);
       if (text.includes(String.fromCharCode(0xFFFD))) text = new TextDecoder("windows-1252").decode(buf);
+      ctl.titular = titularDoTexto(text);
       raw = /<OFX>|<STMTTRN>/i.test(text) ? parseOFX(text) : looksXPText(text) ? parseXPText(text, ctl) : looksBankText(text) ? parseBankText(text) : parseCSV(text);
       const lb = /<OFX>|<STMTTRN>/i.test(text) && text.match(/<LEDGERBAL>[\s\S]*?<BALAMT>([^<\r\n]+)/i);
       if (lb && isFinite(parseMoney(lb[1]))) ctl.saldoFinal = parseMoney(lb[1]);
       if (!raw.length) raw = parseBankText(text);
       if (looksBankText(text)) { const bb = parseBBLinhas(text, ctl); if (bb.length > raw.length) raw = bb; }
       if (!raw.length) raw = parseCaixaText(text);
+      if (!raw.length) raw = parseLinhasGenericas(text, ctl);
     }
   return raw;
 }
 
+/* nome do titular no cabeçalho do extrato ("Cliente: FULANO" no BB; a primeira linha só com nome em maiúsculas na XP e no Itaú) */
+function titularDoTexto(text){
+  const ls = String(text || "").split(/\r?\n/).slice(0, 30);
+  for (const l of ls) { const m = l.match(/(?:[Cc]liente|[Tt]itular|[Nn]ome)\s*:\s*([A-ZÀ-Ú][A-ZÀ-Ú.]*(?: [A-ZÀ-Ú][A-ZÀ-Ú.]*){1,7})/); if (m) return m[1].trim(); }
+  for (const l of ls) {
+    const m = l.trim().match(/^([A-ZÀ-Ú]{2,}(?: [A-ZÀ-Ú]{1,}){1,7})(?=\s{2,}|\s*$)/);
+    if (m && !/EXTRATO|CONTA|BANCO|SALDO|LIMITE|AG[EÊ]NCIA|CPF|CNPJ|LAN[CÇ]AMENTO/.test(m[1])) return m[1];
+  }
+  return "";
+}
+/* o movimento é com o próprio titular (Pix entre contas dele)? "NYKOLLAS MA" casa com "NYKOLLAS M SOUZA SILVA" */
+function ehTitular(desc, titular){
+  const w = x => plain(x).replace(/[^a-z ]/g, " ").split(" ").filter(Boolean), tw = w(titular), pw = w(String(desc).split(" · ")[0]);
+  if (tw.length < 2 || pw.length < 2 || pw[0] !== tw[0]) return false;
+  let j = 1;
+  for (const p of pw.slice(1)) { while (j < tw.length && !(tw[j].startsWith(p) || p.startsWith(tw[j]))) j++; if (j >= tw.length) return false; j++; }
+  return true;
+}
+/* põe os movimentos do extrato na ordem em que aconteceram (o mais antigo primeiro), inclusive dentro do mesmo dia:
+   extratos que vêm do mais novo para o mais antigo (XP, Itaú) são invertidos; quando há hora, ela manda. Cada um recebe "ord". */
+function ordemCrono(raw){
+  let L = raw.slice();
+  const h = r => r.hora || "";
+  const desc = L.length > 1 && (L[0].date > L[L.length - 1].date || (L[0].date === L[L.length - 1].date && h(L[0]) > h(L[L.length - 1])));
+  if (desc) L.reverse();
+  L = L.map((r, i) => ({ r, i })).sort((p, q) => p.r.date.localeCompare(q.r.date) || (h(p.r) && h(q.r) ? h(p.r).localeCompare(h(q.r)) : 0) || p.i - q.i).map(x => x.r);
+  return L.map((r, ord) => ({ ...r, ord }));
+}
+const diaAntes = d => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - 1); return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`; };
 function openImport(){
   if (!temContaLanc()) return exigeConta(() => openImport());
-  let rows = [], busy = null, ctl = {}, phase = 0, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
+  let rows = [], busy = null, ctl = {}, phase = 0, conf = { n: 0, ruins: [] }, bancoAntes = null, ajSaldo = true, impBk = (contasBk().length + cartoesBk().length === 1 ? (contasBk()[0] || cartoesBk()[0]).id : "");
   const steps = ["Ler arquivo", "Classificar", "Conferir", "Importar"];
   modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet wide">
     <h3>Importar extrato bancário</h3>
@@ -4756,6 +4844,18 @@ function openImport(){
   const autoSub = () => { const cs = subCands(); rows.forEach(r => { if (r.subManual) { if (r.sub && !cs.some(x => x.id === r.sub)) { r.subManual = false; setSub(r, ""); } else return; } const m = subDoExtrato(r.desc, cs); setSub(r, m ? m.id : ""); }); };
   const subOpts = r => { const cs = subCands(); if (!cs.length) return ""; return `<optgroup label="${r.type === "entrada" ? "Retirada de cofrinho (transferência)" : "Guardado em cofrinho (transferência)"}">${cs.map(x => `<option value="@sub:${esc(x.id)}" ${r.sub === x.id ? "selected" : ""}>${r.type === "entrada" ? "↩ Veio de" : "↪ Para"} ${esc(x.nome)}</option>`).join("")}</optgroup>`; };
 
+  /* diferença entre o saldo do banco antes do primeiro dia do arquivo e o saldo da conta no NMS nesse dia */
+  const ajusteSaldo = conta => {
+    if (!conta || !bancoAntes) return null;
+    const app = bkSaldo(conta.id, diaAntes(bancoAntes.date)), d = Math.round((bancoAntes.v - app) * 100) / 100;
+    return Math.abs(d) >= 0.01 ? { app, d } : null;
+  };
+  /* lançamentos deste arquivo já importados que estão fora da ordem do extrato dentro do dia */
+  const ordemFix = () => {
+    const txs = new Map(state.tx.map(t => [t.id, t])), dias = {};
+    rows.filter(r => r.dup && r.dupTx && txs.has(r.dupTx)).forEach(r => (dias[r.date] = dias[r.date] || []).push(r));
+    return Object.values(dias).flatMap(L => { L.sort((a, b) => a.ord - b.ord); const c = L.map(r => +txs.get(r.dupTx).createdAt || 0); return c.some((x, i) => i && x <= c[i - 1]) ? L.map(r => ({ r, tx: txs.get(r.dupTx) })) : []; });
+  };
   const drawPreview = () => {
     const on = rows.filter(r => r.on), onTx = on.filter(r => !r.sub), onSub = on.filter(r => r.sub);
     const byCat = {}; onTx.filter(r => r.type !== "entrada").forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.amount);
@@ -4767,6 +4867,10 @@ function openImport(){
         ${nEcon ? `<small class="catHelp">Encontrei ${plur(nEcon, "movimento que parece", "movimentos que parecem")} de cofrinho ou reserva. Na coluna Categoria, escolha o cofrinho certo: vira transferência (não é despesa) e o NMS lembra nas próximas importações.</small>` : ""}</div>`
       : (!impBk && subsBk().length && onSub.length ? `<small class="catHelp">Os movimentos de cofrinho vão para a conta principal de cada cofrinho.</small>` : "");
     const nConv = on.filter(r => r.conv).length;
+    const aj = ajusteSaldo(contaImp), fixOrd = ordemFix(), extra = (aj && ajSaldo ? 1 : 0) + fixOrd.length;
+    const corr = (aj ? `<div class="impSaldo"><label class="ckLine"><input type="checkbox" id="impAjSaldo" ${ajSaldo ? "checked" : ""}> Ajustar o saldo inicial de ${esc(contaImp.nome)} em <b class="num">${aj.d > 0 ? "+" : "−"}${money(Math.abs(aj.d))}</b></label>
+        <small class="catHelp">O extrato do banco mostra saldo de <b>${money(bancoAntes.v)}</b> antes de ${fmtD(bancoAntes.date)}; no NMS a conta está com <b>${money(aj.app)}</b> nesse dia. Ajustando, o saldo do NMS fica igual ao do banco.</small></div>` : "")
+      + (fixOrd.length ? `<small class="catHelp">${plur(fixOrd.length, "lançamento já importado vai", "lançamentos já importados vão")} ficar na ordem do extrato (na hora em que aconteceram), para o saldo de cada linha bater com o do banco.</small>` : "");
     const nAg = on.filter(r => r.match).length, nIa = on.filter(r => r.how === "ia").length;
     prev.innerHTML = `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão? <span class="opt">obrigatório</span></label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Escolha a conta…", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : !impBk ? `<small class="catHelp" style="color:var(--k-out)">Escolha a conta para poder importar.</small>` : ""}</div>` + subBar + `<div class="impSum">
         <span><b class="num" style="color:var(--k-in)">+${money(ins)}</b></span><span><b class="num" style="color:var(--k-out)">−${money(outs)}</b></span>
@@ -4775,17 +4879,20 @@ function openImport(){
         ${onSub.length ? `<span class="chip cof">${plur(onSub.length, "transferência", "transferências")} de cofrinho (não entra como despesa nem receita)</span>` : ""}
         ${nConv ? `<span class="chip cof">${nConv} já importado${nConv>1?"s":""} como lançamento vira${nConv>1?"m":""} transferência</span>` : ""}
       </div>
+      ${conf.n ? (conf.ruins.length ? `<div class="impConf bad">⚠ ${plur(conf.ruins.length, "linha não bate", "linhas não batem")} com o saldo mostrado no extrato do banco. Confira as linhas marcadas antes de importar.</div>` : `<div class="impConf ok">✔ Conferido com o extrato: ${plur(rows.length, "movimento", "movimentos")} lido${rows.length > 1 ? "s" : ""} e ${plur(conf.n, "saldo do banco bate", "saldos do banco batem")}.</div>`) : ""}
+      ${corr}
       <div class="impSum">${Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<span><span class="dot" style="background:${catColor(k)}"></span>${esc(k)} <b class="num">${money(v)}</b></span>`).join("")}</div>
       <div class="imp"><table><thead><tr><th></th><th>Data</th><th>Descrição</th><th>Categoria</th><th style="text-align:right">Valor</th></tr></thead><tbody>
       ${rows.map((r,i) => `<tr class="${r.on?"":"off"}">
         <td><input type="checkbox" data-i="${i}" class="ck" ${r.on?"checked":""} ${r.dup && !r.conv?"disabled":""} aria-label="Incluir"></td>
         <td class="d">${r.date.slice(8)}/${r.date.slice(5,7)}</td>
-        <td class="desc">${esc(r.desc)}<small>${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? (r.dupTrf ? '<span class="chip">já importado como cofrinho</span>' : '<span class="chip">já importado</span>') : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}${r.subcat && !r.sub ? `<span class="chip">${esc(r.subcat)}</span>` : ""}</small></td>
+        <td class="desc">${esc(r.desc)}<small>${r.saldoErr ? '<span class="chip saldoErr">saldo não bate</span>' : ""}${r.conv ? '<span class="chip cof">já importado · vira transferência</span>' : r.dup ? (r.dupTrf ? '<span class="chip">já importado como cofrinho</span>' : '<span class="chip">já importado</span>') : ""}${r.sub ? `<span class="chip cof">${r.subManual ? "cofrinho" : "cofrinho reconhecido"}</span>` : ""}${r.match ? `<span class="chip ag">paga: ${esc(r.match.ag.title)}</span>` : ""}${r.how==="ia" ? '<span class="chip ia">Claude</span>' : r.how==="aprendido" ? '<span class="chip ap">aprendido</span>' : ""}${r.subcat && !r.sub ? `<span class="chip">${esc(r.subcat)}</span>` : ""}</small></td>
         <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat, false)}${subOpts(r)}${novaCatOpt(r.type)}</select></td>
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
-    btn.disabled = !on.length || !impBk; btn.textContent = !on.length ? "Nada novo para importar" : !impBk ? "Escolha a conta acima" : `Importar ${on.length}`;
+    btn.disabled = (!on.length && !extra) || !impBk; btn.textContent = !impBk ? "Escolha a conta acima" : on.length ? `Importar ${on.length}` : extra ? "Aplicar as correções" : "Nada novo para importar";
+    const ajc = prev.querySelector("#impAjSaldo"); if (ajc) ajc.onchange = () => { ajSaldo = ajc.checked; drawPreview(); };
     const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); autoSub(); drawPreview(); };
     prev.querySelectorAll(".ck").forEach(c => c.onchange = () => { rows[+c.dataset.i].on = c.checked; drawPreview(); });
     prev.querySelectorAll(".cs").forEach(c => c.onchange = () => {
@@ -4830,7 +4937,7 @@ ${list.slice(0, 60000)}`;
   const handle = async file => {
     drop.hidden = true; $("#intro").hidden = true; const pb = $("#pasteBox"); if (pb) pb.hidden = true; prev.innerHTML = ""; btn.disabled = true;
     phase = 0; drawSteps();
-    let raw = [];
+    let raw = []; delete ctl.saldoFinal; delete ctl.titular; delete ctl.saldosDia;
     try {
       raw = await lerArquivoExtrato(file, say, ctl);
     } catch (e) {
@@ -4840,6 +4947,10 @@ ${list.slice(0, 60000)}`;
     if (!raw.length) { say(`Não encontrei movimentos em "${esc(file.name)}". O arquivo precisa ter uma tabela com colunas de data e valor (ou crédito e débito). Formatos aceitos: OFX, CSV, Excel${sampleFn ? " e PDF com texto" : ""}. Dica: no app do banco, procure "Exportar extrato" e escolha OFX.`); drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return; }
 
     phase = 1; drawSteps();
+    raw = ordemCrono(raw);
+    conf = confereSaldos(raw, ctl); raw.forEach((r, i) => { if (conf.ruins.includes(i)) r.saldoErr = true; });
+    /* saldo do banco antes do primeiro dia do arquivo (quando o extrato traz o saldo final) */
+    bancoAntes = ctl.saldoFinal !== undefined && isFinite(ctl.saldoFinal) ? { date: raw[0].date, v: Math.round((ctl.saldoFinal - raw.reduce((a, r) => a + r.value, 0)) * 100) / 100 } : null;
     const existing = new Set(state.tx.map(t => t.id)), existingTrf = new Set((state.trf || []).map(r => r.id));
     const seenKey = {}, hist = histIndex();
     rows = raw.map(r => {
@@ -4847,11 +4958,14 @@ ${list.slice(0, 60000)}`;
       const base = r.fid ? "f" + r.fid + "|" + r.value : r.date + "|" + r.value + "|" + normKey(r.desc);
       seenKey[base] = (seenKey[base] || 0) + 1;
       const id = "i-" + hash(base + (seenKey[base] > 1 ? "#" + seenKey[base] : ""));
-      const learned = learnedOf(r.desc, type, hist), cat = learned ? learned.c : guessCat(r.desc, type);
+      const learned = learnedOf(r.desc, type, hist);
+      /* Pix para ou de uma conta do próprio titular: é transferência, não despesa nem receita */
+      const tk = type === "entrada" ? "Transferências recebidas" : "Transferências", propria = !learned && ctl.titular && ehTitular(r.desc, ctl.titular) && CATS[type].some(c => c.k === tk);
+      const cat = learned ? learned.c : propria ? tk : guessCat(r.desc, type);
       const how = learned ? "aprendido" : (cat === "Outros gastos" || cat === "Outras entradas") ? "padrao" : "regra";
       const dup = existing.has(id) || existingTrf.has(id);
-      return { id, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
-    }).sort((a,b) => a.date.localeCompare(b.date));
+      return { id, ord: r.ord, saldoErr: !!r.saldoErr, date:r.date, type, amount, desc:r.desc, cat, subcat: learned && learned.s ? learned.s : propria ? (type === "entrada" ? "De outra conta minha" : "Para outra conta minha") : guessSub(cat, r.desc), how, dup, on: !dup, ...(existing.has(id) ? { dupTx: id } : {}), ...(existingTrf.has(id) ? { dupTrf: true } : {}) };
+    }).sort((a,b) => a.date.localeCompare(b.date) || a.ord - b.ord);
     // não repetir o que já foi importado antes (mesmo dia, valor e quem recebeu/pagou), mesmo vindo de outro formato
     const fk = x => `${x.date}|${(+x.amount).toFixed(2)}|${x.type}|${normKey(String(x.desc).split(" · ")[0])}`, already = {};
     state.tx.filter(t => t.src === "extrato" || t.src === "agenda").forEach(t => { (already[fk(t)] = already[fk(t)] || []).push({ tx: t.id }); });
@@ -4892,13 +5006,19 @@ ${list.slice(0, 60000)}`;
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]); };
   btn.onclick = async () => {
     const all = rows.filter(r => r.on && (!r.dup || r.conv)), pick = all.filter(r => !r.sub), subRows = all.filter(r => r.sub && bkById(r.sub));
+    const base = Date.now(), contaImp = impBk && bkById(impBk) && !isCard(impBk) && !isSub(impBk) ? bkById(impBk) : null;
+    const aj = ajSaldo ? ajusteSaldo(contaImp) : null, fixOrd = ordemFix();
     btn.disabled = true; phase = 3; drawSteps();
     /* movimentos de cofrinho viram transferência entre a conta principal e a subconta */
-    const trfDocs = subRows.map(r => { const sb = bkById(r.sub), pai = sb.pai; return { id: r.id, de: r.type === "entrada" ? sb.id : pai, para: r.type === "entrada" ? pai : sb.id, amount: r.amount, date: r.date, desc: r.desc, src: "extrato", createdAt: Date.now() }; });
-    const docs = pick.map(r => ({ id:r.id, date:r.date, type:r.type, amount:r.amount, desc:r.desc, cat:r.cat, ...(r.subcat && !(r.match && temRateio(r.match.ag)) ? { sub: r.subcat } : {}), ...(r.match ? herdaCR(r.match.ag, r.amount) : {}), src: r.match ? "agenda" : "extrato", createdAt: Date.now(), ...(impBk ? { banco: impBk } : {}) }));
+    const trfDocs = subRows.map(r => { const sb = bkById(r.sub), pai = sb.pai; return { id: r.id, de: r.type === "entrada" ? sb.id : pai, para: r.type === "entrada" ? pai : sb.id, amount: r.amount, date: r.date, desc: r.desc, src: "extrato", createdAt: base + (r.ord || 0) }; });
+    const docs = pick.map(r => ({ id:r.id, date:r.date, type:r.type, amount:r.amount, desc:r.desc, cat:r.cat, ...(r.subcat && !(r.match && temRateio(r.match.ag)) ? { sub: r.subcat } : {}), ...(r.match ? herdaCR(r.match.ag, r.amount) : {}), src: r.match ? "agenda" : "extrato", createdAt: base + (r.ord || 0), ...(impBk ? { banco: impBk } : {}) }));
     try {
       await putMany("tx", docs, n => btn.textContent = `Importando ${n}/${docs.length + trfDocs.length}…`);
       if (trfDocs.length) await putMany("trf", trfDocs, n => btn.textContent = `Importando ${docs.length + n}/${docs.length + trfDocs.length}…`);
+      /* já importados: passam a seguir a ordem do extrato dentro do dia */
+      if (fixOrd.length) await putMany("tx", fixOrd.map(({ r, tx }) => ({ ...tx, createdAt: base + (r.ord || 0) })), () => btn.textContent = "Arrumando a ordem…");
+      /* saldo inicial da conta ajustado para bater com o banco */
+      if (aj) await saveBancos(BK().map(b => b.id === contaImp.id ? { ...b, saldoIni: Math.round(((+b.saldoIni || 0) + aj.d) * 100) / 100 } : b));
       /* o que já tinha entrado como despesa/receita e agora é cofrinho: sai dos lançamentos */
       for (const r of subRows) if (r.conv && r.dupTx) { try { await store.remove("tx", r.dupTx); } catch {} }
       await learn(pick.filter(r => r.edited || r.how === "ia").map(r => [r.desc, r.cat, r.type, r.subcat]));
@@ -4908,7 +5028,7 @@ ${list.slice(0, 60000)}`;
       if (Object.keys(novos).length) { try { await saveBancos(BK().map(b => novos[b.id] ? { ...b, termos: [...(b.termos || []), ...novos[b.id]].slice(-40) } : b)); } catch {} }
       close();
       const nAg = pick.filter(r => r.match).length;
-      toast(`${docs.length} lançamentos importados${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
+      toast(`${docs.length} lançamentos importados${aj ? ` · saldo inicial de ${contaImp.nome} ajustado` : ""}${fixOrd.length ? ` · ordem do dia corrigida` : ""}${trfDocs.length ? ` · ${plur(trfDocs.length, "transferência", "transferências")} de cofrinho` : ""}${nAg ? ` · ${nAg} pagos na agenda` : ""}`);
       const latest = [...docs, ...trfDocs].map(r => r.date).sort().pop(); if (latest) { state.ym = ymOf(latest); render(); }
     } catch (x) { btn.disabled = false; btn.textContent = "Tentar de novo"; toast(x?.code === "quota_exceeded" ? "Espaço de dados cheio" : "Parte não foi salva. Tente de novo; os já salvos não duplicam."); }
   };

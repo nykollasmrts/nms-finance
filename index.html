@@ -2301,7 +2301,9 @@ function saldoGeralBox0(){
       <span class="sgLine"><span>Disponível</span><b class="num" style="${red(v)}">${money(v)}</b></span>
       ${subs.map(x => { const w = bkSaldo(x.id); return `<span class="sgLine sub"><span>${esc(x.nome)}</span><b class="num" style="${red(w)}">${money(w)}</b></span>`; }).join("")}<span class="sgLine tot"><span>Total na instituição</span><b class="num" style="${red(tot)}">${money(tot)}</b></span></button>`; };
   const chips = cs.length ? `<div class="sgContas">${cs.map(b => subsDe(b.id).length ? grupo(b) : chip(b)).join("")}</div>` : "";
-  const sub = cs.length ? (ini ? `inclui ${money(ini)} de saldo inicial das contas` : "soma das contas bancárias") : "tudo o que entrou menos tudo o que saiu";
+  /* v2.5.1: mostra de qual conta vem o saldo de antes dos lançamentos (saldo inicial) */
+  const iniDe = [...cs, ...subsBk()].filter(b => Math.abs(+b.saldoIni || 0) >= 0.005).map(b => `${esc(b.nome)} <b class="num" style="font-size:inherit;color:inherit;font-weight:700">${money(+b.saldoIni)}</b>`);
+  const sub = cs.length ? (iniDe.length ? `inclui ${money(ini)} de saldo de antes dos lançamentos: ${iniDe.join(" · ")}` : "soma das contas bancárias") : "tudo o que entrou menos tudo o que saiu";
   return `<section class="sgBox" style="--k:${neg?"var(--k-out)":"var(--k-bal)"}"><div class="sgMain"><span class="label">Saldo geral hoje</span><b class="num">${money(total)}</b><small>${sub}</small></div>${chips}</section>`;
 }
 function tipoToggle(){

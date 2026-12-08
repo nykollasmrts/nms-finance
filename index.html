@@ -2280,13 +2280,21 @@ function pendWithin(days){
   const end = `${lim.getFullYear()}-${pad(lim.getMonth()+1)}-${pad(lim.getDate())}`;
   return [ymOf(t0), addMonths(ymOf(t0),1)].flatMap(m => occurrences(m)).filter(o => !o.paid && o.date <= end);
 }
-function caixaAtual(){
-  /* sem contas cadastradas: soma de tudo, como antes. Com contas: saldo inicial das contas, sem as compras no cartão (saem do caixa só quando a fatura é paga) */
+function caixaAtual(ate){
+  /* sem contas cadastradas: soma de tudo, como antes. Com contas: saldo inicial das contas, sem as compras no cartão (saem do caixa só quando a fatura é paga). Com "ate": só até essa data (incluída) */
   const cards = new Set(cartoesBk().map(c => c.id));
   let s = [...contasBk(), ...subsBk()].reduce((a,b) => a + (+b.saldoIni||0), 0);
-  for (const t of state.tx) if (!cards.has(t.banco)) s += (t.type === "entrada" ? 1 : -1) * (+t.amount||0);
-  for (const r of state.trf || []) if (cards.has(r.para) && !cards.has(r.de)) s -= +r.amount || 0;
-  return s;
+  for (const t of state.tx) if (!cards.has(t.banco) && (!ate || (t.date || "") <= ate)) s += (t.type === "entrada" ? 1 : -1) * (+t.amount||0);
+  for (const r of state.trf || []) if (cards.has(r.para) && !cards.has(r.de) && (!ate || (r.date || "") <= ate)) s -= +r.amount || 0;
+  return Math.round(s * 100) / 100;
+}
+/* v2.5.2: o que veio dos meses anteriores (saldo das contas no fim do mês anterior) e o total nas contas */
+function saldoAntesHint(ym){
+  if (!contasBk().length) return "";
+  const antes = caixaAtual(`${addMonths(ym, -1)}-${pad(dim(addMonths(ym, -1)))}`), cur = ym === ymOf(todayStr());
+  const total = cur ? caixaAtual() : caixaAtual(`${ym}-${pad(dim(ym))}`);
+  if (Math.abs(antes) < 0.005) return "";
+  return `<span class="hint">veio de antes: <b class="num" style="${antes < 0 ? "color:var(--k-out)" : ""}">${money(antes)}</b> · ${cur ? "total hoje" : "total no fim do mês"}: <b class="num">${money(total)}</b></span>`;
 }
 /* saldo geral: dinheiro que existe hoje somando o saldo inicial das contas bancárias (v1.12.1) */
 function saldoGeralBox(){ return avisoTransferencias() + saldoGeralBox0(); }
@@ -3549,7 +3557,7 @@ function renderPainel(){
   const summary = `<div class="summary">
     <div class="k-in"><span class="label">${L("Entradas","Receitas")}</span><span class="v" style="color:var(--k-in)">${money(s.in)}</span><span class="hint">${plur(list.filter(t=>t.type==="entrada").length, "lançamento", "lançamentos")}</span></div>
     <div class="k-out"><span class="label">${L("Saídas","Despesas")}</span><span class="v" style="color:var(--k-out)">${money(s.out)}</span><span class="hint">${L(plur(list.filter(t=>t.type!=="entrada").length, "lançamento", "lançamentos"), plur(list.filter(t=>t.type!=="entrada").length, "movimentação", "movimentações"))}</span></div>
-    <div class="k-bal"><span class="label">${L("Saldo do mês","Resultado do mês")}</span><span class="v ${saldo<0?"neg":""}">${money(saldo)}</span><span class="hint">${L("entradas − saídas","receitas − despesas")}</span></div>
+    <div class="k-bal"><span class="label">${L("Saldo do mês","Resultado do mês")}</span><span class="v ${saldo<0?"neg":""}">${money(saldo)}</span><span class="hint">${L("entradas − saídas","receitas − despesas")}</span>${saldoAntesHint(state.ym)}</div>
     <div class="k-proj"><span class="label">${L("Saldo projetado","Resultado projetado")}</span><span class="v ${proj<0?"neg":""}">${money(proj)}</span><span class="hint">com ${occ.length} itens da agenda</span></div>
   </div>`;
 

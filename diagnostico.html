@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NMS Diagnóstico">
-<title>NMS Diagnóstico</title>
+<title>Nykollas NM$ · Diagnóstico</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -306,13 +306,14 @@ html{-webkit-tap-highlight-color:transparent}
   .client:hover{transform:none;box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.logo{align-items:center}.logo .lgIc{width:30px;height:30px;flex:none;display:block}.logo b::after{content:none !important}.logo b{padding-right:0 !important;font-weight:800 !important;font-size:20px !important}.logo b em{font-style:normal;color:#D4AF37}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <a class="voltar" href="./" title="Voltar para o app NMS">‹ <span>App NMS</span></a>
-    <div class="logo" onclick="go('clientes')"><b>nms</b><span>diagnóstico e precificação</span></div>
+    <a class="voltar" href="./" title="Voltar para o app NMS">‹ <span>App Nykollas NM$</span></a>
+    <div class="logo" onclick="go('clientes')"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>diagnóstico e precificação</span></div>
     <span class="sync" id="sync">Conectando…</span>
     <nav id="nav">
       <button data-v="clientes" onclick="go('clientes')">Clientes</button>
@@ -359,7 +360,7 @@ const DEFAULT_CONFIG = {
   custoHora: 40, margemMin: 35,
   capacidade: {limiteResultadoPct:30, limiteFaturamentoPct:5, ganhoPct:2, folegoMin:1},
   faixas: {saudavel:70, atencao:40},
-  empresa: {nome:'NMS BPO Financeiro', responsavel:'', endereco:'', foro:'Goiânia/GO', whatsapp:'', email:'', site:'nmsbpofinanceiro.netlify.app', instagram:'@nmsbpofinanceiro', cidade:'Goiânia - GO'},
+  empresa: {nome:'Nykollas NM$ Assistência Financeira', responsavel:'', endereco:'', foro:'Goiânia/GO', whatsapp:'', email:'', site:'nmsbpofinanceiro.netlify.app', instagram:'@nmsbpofinanceiro', cidade:'Goiânia - GO'},
   banco: {banco:'', titular:'', cpf:'', agencia:'', conta:'', pix:''}, // dados pessoais e bancários ficam só na nuvem, nunca no código público
   propostaPadrao: {validadeDias:15, prazoImplantacao:'Até 15 dias após a assinatura', vencimento:'Todo dia 10', formaPagamento:'Pix ou transferência', contrato:'Mínimo de 6 meses', duracaoMeses:6, diaRelatorio:10},
   indicadores: {
@@ -1032,7 +1033,7 @@ function tResumo(c){
       <button class="btn ghost" onclick="window.print()">Imprimir resumo interno</button>
       <button class="btn" onclick="go('cliente',undefined,'proposta')">Gerar proposta para o cliente →</button></div>
   <div class="card doc">
-    <div class="row spread"><div class="logo"><b>nms</b><span>bpo financeiro</span></div><span class="muted small">${data}</span></div>
+    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div><span class="muted small">${data}</span></div>
     <h1 style="margin-top:18px">Diagnóstico e proposta</h1>
     <div class="muted">${esc(cd.razao||nomeCliente(c))}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
     <div class="sec"><h3>Saúde financeira</h3>
@@ -1141,7 +1142,7 @@ function propostaDoc(c){
     p.prazoImplantacao?['Implantação',p.prazoImplantacao]:null, p.vencimento?['Vencimento',p.vencimento]:null,
     p.formaPagamento?['Pagamento',p.formaPagamento]:null, validade?['Proposta válida até',validade]:null ].filter(Boolean);
   return `
-  <div class="row spread"><div class="logo"><b>nms</b><span>bpo financeiro</span></div>
+  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div>
     <div class="small muted" style="text-align:right">Proposta nº ${esc(p.numero)} · ${dataBR(p.data)}</div></div>
   <h1 style="margin-top:20px">Proposta para ${esc(nome)}</h1>
   <div class="muted small" style="margin-top:4px">${esc(cd.razao||nome)}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
@@ -1193,7 +1194,7 @@ function clausulasHTML(c){
    ['Disposições finais',`Alterações só valem por escrito e assinadas pelas partes. Este contrato poderá ser transferido para a pessoa jurídica que a CONTRATADA vier a constituir para a mesma atividade, mediante simples comunicação. As partes reconhecem a validade da assinatura eletrônica. Fica eleito o foro da Comarca de ${esc(emp.foro||'Goiânia/GO')}.`]
   ];
   return `<div class="clausulas">
-    <div class="row spread"><div class="logo"><b>nms</b><span>bpo financeiro</span></div><div class="small muted">Proposta nº ${esc(p.numero)} · página 2</div></div>
+    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div><div class="small muted">Proposta nº ${esc(p.numero)} · página 2</div></div>
     <h2 style="margin:16px 0 4px">Condições do contrato de prestação de serviços</h2>
     <p class="small muted" style="margin:0 0 10px">CONTRATANTE: ${esc(cd.razao||nomeCliente(c))}${cd.cnpj?', CNPJ '+esc(cd.cnpj):''}. CONTRATADA: ${esc(emp.responsavel||'')}${(DB.config.banco||{}).cpf?', CPF '+esc(DB.config.banco.cpf):''}${emp.responsavel?', que atua sob o nome comercial ':''}${esc(emp.nome)}${emp.endereco?', com endereço na '+esc(emp.endereco):''}. Contrato regido pelos arts. 593 a 609 do Código Civil.</p>
     <ol class="cl">${cl.map(x=>`<li><b>${x[0]}.</b> ${x[1]}</li>`).join('')}</ol>
@@ -1248,7 +1249,7 @@ function renovacaoDoc(c){
   const cond=[ ['Início da renovação',dataBR(inicio)||'—'], ['Término',termino?dataBR(termino)+' ('+n(R.meses)+' meses)':'—'],
     ['Contrato anterior até',dataBR(R.fimAtual)||'—'], R.vencimento?['Vencimento',R.vencimento]:null, R.formaPagamento?['Pagamento',R.formaPagamento]:null, ['Implantação','Sem nova cobrança'] ].filter(Boolean);
   return `
-  <div class="row spread"><div class="logo"><b>nms</b><span>bpo financeiro</span></div>
+  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div>
     <div class="small muted" style="text-align:right">Renovação nº ${esc(R.numero)} · ${dataBR(R.data)}</div></div>
   <h1 style="margin-top:20px">Renovação de contrato · ${esc(nome)}</h1>
   <div class="muted small" style="margin-top:4px">${esc(cd.razao||nome)}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
@@ -1291,7 +1292,7 @@ function gerarPDF(){
 function copiarResumo(){
   const c=cliente(), r=calcDiag(c.diag), pr=calcPreco(c), cap=calcCapacidade(r,pr.mensal);
   const L=[];
-  L.push('*NMS BPO Financeiro: diagnóstico e proposta*');
+  L.push('*Nykollas NM$ Assistência Financeira: diagnóstico e proposta*');
   L.push(nomeCliente(c)); L.push('');
   if(r.preenchido){
     L.push('*Saúde financeira:* '+(r.score??'—')+'/100 ('+toneLabel(r.score)+')');

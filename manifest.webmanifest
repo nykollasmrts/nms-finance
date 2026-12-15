@@ -1,6 +1,6 @@
 {
-  "name": "NMS Controle Financeiro",
-  "short_name": "NMS",
+  "name": "Nykollas NM$ · Controle Financeiro",
+  "short_name": "Nykollas NM$",
   "description": "Controle financeiro pessoal e empresarial: lançamentos, agenda, contas a pagar e receber, DRE e indicadores.",
   "lang": "pt-BR",
   "start_url": "./",
@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "background_color": "#0E1B2A",
-  "theme_color": "#0E1B2A",
+  "background_color": "#0A2342",
+  "theme_color": "#0A2342",
   "categories": ["finance", "business", "productivity"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

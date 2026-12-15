@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NMS Controle Financeiro</title>
+<title>Nykollas NM$ · Controle Financeiro</title>
 <meta name="description" content="Controle financeiro pessoal e empresarial">
-<meta name="theme-color" content="#0E1B2A">
+<meta name="theme-color" content="#0A2342">
 <script>try{var t=localStorage.getItem("nms.tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark")}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NMS">
+<meta name="apple-mobile-web-app-title" content="Nykollas NM$">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1205,11 +1205,43 @@ body.corp .btn{font-weight:500}
 .concOkChip{background:color-mix(in srgb,var(--k-in) 16%,transparent);color:var(--k-in)}
 .lnk{background:none;border:0;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
 @media (max-width:600px){.concRow{grid-template-columns:44px minmax(0,1fr) auto}.concRow .btn{grid-column:2/4;justify-self:end}.concRow.ok{grid-template-columns:44px minmax(0,1fr) auto 18px}}
+
+/* =====================================================================
+   Marca Nykollas NM$ (v2.6.0, 15/12/2026)
+   Logo nova (ícone da nota com moeda + "Nykollas NM$" + "assistência
+   financeira"). Cores da marca: marinho #0A2342, dourado #D4AF37 e
+   azul claro #AFC6DD. Arquivos da marca na pasta marca/.
+   ===================================================================== */
+:root{
+  --accent:#0A2342; --on-accent:#FFFFFF; --accent-soft:#E3EBF4; --brand-blue:#D4AF37; --brand-gold:#D4AF37;
+  --nav-bg:#0A2342; --nav-fg:#FFFFFF; --nav-muted:#AFC6DD; --nav-sel:#16355C;
+  --hero:#0A2342; --hero-2:#AFC6DD; --hero-3:#D4AF37; --fab:#D4AF37; --on-fab:#0A2342;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --accent:#D4AF37; --on-accent:#0A2342; --accent-soft:#2A2410; --brand-blue:#D4AF37;
+  --nav-bg:#061529; --nav-muted:#AFC6DD; --nav-sel:#16355C; --hero:#0F2E55; --hero-2:#AFC6DD; --hero-3:#D4AF37; --fab:#D4AF37; --on-fab:#0A2342;
+}}
+:root[data-theme="dark"]{
+  --accent:#D4AF37; --on-accent:#0A2342; --accent-soft:#2A2410; --brand-blue:#D4AF37;
+  --nav-bg:#061529; --nav-muted:#AFC6DD; --nav-sel:#16355C; --hero:#0F2E55; --hero-2:#AFC6DD; --hero-3:#D4AF37; --fab:#D4AF37; --on-fab:#0A2342;
+}
+.lockSpin{border-top-color:var(--brand-gold)}
+.nmsLogo{flex-direction:row;align-items:center;gap:calc(var(--s)*.07);font-family:var(--f-display)}
+.nmIc{display:block;width:calc(var(--s)*.3);height:calc(var(--s)*.3);flex:none}
+.nmTx{display:flex;flex-direction:column;gap:calc(var(--s)*.015);text-align:left;line-height:1.05}
+.nmTx b{font-weight:800;font-size:calc(var(--s)*.15);letter-spacing:-.03em;white-space:nowrap;color:currentColor}
+.nmTx b em{font-style:normal;color:var(--brand-gold)}
+.nmTx i{font-style:normal;font-weight:500;font-size:calc(var(--s)*.074);letter-spacing:.01em;white-space:nowrap;opacity:.78}
+.lockLogo .nmsLogo{color:var(--fg)}
+.mLogo .nmTx{display:none}
+.mLogo .nmIc{width:34px;height:34px}
+@media (min-width:900px){.brand .nmsLogo{--s:150px !important}}
+@media (min-width:900px) and (max-width:1279px){.brand .nmsLogo{--s:100px !important}.brand .nmTx i{display:none}}
 </style>
 
 <div class="lock" id="lock">
   <form class="lockCard" id="lockForm" novalidate autocomplete="on">
-    <div class="lockLogo"><span class="nmsLogo" style="--s:150px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span></div>
+    <div class="lockLogo"><span class="nmsLogo" style="--s:190px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span></div>
     <div class="lockTitle" id="lockTitle">Carregando…</div>
     <div class="lockSpin" id="lockSpin" role="status" aria-label="Carregando"></div>
     <div id="lockFields" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -1220,7 +1252,7 @@ body.corp .btn{font-weight:500}
 </div>
 <div class="app">
   <nav class="nav" aria-label="Seções">
-    <div class="brand"><span class="nmsLogo" style="--s:132px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span><small id="brandSub" hidden></small></div>
+    <div class="brand"><span class="nmsLogo" style="--s:132px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span><small id="brandSub" hidden></small></div>
     <div class="navTabs">
     <button data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl" data-pf="Painel" data-pj="Visão geral" data-pjs="Visão">Painel</span></button>
     <button data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M8 21h8"/></svg><span class="nl" data-pf="Dashboard" data-pj="DRE financeiro" data-pjs="DRE" data-pjm="DRE">Dashboard</span></button>
@@ -1244,7 +1276,7 @@ body.corp .btn{font-weight:500}
 <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
-<div id="updBar" class="updBar" role="status" hidden><span><b>Nova versão do NMS disponível.</b> Atualize para ver as novidades.</span><button id="updBtn" class="btn small primary">Atualizar agora</button></div>
+<div id="updBar" class="updBar" role="status" hidden><span><b>Nova versão do Nykollas NM$ disponível.</b> Atualize para ver as novidades.</span><button id="updBtn" class="btn small primary">Atualizar agora</button></div>
 
 <script>
 (() => {
@@ -1995,7 +2027,7 @@ PROGRAMAÇÕES (agenda) deste mês e do próximo: ${occ.map(o => `id=${o.ag.id} 
 ${state.tipo === "pj" ? (() => { const A = pjAgg(ym), P = pjAgg(addMonths(ym,-1));
   return `\nINDICADORES DA EMPRESA (${monthName(ym)}): receita bruta ${money(A.rev)} (mês anterior ${money(P.rev)}); impostos ${money(A.imp)}; custos variáveis ${money(A.varc)}; margem de contribuição ${money(A.mc)}${A.rev ? ` (${pct(A.mc/A.rev,1)})` : ""}; despesas fixas ${money(A.fix)}; investimentos ${money(A.inv)}; resultado líquido ${money(A.res)}${A.rev ? `, margem líquida ${pct(A.res/A.rev,1)}` : ""}; caixa acumulado ${money(caixaAtual())}.`; })() : ""}`;
 }
-const CHAT_RULES = () => `${state.tipo === "pj" ? "Você é o assistente financeiro da empresa NMS no app NMS Controle Financeiro. Responda em português do Brasil, em tom profissional e objetivo, como um analista financeiro. Use termos corporativos: receitas, despesas, contas a pagar, contas a receber, resultado, margem." : "Você é o assistente do app NMS Controle Financeiro, de uma pessoa no Brasil. Responda em português do Brasil, curto e simpático."}
+const CHAT_RULES = () => `${state.tipo === "pj" ? "Você é o assistente financeiro da empresa NMS no app Nykollas NM$ (assistência financeira). Responda em português do Brasil, em tom profissional e objetivo, como um analista financeiro. Use termos corporativos: receitas, despesas, contas a pagar, contas a receber, resultado, margem." : "Você é o assistente do app Nykollas NM$ (assistência financeira), de uma pessoa no Brasil. Responda em português do Brasil, curto e simpático."}
 Interprete o que a pessoa diz e devolva AÇÕES para o app executar. Tipos de ação:
 - "programar": algo que vai acontecer numa data futura (vou pagar, tenho que pagar, vence, vou receber, recebo dia X). Campos: titulo, valor (número), data (AAAA-MM-DD), categoria, entrada (true se for receber), mensal (true se disser todo mês/mensal/mensalidade/aluguel recorrente explícito).
 - "lancar": algo que já aconteceu (gastei, paguei agora, comprei, recebi hoje). Campos: descricao, valor, data, categoria, entrada.
@@ -2242,7 +2274,7 @@ function renderMaster(){
 
 
 /* ---------- dashboard PF / PJ ---------- */
-const logoHTML = sz => `<span class="nmsLogo" style="--s:${sz}px" role="img" aria-label="NMS Controle Financeiro"><span class="nmsMark"><b>nms</b></span></span>`;
+const logoHTML = sz => `<span class="nmsLogo" style="--s:${sz}px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span>`;
 const L = (pf, pj) => state.tipo === "pj" ? pj : pf;
 function spark(vals, color){
   const w = 96, h = 26, mx = Math.max(...vals), mn = Math.min(...vals), r = (mx - mn) || 1;

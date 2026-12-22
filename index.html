@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nykollas NM$ · Controle Financeiro</title>
+<title>NM Financeiro</title>
 <meta name="description" content="Controle financeiro pessoal e empresarial">
 <meta name="theme-color" content="#0A2342">
 <script>try{var t=localStorage.getItem("nms.tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark")}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nykollas NM$">
+<meta name="apple-mobile-web-app-title" content="NM Financeiro">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -668,7 +668,7 @@ body.corp .btn{font-weight:500}
 .isParty{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--sunk)}
 .isParty small{color:var(--muted);font-size:12px}
 
-/* logo NMS — nova marca: "nms" em Inter seminegrito com ponto azul claro no canto, sem círculo */
+/* logo NM Financeiro — nova marca: "nms" em Inter seminegrito com ponto azul claro no canto, sem círculo */
 .nmsLogo{--s:120px;--nms-dot:#7CC8F2;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.09);flex:none;color:inherit;font-family:"Inter","Helvetica Neue",Arial,sans-serif;user-select:none;line-height:1}
 .nmsMark{position:relative;display:inline-flex;align-items:flex-start;box-sizing:border-box;padding-right:calc(var(--s)*.085);background:transparent;flex:none}
 .nmsMark b{color:currentColor;font-weight:600;font-size:calc(var(--s)*.3);letter-spacing:-.03em;line-height:1}
@@ -1116,7 +1116,7 @@ body.corp .btn{font-weight:500}
   .navTabs button:hover{background:rgba(255,255,255,.08);color:var(--nav-fg)}
   .navTabs button[aria-current="page"]{background:var(--brand-blue);color:#0E1B2A;border-left:0}
   .navTabs button[aria-current="page"] svg{color:#0E1B2A}
-  .navSpace:not([hidden]){display:none !important} /* a troca de conta já aparece no topo da página (Conta: Pessoal / NMS) */
+  .navSpace:not([hidden]){display:none !important} /* a troca de conta já aparece no topo da página (Conta: Pessoal / NM Financeiro) */
   .navSpace .label{display:none}
   .navSpace button{padding:6px 12px !important;border:0 !important;border-radius:999px !important;font-size:13px !important;white-space:nowrap}
   .navSpace button small{display:none}
@@ -1207,9 +1207,8 @@ body.corp .btn{font-weight:500}
 @media (max-width:600px){.concRow{grid-template-columns:44px minmax(0,1fr) auto}.concRow .btn{grid-column:2/4;justify-self:end}.concRow.ok{grid-template-columns:44px minmax(0,1fr) auto 18px}}
 
 /* =====================================================================
-   Marca Nykollas NM$ (v2.6.0, 15/12/2026)
-   Logo nova (ícone da nota com moeda + "Nykollas NM$" + "assistência
-   financeira"). Cores da marca: marinho #0A2342, dourado #D4AF37 e
+   Marca NM Financeiro (v2.7.0, 22/12/2026; antes Nykollas NM$, v2.6.0)
+   Logo: ícone da carteira com moeda + "NM" dourado + "Financeiro". Cores da marca: marinho #0A2342, dourado #D4AF37 e
    azul claro #AFC6DD. Arquivos da marca na pasta marca/.
    ===================================================================== */
 :root{
@@ -1229,7 +1228,7 @@ body.corp .btn{font-weight:500}
 .nmsLogo{flex-direction:row;align-items:center;gap:calc(var(--s)*.07);font-family:var(--f-display)}
 .nmIc{display:block;width:calc(var(--s)*.3);height:calc(var(--s)*.3);flex:none}
 .nmTx{display:flex;flex-direction:column;gap:calc(var(--s)*.015);text-align:left;line-height:1.05}
-.nmTx b{font-weight:800;font-size:calc(var(--s)*.15);letter-spacing:-.03em;white-space:nowrap;color:currentColor}
+.nmTx b{font-weight:800;font-size:calc(var(--s)*.17);letter-spacing:-.03em;white-space:nowrap;color:currentColor}
 .nmTx b em{font-style:normal;color:var(--brand-gold)}
 .nmTx i{font-style:normal;font-weight:500;font-size:calc(var(--s)*.074);letter-spacing:.01em;white-space:nowrap;opacity:.78}
 .lockLogo .nmsLogo{color:var(--fg)}
@@ -1241,7 +1240,7 @@ body.corp .btn{font-weight:500}
 
 <div class="lock" id="lock">
   <form class="lockCard" id="lockForm" novalidate autocomplete="on">
-    <div class="lockLogo"><span class="nmsLogo" style="--s:190px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span></div>
+    <div class="lockLogo"><span class="nmsLogo" style="--s:190px" role="img" aria-label="NM Financeiro"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b><em>NM</em> Financeiro</b></span></span></div>
     <div class="lockTitle" id="lockTitle">Carregando…</div>
     <div class="lockSpin" id="lockSpin" role="status" aria-label="Carregando"></div>
     <div id="lockFields" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -1252,7 +1251,7 @@ body.corp .btn{font-weight:500}
 </div>
 <div class="app">
   <nav class="nav" aria-label="Seções">
-    <div class="brand"><span class="nmsLogo" style="--s:132px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span><small id="brandSub" hidden></small></div>
+    <div class="brand"><span class="nmsLogo" style="--s:132px" role="img" aria-label="NM Financeiro"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b><em>NM</em> Financeiro</b></span></span><small id="brandSub" hidden></small></div>
     <div class="navTabs">
     <button data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nl" data-pf="Painel" data-pj="Visão geral" data-pjs="Visão">Painel</span></button>
     <button data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M8 21h8"/></svg><span class="nl" data-pf="Dashboard" data-pj="DRE financeiro" data-pjs="DRE" data-pjm="DRE">Dashboard</span></button>
@@ -1276,7 +1275,7 @@ body.corp .btn{font-weight:500}
 <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
-<div id="updBar" class="updBar" role="status" hidden><span><b>Nova versão do Nykollas NM$ disponível.</b> Atualize para ver as novidades.</span><button id="updBtn" class="btn small primary">Atualizar agora</button></div>
+<div id="updBar" class="updBar" role="status" hidden><span><b>Nova versão do NM Financeiro disponível.</b> Atualize para ver as novidades.</span><button id="updBtn" class="btn small primary">Atualizar agora</button></div>
 
 <script>
 (() => {
@@ -1485,7 +1484,7 @@ const plain = d => String(d || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 const normKey = d => String(d||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
   .replace(/\b(pix|pag|pagto|pagamento|compra|deb|debito|cred|credito|transf|ted|doc|cartao|elo|visa|master|enviado|enviada|enviad|recebido|recebida|no|na|nos|de|do|da|dos|das|em|para|ltda|sa|me|eireli|epp|compras?|transferencia|boleto|qr|code)\b/g," ")
   .replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().split(" ").filter(w => w.length > 1).slice(0,3).join(" ");
-/* o que o NMS já aprendeu para essa descrição: regra salva (entrada/saída) > regra antiga > lançamentos anteriores */
+/* o que o NM Financeiro já aprendeu para essa descrição: regra salva (entrada/saída) > regra antiga > lançamentos anteriores */
 const DEF_CATS = new Set(["Outros gastos", "Outras entradas", "Outras despesas", "Outras receitas"]);
 function histIndex(){
   const ix = {};
@@ -1745,7 +1744,7 @@ async function boot(){
   dbRef = db; userRef = user;
   const uid = user ? await user.id().catch(() => null) : null;
   const owner = user ? await user.isOwner().catch(() => false) : true;
-  const admin = !owner && !!(window.NMS_PROFILE && window.NMS_PROFILE.role === "admin"); /* Admin: conta pessoal + conta NMS (empresa), sem Painel Master */
+  const admin = !owner && !!(window.NMS_PROFILE && window.NMS_PROFILE.role === "admin"); /* Admin: conta pessoal + conta NM Financeiro (empresa), sem Painel Master */
   if (db && uid) {
     state.ident = { uid, owner, admin };
     if (owner || admin) { try { const n = await db.doc(`data/users/${window.NMS_EMPRESA || uid}/nms`).get(); state.nmsHash = n.exists ? n.data().senhaHash || null : null; } catch {} }
@@ -1775,7 +1774,7 @@ async function openSpace(space){
   if (!dbRef || state.ident.uid === "local") {
     const d = local.load(); state.tx = d.tx; state.ag = d.ag; state.forn = d.forn; state.cli = d.cli; state.trf = d.trf; applyBase(d, space); state.mode = "local"; render(); return;
   }
-  const uid = state.ident.uid, emp = window.NMS_EMPRESA || uid; /* a conta NMS é da empresa: a mesma para todos os Masters */
+  const uid = state.ident.uid, emp = window.NMS_EMPRESA || uid; /* a conta NM Financeiro é da empresa: a mesma para todos os Masters */
   const base = baseDoc = dbRef.doc(space === "nms" ? `data/users/${emp}/nms` : `data/users/${uid}/conta`);
   memberPath = space === "nms" ? `membros/${emp}/perfis/nms` : `membros/${uid}`;
   state.mode = "loading"; render();
@@ -1885,7 +1884,7 @@ async function drawLock(){
     f.innerHTML = `${pick(loginTipo, "lgTipoLocal")}<p class="note" style="margin:0">Modo demonstração: sem usuário e senha. Cada acesso guarda seus dados neste navegador.</p>`;
   } else if (lockMode === "reset") {
     t.textContent = "Esqueceu a senha?"; btn.hidden = true;
-    f.innerHTML = `<p class="note" style="margin:0;font-size:15px">Contas criadas com usuário não têm e-mail de recuperação. Peça ao administrador do NMS para redefinir sua senha.</p><div class="lkRow">${link("login","Voltar para o login")}</div>`;
+    f.innerHTML = `<p class="note" style="margin:0;font-size:15px">Contas criadas com usuário não têm e-mail de recuperação. Peça ao administrador do NM Financeiro para redefinir sua senha.</p><div class="lkRow">${link("login","Voltar para o login")}</div>`;
   } else if (lockMode === "newpass") {
     t.textContent = "Criar nova senha"; btn.textContent = "Salvar nova senha";
     f.innerHTML = `${pw("lgPass","Nova senha (mínimo 6 caracteres)","new-password")}${pw("lgPass2","Repita a senha","new-password")}`;
@@ -1974,7 +1973,7 @@ function logout(){
   try { history.replaceState(null, "", location.pathname); } catch {}
   lockMode = "local"; document.getElementById("lgErr").hidden = true; render(); showLock(); drawLock(); window.scrollTo(0, 0);
 }
-function switchSpace(sp){ if (!(state.role === "master" || state.role === "admin") || state.space === sp) return; window.scrollTo(0,0); openSpace(sp).then(() => { queueMember(); toast(sp === "nms" ? "Vendo a conta NMS (empresa)" : "Vendo sua conta pessoal"); }); }
+function switchSpace(sp){ if (!(state.role === "master" || state.role === "admin") || state.space === sp) return; window.scrollTo(0,0); openSpace(sp).then(() => { queueMember(); toast(sp === "nms" ? "Vendo a conta NM Financeiro (empresa)" : "Vendo sua conta pessoal"); }); }
 async function pwaStart(){
   showLock(); lockMode = "loading"; drawLock();
   if (!SB) { lockMode = "login"; unlocked = true; showLock(); boot(); return; }
@@ -1995,7 +1994,7 @@ function renderChat(){
   const sug = state.tipo === "pj" ? ["Dia 20 vence o DAS de 868 reais, todo mês", "Recebi 4.600 do cliente pelo evento hoje", "Programar o contador de 350 reais dia 28", "Qual a margem líquida deste mês?", "Quais contas a pagar vencem nos próximos 7 dias?"] : ["Dia 10 vou pagar o aluguel de 1.400 reais, todo mês", "Gastei 45 no iFood hoje", "Recebo 900 de freela dia 30", "Quanto já gastei com mercado este mês?", "O que ainda falta pagar este mês?"];
   const msgs = state.chat.map((m, i) => m.role === "user"
     ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
-    : `<div class="msg bot"><div class="av" aria-hidden="true">NMS</div><div class="bub">${esc(m.text).replace(/\n/g,"<br>")}
+    : `<div class="msg bot"><div class="av" aria-hidden="true">NM</div><div class="bub">${esc(m.text).replace(/\n/g,"<br>")}
         ${(m.acts||[]).map((a, j) => `<div class="act ${a.undone ? "undone" : ""} ${a.pending ? "pend" : ""}">
           <span class="actIco" style="background:${a.kind==="erro" ? "var(--k-out)" : a.entrada ? "var(--k-in)" : "var(--k-bal)"}">${a.kind==="erro" ? "!" : a.undone ? "↺" : "✓"}</span>
           <span class="actTxt"><b>${esc(a.label)}</b><small>${esc(a.detail||"")}</small></span>
@@ -2004,9 +2003,9 @@ function renderChat(){
         </div>`).join("")}</div></div>`).join("");
   return `<section class="chatBox">
     <div class="chatLog" id="chatLog" aria-live="polite">
-      ${state.chat.length ? "" : `<div class="chatHello"><div class="av big" aria-hidden="true">NMS</div><b>${L("Fala comigo do seu jeito", "Assistente financeiro da empresa")}</b><p>${L("Eu crio programações na agenda, registro gastos e entradas, marco contas como pagas e respondo sobre o seu dinheiro.", "Registro receitas e despesas, programo contas a pagar e a receber, dou baixa em pagamentos e respondo sobre os indicadores da empresa: faturamento, margens, resultado e fluxo de caixa.")}</p></div>`}
+      ${state.chat.length ? "" : `<div class="chatHello"><div class="av big" aria-hidden="true">NM</div><b>${L("Fala comigo do seu jeito", "Assistente financeiro da empresa")}</b><p>${L("Eu crio programações na agenda, registro gastos e entradas, marco contas como pagas e respondo sobre o seu dinheiro.", "Registro receitas e despesas, programo contas a pagar e a receber, dou baixa em pagamentos e respondo sobre os indicadores da empresa: faturamento, margens, resultado e fluxo de caixa.")}</p></div>`}
       ${msgs}
-      ${state.chatBusy ? `<div class="msg bot"><div class="av" aria-hidden="true">NMS</div><div class="bub"><span class="spin"></span>Pensando…</div></div>` : ""}
+      ${state.chatBusy ? `<div class="msg bot"><div class="av" aria-hidden="true">NM</div><div class="bub"><span class="spin"></span>Pensando…</div></div>` : ""}
     </div>
     ${state.chat.length < 2 ? `<div class="chips">${sug.map(t => `<button class="chipBtn" data-act="chatSug" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
     <form class="chatBar" id="chatForm" autocomplete="off">
@@ -2027,7 +2026,7 @@ PROGRAMAÇÕES (agenda) deste mês e do próximo: ${occ.map(o => `id=${o.ag.id} 
 ${state.tipo === "pj" ? (() => { const A = pjAgg(ym), P = pjAgg(addMonths(ym,-1));
   return `\nINDICADORES DA EMPRESA (${monthName(ym)}): receita bruta ${money(A.rev)} (mês anterior ${money(P.rev)}); impostos ${money(A.imp)}; custos variáveis ${money(A.varc)}; margem de contribuição ${money(A.mc)}${A.rev ? ` (${pct(A.mc/A.rev,1)})` : ""}; despesas fixas ${money(A.fix)}; investimentos ${money(A.inv)}; resultado líquido ${money(A.res)}${A.rev ? `, margem líquida ${pct(A.res/A.rev,1)}` : ""}; caixa acumulado ${money(caixaAtual())}.`; })() : ""}`;
 }
-const CHAT_RULES = () => `${state.tipo === "pj" ? "Você é o assistente financeiro da empresa NMS no app Nykollas NM$ (assistência financeira). Responda em português do Brasil, em tom profissional e objetivo, como um analista financeiro. Use termos corporativos: receitas, despesas, contas a pagar, contas a receber, resultado, margem." : "Você é o assistente do app Nykollas NM$ (assistência financeira), de uma pessoa no Brasil. Responda em português do Brasil, curto e simpático."}
+const CHAT_RULES = () => `${state.tipo === "pj" ? "Você é o assistente financeiro da empresa no app NM Financeiro. Responda em português do Brasil, em tom profissional e objetivo, como um analista financeiro. Use termos corporativos: receitas, despesas, contas a pagar, contas a receber, resultado, margem." : "Você é o assistente do app NM Financeiro, de uma pessoa no Brasil. Responda em português do Brasil, curto e simpático."}
 Interprete o que a pessoa diz e devolva AÇÕES para o app executar. Tipos de ação:
 - "programar": algo que vai acontecer numa data futura (vou pagar, tenho que pagar, vence, vou receber, recebo dia X). Campos: titulo, valor (número), data (AAAA-MM-DD), categoria, entrada (true se for receber), mensal (true se disser todo mês/mensal/mensalidade/aluguel recorrente explícito).
 - "lancar": algo que já aconteceu (gastei, paguei agora, comprei, recebi hoje). Campos: descricao, valor, data, categoria, entrada.
@@ -2134,7 +2133,7 @@ let masterOn = false;
 function startMaster(){
   if (masterOn || !dbRef || state.ident.uid === "local") return; masterOn = true;
   const emp = window.NMS_EMPRESA || state.ident.uid;
-  dbRef.doc(`membros/${emp}/perfis/nms`).onSnapshot(d => { state.nmsMembro = d.exists ? { id: emp + ":nms", ...d.data(), nomeFixo: "NMS (empresa)", master: false, tipo: "pj" } : null; if (state.tab === "master") render(); }, () => {});
+  dbRef.doc(`membros/${emp}/perfis/nms`).onSnapshot(d => { state.nmsMembro = d.exists ? { id: emp + ":nms", ...d.data(), nomeFixo: "NM Financeiro (empresa)", master: false, tipo: "pj" } : null; if (state.tab === "master") render(); }, () => {});
   dbRef.collection("membros").onSnapshot(s => {
     state.membros = s.docs.map(d => ({ id: d.id, ...d.data() }));
     resolveNames(state.membros.map(m => m.id)); if (state.tab === "master") render();
@@ -2197,7 +2196,7 @@ function renderMaster(){
   const ativos7 = ms.filter(m => Date.now() - (m.ultimoAcesso||0) < 7*864e5).length;
   const totTx = ms.reduce((a,m) => a + (m.nTx||0), 0), totOut = atual.reduce((a,m) => a + (m.saidasMes||0), 0);
   const kpis = `<div class="summary">
-    <div class="k-bal"><span class="label">Usuários</span><span class="v">${ms.length}</span><span class="hint">cadastrados no NMS</span></div>
+    <div class="k-bal"><span class="label">Usuários</span><span class="v">${ms.length}</span><span class="hint">cadastrados no NM Financeiro</span></div>
     <div class="k-in"><span class="label">Ativos em 7 dias</span><span class="v" style="color:var(--k-in)">${ativos7}</span><span class="hint">${ms.length ? Math.round(ativos7/ms.length*100) : 0}% dos usuários</span></div>
     <div class="k-proj"><span class="label">Lançamentos</span><span class="v">${totTx}</span><span class="hint">${ms.reduce((a,m)=>a+(m.nImport||0),0)} via extrato</span></div>
     <div class="k-out"><span class="label">Gasto somado no mês</span><span class="v" style="color:var(--k-out)">${money(totOut)}</span><span class="hint">${monthName(ym)}</span></div></div>`;
@@ -2236,7 +2235,7 @@ function renderMaster(){
         <td><span class="tcat"><span class="onDot" style="background:${on?"var(--k-in)":"var(--line)"}" title="${on?"ativo na semana":"inativo"}"></span><b>${esc(uName(m))}</b>${m.master ? ' <span class="chip ex">master</span>' : ""}</span></td>
         <td><span class="chip ${m.tipo==="pj"?"ap":""}">${m.tipo==="pj"?"PJ":"PF"}</span></td><td class="num">${ago(m.ultimoAcesso)}</td><td class="r num">${m.acessos||0}</td><td class="r num hideS">${m.nTx||0}</td><td class="r num hideS">${m.nImport||0}</td>
         <td class="r num">${m.mes === ym ? money(m.saidasMes||0) : "—"}</td><td class="hideS">${top(m)}</td></tr>`; }).join("")}
-    </tbody></table></div>` : `<div class="empty">Nenhum usuário ainda. Compartilhe o link do NMS para outras pessoas usarem; elas aparecem aqui no primeiro acesso.</div>`}
+    </tbody></table></div>` : `<div class="empty">Nenhum usuário ainda. Compartilhe o link do NM Financeiro para outras pessoas usarem; elas aparecem aqui no primeiro acesso.</div>`}
   </section>`;
 
   // detalhe de um usuário
@@ -2274,7 +2273,7 @@ function renderMaster(){
 
 
 /* ---------- dashboard PF / PJ ---------- */
-const logoHTML = sz => `<span class="nmsLogo" style="--s:${sz}px" role="img" aria-label="Nykollas NM$ assistência financeira"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b>Nykollas NM<em>$</em></b><i>assistência financeira</i></span></span>`;
+const logoHTML = sz => `<span class="nmsLogo" style="--s:${sz}px" role="img" aria-label="NM Financeiro"><img class="nmIc" src="icons/marca-icone.png" alt=""><span class="nmTx"><b><em>NM</em> Financeiro</b></span></span>`;
 const L = (pf, pj) => state.tipo === "pj" ? pj : pf;
 function spark(vals, color){
   const w = 96, h = 26, mx = Math.max(...vals), mn = Math.min(...vals), r = (mx - mn) || 1;
@@ -2946,7 +2945,7 @@ function pedeBancoInicial(){
   if (modal.innerHTML.trim()) return; /* já tem uma janela aberta (ex.: o próprio cadastro da conta) */
   modal.innerHTML = `<div class="scrim" id="pbScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pbT">
     <h3 id="pbT">Cadastre seu banco para começar</h3>
-    <p class="note">Antes de usar o NMS, cadastre a conta bancária onde seu dinheiro entra e sai (ex.: Nubank, Itaú, Caixa, Mercado Pago). Todo lançamento fica ligado a uma conta, para o saldo de cada banco ficar certo.</p>
+    <p class="note">Antes de usar o NM Financeiro, cadastre a conta bancária onde seu dinheiro entra e sai (ex.: Nubank, Itaú, Caixa, Mercado Pago). Todo lançamento fica ligado a uma conta, para o saldo de cada banco ficar certo.</p>
     <p class="note" style="margin:0">Leva menos de um minuto. Depois você pode cadastrar outras contas e cartões em <b>Contas e cartões</b>.</p>
     <div class="actions"><button type="button" class="btn" data-act="logout">Sair</button><span class="sp"></span><button type="button" class="btn primary" id="pb-conta">Cadastrar conta bancária</button></div>
   </div></div>`;
@@ -3162,11 +3161,11 @@ function renderConcil(){
   const sel = `<select id="concBk" aria-label="Conta">${contasBk().map(x => `<option value="${esc(x.id)}" ${x.id === b.id ? "selected" : ""}>${esc(x.nome)}</option>`).join("")}</select>`;
   const head = `<div class="tools bkVoltar"><button class="btn small" data-act="concFechar">← Voltar para contas e cartões</button></div>
     <h2>Conciliação bancária · ${monthName(ym)} <small>${feito ? `<span class="chip ${feito.dif === 0 && !feito.soBanco && !feito.soApp ? "concOkChip" : "late"}">${feito.dif === 0 && !feito.soBanco && !feito.soApp ? "✓ conciliada" : "concluída com diferença"} em ${new Date(feito.em).toLocaleDateString("pt-BR")}</span>` : ""}</small></h2>
-    <div class="concTop"><label class="field"><span>Conta</span>${sel}</label><p class="note">Use as setas do mês, no alto da página, para trocar o período. Envie o extrato do banco desse mês: o NMS confere item por item com o que está lançado nesta conta.</p></div>`;
+    <div class="concTop"><label class="field"><span>Conta</span>${sel}</label><p class="note">Use as setas do mês, no alto da página, para trocar o período. Envie o extrato do banco desse mês: o NM Financeiro confere item por item com o que está lançado nesta conta.</p></div>`;
   const upload = `<div class="drop concDrop" id="concDrop" role="button" tabindex="0"><b>${c.rows.length ? "Trocar o extrato do banco" : `Enviar o extrato do banco de ${monthName(ym)}`}</b><small>OFX, CSV, Excel ou PDF (o mesmo arquivo que você usa para importar)</small></div><input id="concFile" class="vh" type="file"><div class="note" id="concSay" hidden></div>`;
   if (!c.rows.length) return `<section class="panel bkDet concBox">${head}
     <ol class="guiaSteps concPassos"><li><span class="gNum">1</span><div><b>Envie o extrato do banco</b><p>Baixe no app ou site do banco o extrato de ${monthName(ym)} desta conta.</p></div></li>
-      <li><span class="gNum">2</span><div><b>O NMS marca o que bate</b><p>Cada movimento do banco é ligado ao lançamento com o mesmo valor e a mesma data (ou até 5 dias de diferença).</p></div></li>
+      <li><span class="gNum">2</span><div><b>O NM Financeiro marca o que bate</b><p>Cada movimento do banco é ligado ao lançamento com o mesmo valor e a mesma data (ou até 5 dias de diferença).</p></div></li>
       <li><span class="gNum">3</span><div><b>Resolva as diferenças</b><p>Lance o que está no banco e falta no app, e corrija ou exclua o que está no app e não passou no banco.</p></div></li>
       <li><span class="gNum">4</span><div><b>Confira o saldo e conclua</b><p>Quando o saldo final do banco for igual ao do app, a conta do mês está conciliada.</p></div></li></ol>
     ${upload}</section>`;
@@ -3227,7 +3226,7 @@ function concBind(){
   const sb = box.querySelector("#concSb"); if (sb) sb.onchange = () => { const v = sb.value.trim(); c.saldoBanco = v === "" ? null : parseMoney(v); if (c.saldoBanco !== null && !isFinite(c.saldoBanco)) c.saldoBanco = null; concSave(c); render(); };
   box.querySelectorAll(".concLink").forEach(s => s.onchange = () => { if (!s.value) return; c.links[s.dataset.r] = s.value; concSave(c); render(); toast("Ligado ao lançamento do app"); });
 }
-/* lança no app um movimento do banco que falta (com a categoria que o NMS reconhece ou aprendeu) */
+/* lança no app um movimento do banco que falta (com a categoria que o NM Financeiro reconhece ou aprendeu) */
 function concDoc(r, hist){
   const type = r.v < 0 ? "saida" : "entrada", learned = learnedOf(r.desc, type, hist), cat = learned ? learned.c : guessCat(r.desc, type), sub = learned && learned.s ? learned.s : guessSub(cat, r.desc);
   return { id: state.tx.some(t => t.id === r.id) ? "i-" + rid() : r.id, date: r.date, type, amount: Math.abs(r.v), desc: r.desc, cat, ...(sub ? { sub } : {}), src: "extrato", banco: state.concil.bk, createdAt: Date.now() };
@@ -3524,9 +3523,9 @@ function render(){
   const isMaster = state.role === "master";
   const ns = document.getElementById("navSpace");
   const temEmpresa = isMaster || state.role === "admin";
-  if (ns) { ns.hidden = !temEmpresa; if (temEmpresa) ns.innerHTML = `<span class="label">Conta</span>${[["pessoal","Pessoal","PF"],["nms","NMS","Empresa"]].concat(typeof USUARIOS !== "undefined" ? Object.entries(USUARIOS).map(([k,u]) => [k, u.nome, u.tipo === "pj" ? "Empresa" : "PF"]) : []).map(([k,n,t]) => `<button data-act="space" data-v="${k}" aria-pressed="${(state.space||"pessoal")===k}"><b>${n}</b><small>${t}</small></button>`).join("")}`; }
+  if (ns) { ns.hidden = !temEmpresa; if (temEmpresa) ns.innerHTML = `<span class="label">Conta</span>${[["pessoal","Pessoal","PF"],["nms","NM Financeiro","Empresa"]].concat(typeof USUARIOS !== "undefined" ? Object.entries(USUARIOS).map(([k,u]) => [k, u.nome, u.tipo === "pj" ? "Empresa" : "PF"]) : []).map(([k,n,t]) => `<button data-act="space" data-v="${k}" aria-pressed="${(state.space||"pessoal")===k}"><b>${n}</b><small>${t}</small></button>`).join("")}`; }
   document.getElementById("navMaster").hidden = !isMaster;
-  document.getElementById("navDiag").hidden = !(window.NMS_DIAG && state.space === "nms"); /* diagnóstico: só na conta NMS e só para quem o banco autoriza */
+  document.getElementById("navDiag").hidden = !(window.NMS_DIAG && state.space === "nms"); /* diagnóstico: só na conta NM Financeiro e só para quem o banco autoriza */
   document.getElementById("navStaff").hidden = !window.NMS_STAFF; /* atividades da equipe: só para quem o banco autoriza (Nykollas e Kayan) */
   if (state.tab === "master" && !isMaster) state.tab = "painel";
   if (state.tab === "chat") state.tab = "painel";
@@ -3537,10 +3536,10 @@ function render(){
   document.getElementById("fab").setAttribute("aria-label", state.tab === "bancos" ? (contasBk().length >= 2 ? "Nova transferência" : "Nova conta bancária") : (state.tab === "agenda" || state.tab === "calendario") ? "Nova programação" : "Novo lançamento");
   const keep = document.activeElement?.id === "chatIn" ? { v: document.activeElement.value } : (document.getElementById("chatIn") ? { v: document.getElementById("chatIn").value, blur: true } : null);
   document.getElementById("fab").hidden = state.tab === "chat";
-  const spaceBar = state.role === "master" || state.role === "admin" ? `<div class="spaceBar"><span class="label">Conta</span><span class="seg tom" role="group" aria-label="Conta"><button data-act="space" data-v="pessoal" aria-pressed="${state.space!=="nms"}">${esc((window.NMS_PROFILE && window.NMS_PROFILE.nome) || "Pessoal")} · PF</button><button data-act="space" data-v="nms" aria-pressed="${state.space==="nms"}">NMS · Empresa</button></span></div>`
-    : state.role === "empresa" ? `<div class="spaceBar"><span class="chip ap">NMS · Empresa</span></div>` : "";
-  const corpBand = state.tipo === "pj" && state.tab === "dashboard" ? `<div class="corpBand"><b>${state.space === "nms" ? "NMS" : "Empresa"}</b><span>Relatório gerencial</span><span>Período: ${monthName(state.ym)}</span><span>Emitido em ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span></div>` : "";
-  const head = spaceBar + corpBand + (state.tab === "chat" ? `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>${L("Chat do NMS","Assistente financeiro")}</h1><button class="btn small" data-act="chatClear">Limpar conversa</button></div>` : state.tab === "master" ? `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>Painel Master</h1><span class="chip ex">acesso administrador</span></div>` : `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>${(state.tipo === "pj" ? {painel:"Visão geral",dashboard:"DRE financeiro e indicadores",lancamentos:"Movimentações",calendario:"Calendário financeiro",agenda:"Contas a pagar e receber",bancos:"Bancos e cartões"} : {painel:"Painel do mês",dashboard:"Dashboard pessoal",lancamentos:"Lançamentos",calendario:"Calendário financeiro",agenda:"Agenda do dinheiro",bancos:"Contas e cartões"})[state.tab]}</h1>
+  const spaceBar = state.role === "master" || state.role === "admin" ? `<div class="spaceBar"><span class="label">Conta</span><span class="seg tom" role="group" aria-label="Conta"><button data-act="space" data-v="pessoal" aria-pressed="${state.space!=="nms"}">${esc((window.NMS_PROFILE && window.NMS_PROFILE.nome) || "Pessoal")} · PF</button><button data-act="space" data-v="nms" aria-pressed="${state.space==="nms"}">NM · Empresa</button></span></div>`
+    : state.role === "empresa" ? `<div class="spaceBar"><span class="chip ap">NM · Empresa</span></div>` : "";
+  const corpBand = state.tipo === "pj" && state.tab === "dashboard" ? `<div class="corpBand"><b>${state.space === "nms" ? "NM Financeiro" : "Empresa"}</b><span>Relatório gerencial</span><span>Período: ${monthName(state.ym)}</span><span>Emitido em ${new Date().toLocaleDateString("pt-BR")} às ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span></div>` : "";
+  const head = spaceBar + corpBand + (state.tab === "chat" ? `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>${L("Chat do NM Financeiro","Assistente financeiro")}</h1><button class="btn small" data-act="chatClear">Limpar conversa</button></div>` : state.tab === "master" ? `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>Painel Master</h1><span class="chip ex">acesso administrador</span></div>` : `<div class="top"><span class="mLogo">${logoHTML(40)}</span><h1>${(state.tipo === "pj" ? {painel:"Visão geral",dashboard:"DRE financeiro e indicadores",lancamentos:"Movimentações",calendario:"Calendário financeiro",agenda:"Contas a pagar e receber",bancos:"Bancos e cartões"} : {painel:"Painel do mês",dashboard:"Dashboard pessoal",lancamentos:"Lançamentos",calendario:"Calendário financeiro",agenda:"Agenda do dinheiro",bancos:"Contas e cartões"})[state.tab]}</h1>
     <span style="display:flex;gap:8px;align-items:center"><div class="month"><button data-act="prev" aria-label="Mês anterior">‹</button><span>${(m => m.charAt(0).toUpperCase() + m.slice(1))(monthName(state.ym))}</span><button data-act="next" aria-label="Próximo mês">›</button></div>${state.tab === "painel" ? `<button class="btn small mTema" data-act="temaCiclo" aria-label="Trocar tema: claro, escuro ou automático">Tema: ${tema()==="auto"?"Auto":TEMA_NOME[tema()]}</button><button class="btn small mLogout" data-act="logout">Sair</button>` : ""}</span></div>`);
   const HINTS = state.tipo === "pj"
     ? { painel:"Resumo da empresa no mês: quanto entrou, quanto saiu, o que vence e onde está o dinheiro.", lancamentos:"Todas as entradas e saídas da empresa, dia a dia. Toque em uma linha para corrigir.", calendario:"Os dias em que a empresa paga e recebe. Toque em um dia para ver os detalhes.", agenda:"O que a empresa tem para pagar e para receber. Quando pagar ou receber, toque em Dar baixa.", bancos:"Saldo de cada conta bancária, transferências entre as contas e faturas dos cartões de crédito." }
@@ -3555,8 +3554,8 @@ function render(){
       ["Veja o resultado da empresa", "O DRE mostra quanto a empresa vendeu, gastou e lucrou, com explicação em cada número.", `<button class="btn small" data-act="tab" data-tab="dashboard">Ver DRE</button>`],
     ] : [
       ["Anote o que entrou e o que saiu", "Toque em + e escolha Saída (gastei) ou Entrada (recebi). A categoria é sugerida sozinha pela descrição.", `<button class="btn small primary" data-act="newTx">+ Lançamento</button>`],
-      ["Programe as contas fixas", "Aluguel, escola, internet, fatura do cartão. O NMS lembra os vencimentos e mostra quanto vai sobrar.", `<button class="btn small" data-act="tab" data-tab="agenda">Abrir agenda</button>`],
-      ["Ou importe o extrato do banco", "Envie o arquivo do seu banco e o NMS separa tudo em categorias para você.", `<button class="btn small" data-act="import">Importar extrato</button>`],
+      ["Programe as contas fixas", "Aluguel, escola, internet, fatura do cartão. O NM Financeiro lembra os vencimentos e mostra quanto vai sobrar.", `<button class="btn small" data-act="tab" data-tab="agenda">Abrir agenda</button>`],
+      ["Ou importe o extrato do banco", "Envie o arquivo do seu banco e o NM Financeiro separa tudo em categorias para você.", `<button class="btn small" data-act="import">Importar extrato</button>`],
     ]).map(([t, d, b], i) => `<li><span class="gNum">${i+1}</span><div><b>${t}</b><p>${d}</p><div class="tools">${b}</div></div></li>`).join("")}</ol></section>` : "";
   const hasEx = state.tx.some(t => t.exemplo) || state.ag.some(a => a.exemplo) || state.forn.some(f => f.exemplo) || state.cli.some(c => c.exemplo);
   const banner = (state.mode === "local" ? `<div class="banner"><span class="sp"><b>Modo local.</b> Os dados ficam só neste navegador. Configure o servidor (arquivo config.js) para sincronizar entre aparelhos e ter contas de usuário.</span></div>` : "")
@@ -4075,7 +4074,7 @@ function catCampos(px, type){
   return `<div class="field"><label for="${px}-nome">Nome da categoria</label><input id="${px}-nome" maxlength="40" placeholder="${type === "entrada" ? (pj ? "Ex.: Consultorias, Mensalidades" : "Ex.: Vendas de bolo, Aulas particulares") : (pj ? "Ex.: Frota, Software de gestão" : "Ex.: Igreja, Cursos de música, Moto")}"></div>
     ${pj ? `<div class="field"><label for="${px}-d">Onde entra no resultado (DRE)</label><select id="${px}-d">${PJ_LINHAS[type].map((x, i) => `<option value="${x[0]}" ${(type === "entrada" ? i === 0 : x[0] === "adm") ? "selected" : ""}>${esc(x[1])}</option>`).join("")}</select></div>`
       : `<div class="field"><label for="${px}-g">Grupo</label><select id="${px}-g"><option>${MINHAS}</option>${gruposDe(type).map(g => `<option>${esc(g)}</option>`).join("")}</select></div>`}
-    <div class="field"><label for="${px}-pal">Palavras que ajudam a reconhecer <span class="opt">opcional</span></label><input id="${px}-pal" maxlength="200" placeholder="Ex.: paroquia, dizimo (separe por vírgula)"><small class="catHelp">Se a descrição tiver uma dessas palavras, o NMS já escolhe esta categoria na importação do extrato e nos lançamentos.</small></div>`;
+    <div class="field"><label for="${px}-pal">Palavras que ajudam a reconhecer <span class="opt">opcional</span></label><input id="${px}-pal" maxlength="200" placeholder="Ex.: paroquia, dizimo (separe por vírgula)"><small class="catHelp">Se a descrição tiver uma dessas palavras, o NM Financeiro já escolhe esta categoria na importação do extrato e nos lançamentos.</small></div>`;
 }
 const catLer = (root, px, type) => ({ nome: root.querySelector(`#${px}-nome`).value, type, g: root.querySelector(`#${px}-g`)?.value, d: root.querySelector(`#${px}-d`)?.value, pal: root.querySelector(`#${px}-pal`).value });
 /* janelinha por cima de qualquer tela (abre sobre o formulário sem perder o que já foi digitado) */
@@ -4132,7 +4131,7 @@ function openCats(tipoIni){
       <div class="seg"><button type="button" data-ty="saida" aria-pressed="${type === "saida"}">${L("Saídas", "Despesas")}</button><button type="button" data-ty="entrada" aria-pressed="${type === "entrada"}">${L("Entradas", "Receitas")}</button></div>
       <div><b>Suas categorias de ${type === "entrada" ? L("entrada", "receita") : L("saída", "despesa")}</b>
       ${meus.length ? `<div class="ccLst">${meus.map(c => { const n = usoCat(c.k); return `<div class="catIt ${c.inativo ? "off" : ""}"><span class="dot" style="background:var(${c.c})"></span><span class="catNm">${esc(c.k)}<small>${esc(c.g || (c.d === "recfin" ? "Outras receitas" : "Receita"))}${c.pal ? ` · reconhece: ${esc(c.pal)}` : ""}</small></span><span class="chip">${n} lanç.</span><button type="button" class="btn small" data-tg="${esc(c.k)}">${c.inativo ? "Mostrar" : "Ocultar"}</button>${n ? "" : `<button type="button" class="btn small danger" data-del="${esc(c.k)}">Excluir</button>`}</div>`; }).join("")}</div>
-        <p class="note" style="margin:0">Ocultar tira a categoria das listas, mas mantém o histórico. Só dá para excluir uma categoria sem lançamentos.</p>` : `<p class="note" style="margin:6px 0 0">Nenhuma ainda. As categorias prontas do NMS continuam valendo.</p>`}</div>
+        <p class="note" style="margin:0">Ocultar tira a categoria das listas, mas mantém o histórico. Só dá para excluir uma categoria sem lançamentos.</p>` : `<p class="note" style="margin:6px 0 0">Nenhuma ainda. As categorias prontas do NM Financeiro continuam valendo.</p>`}</div>
       <details class="catNova" ${meus.length ? "" : "open"}><summary class="btn primary small">+ Nova categoria</summary><div class="catNovaIn">${catCampos("cm", type)}<p class="note" id="cm-err" hidden style="color:var(--k-out)"></p><div class="actions" style="margin:0"><span class="sp"></span><button type="button" class="btn primary" id="cm-add">Criar categoria</button></div></div></details>
       <div class="field"><label for="cs-cat"><b>Subcategorias</b> de</label><select id="cs-cat">${catOptions(type, subCat, false)}</select></div>
       <div class="subLst">${subs.length ? subs.map(n => `<span class="chip">${esc(n)}${meusSubs.includes(n) ? ` <button type="button" class="subX" data-sx="${esc(n)}" aria-label="Tirar a subcategoria ${esc(n)}">×</button>` : ""}</span>`).join("") : `<span class="note" style="margin:0">Nenhuma subcategoria em ${esc(subCat)}.</span>`}</div>
@@ -4888,7 +4887,7 @@ function openImport(){
   modal.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet wide">
     <h3>Importar extrato bancário</h3>
     <div class="impSteps" id="steps"></div>
-    <p class="note" id="intro">Baixe o extrato ou a fatura no app do banco e envie aqui. O NMS lê os movimentos, classifica cada um por categoria e reconhece pagamentos que já estão na sua agenda, marcando-os como pagos. Aceita <b>OFX</b> e <b>CSV</b> (todos os bancos) e <b>PDF</b> (lido pelo Claude).</p>
+    <p class="note" id="intro">Baixe o extrato ou a fatura no app do banco e envie aqui. O NM Financeiro lê os movimentos, classifica cada um por categoria e reconhece pagamentos que já estão na sua agenda, marcando-os como pagos. Aceita <b>OFX</b> e <b>CSV</b> (todos os bancos) e <b>PDF</b> (lido pelo Claude).</p>
     <div class="drop" id="drop" role="button" tabindex="0"><b>Escolher arquivo do extrato</b><small>ou arraste o arquivo para cá · OFX, CSV, Excel (XLSX/XLS) ou PDF (também PDF em imagem)</small></div><input id="file" class="vh" type="file">
     <details class="pasteBox" id="pasteBox"><summary>O botão não abre no celular? Cole o extrato aqui</summary>
       <p class="note">Abra o arquivo do extrato (CSV ou OFX) no celular, toque em <b>Selecionar tudo</b> e <b>Copiar</b>, e cole abaixo. Também funciona colando linhas copiadas do internet banking, uma por linha com data, descrição e valor.</p>
@@ -4917,7 +4916,7 @@ function openImport(){
   const autoSub = () => { const cs = subCands(); rows.forEach(r => { if (r.subManual) { if (r.sub && !cs.some(x => x.id === r.sub)) { r.subManual = false; setSub(r, ""); } else return; } const m = subDoExtrato(r.desc, cs); setSub(r, m ? m.id : ""); }); };
   const subOpts = r => { const cs = subCands(); if (!cs.length) return ""; return `<optgroup label="${r.type === "entrada" ? "Retirada de cofrinho (transferência)" : "Guardado em cofrinho (transferência)"}">${cs.map(x => `<option value="@sub:${esc(x.id)}" ${r.sub === x.id ? "selected" : ""}>${r.type === "entrada" ? "↩ Veio de" : "↪ Para"} ${esc(x.nome)}</option>`).join("")}</optgroup>`; };
 
-  /* diferença entre o saldo do banco antes do primeiro dia do arquivo e o saldo da conta no NMS nesse dia */
+  /* diferença entre o saldo do banco antes do primeiro dia do arquivo e o saldo da conta no NM Financeiro nesse dia */
   const ajusteSaldo = conta => {
     if (!conta || !bancoAntes) return null;
     const app = bkSaldo(conta.id, diaAntes(bancoAntes.date)), d = Math.round((bancoAntes.v - app) * 100) / 100;
@@ -4937,12 +4936,12 @@ function openImport(){
     const nEcon = rows.filter(r => !r.sub && ECON.test(plain(r.desc))).length;
     const subBar = contaImp ? `<div class="impSubs"><span class="label">Cofrinhos de ${esc(contaImp.nome)}:</span>${cands.length ? cands.map(x => `<span class="chip">${esc(x.nome)}</span>`).join("") : `<small>nenhum ainda</small>`}
         <span class="impSubNew"><input id="impSubNome" maxlength="40" placeholder="Ex.: Cofrinho Viagem" aria-label="Nome do novo cofrinho"><button type="button" class="btn small" id="impSubAdd">+ Criar cofrinho</button></span>
-        ${nEcon ? `<small class="catHelp">Encontrei ${plur(nEcon, "movimento que parece", "movimentos que parecem")} de cofrinho ou reserva. Na coluna Categoria, escolha o cofrinho certo: vira transferência (não é despesa) e o NMS lembra nas próximas importações.</small>` : ""}</div>`
+        ${nEcon ? `<small class="catHelp">Encontrei ${plur(nEcon, "movimento que parece", "movimentos que parecem")} de cofrinho ou reserva. Na coluna Categoria, escolha o cofrinho certo: vira transferência (não é despesa) e o NM Financeiro lembra nas próximas importações.</small>` : ""}</div>`
       : (!impBk && subsBk().length && onSub.length ? `<small class="catHelp">Os movimentos de cofrinho vão para a conta principal de cada cofrinho.</small>` : "");
     const nConv = on.filter(r => r.conv).length;
     const aj = ajusteSaldo(contaImp), fixOrd = ordemFix(), extra = (aj && ajSaldo ? 1 : 0) + fixOrd.length;
     const corr = (aj ? `<div class="impSaldo"><label class="ckLine"><input type="checkbox" id="impAjSaldo" ${ajSaldo ? "checked" : ""}> Ajustar o saldo inicial de ${esc(contaImp.nome)} em <b class="num">${aj.d > 0 ? "+" : "−"}${money(Math.abs(aj.d))}</b></label>
-        <small class="catHelp">O extrato do banco mostra saldo de <b>${money(bancoAntes.v)}</b> antes de ${fmtD(bancoAntes.date)}; no NMS a conta está com <b>${money(aj.app)}</b> nesse dia. Ajustando, o saldo do NMS fica igual ao do banco.</small></div>` : "")
+        <small class="catHelp">O extrato do banco mostra saldo de <b>${money(bancoAntes.v)}</b> antes de ${fmtD(bancoAntes.date)}; no NM Financeiro a conta está com <b>${money(aj.app)}</b> nesse dia. Ajustando, o saldo do NM Financeiro fica igual ao do banco.</small></div>` : "")
       + (fixOrd.length ? `<small class="catHelp">${plur(fixOrd.length, "lançamento já importado vai", "lançamentos já importados vão")} ficar na ordem do extrato (na hora em que aconteceram), para o saldo de cada linha bater com o do banco.</small>` : "");
     const nAg = on.filter(r => r.match).length, nIa = on.filter(r => r.how === "ia").length;
     prev.innerHTML = `<div class="field impBk"><label for="impBk">Este arquivo é de qual conta ou cartão? <span class="opt">obrigatório</span></label><select id="impBk">${bkOptions(impBk, { cards: true, vazio: "Escolha a conta…", novo: false })}</select>${isCard(impBk) ? `<small class="catHelp">Fatura de cartão: as compras entram como despesas do cartão. O pagamento da fatura que aparece no arquivo ficou desmarcado, porque ele é registrado em Bancos e cartões.</small>` : !impBk ? `<small class="catHelp" style="color:var(--k-out)">Escolha a conta para poder importar.</small>` : ""}</div>` + subBar + `<div class="impSum">
@@ -4963,7 +4962,7 @@ function openImport(){
         <td><select data-i="${i}" class="cs" aria-label="Categoria">${catOptions(r.type, r.sub ? "" : r.cat, false)}${subOpts(r)}${novaCatOpt(r.type)}</select></td>
         <td class="v" style="color:${r.sub ? "var(--k-bal)" : r.type==="entrada"?"var(--k-in)":"var(--k-out)"}">${r.type==="entrada"?"+":"−"}${money(r.amount)}</td></tr>`).join("")}
       </tbody></table></div>
-      <p class="note">Confira as categorias. Se você trocar alguma, o NMS aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NMS salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
+      <p class="note">Confira as categorias. Se você trocar alguma, o NM Financeiro aprende e classifica igual da próxima vez.${cands.length ? " Movimentos de cofrinho: escolha o cofrinho na coluna Categoria e o NM Financeiro salva a regra para reconhecer sozinho nas próximas importações." : ""}</p>`;
     btn.disabled = (!on.length && !extra) || !impBk; btn.textContent = !impBk ? "Escolha a conta acima" : on.length ? `Importar ${on.length}` : extra ? "Aplicar as correções" : "Nada novo para importar";
     const ajc = prev.querySelector("#impAjSaldo"); if (ajc) ajc.onchange = () => { ajSaldo = ajc.checked; drawPreview(); };
     const ib = prev.querySelector("#impBk"); if (ib) ib.onchange = () => { impBk = ib.value; if (isCard(impBk)) rows.forEach(r => { if (r.type === "entrada" && /pagamento|pgto|pag\.? ?fat/i.test(r.desc || "")) r.on = false; }); autoSub(); drawPreview(); };
@@ -5014,7 +5013,7 @@ ${list.slice(0, 60000)}`;
     try {
       raw = await lerArquivoExtrato(file, say, ctl);
     } catch (e) {
-      say(e?.msg || (e?.code === "cancelled" ? "" : e?.code === "not_granted" ? "Para ler PDF é preciso permitir que o NMS use o Claude. Ou exporte em OFX/CSV." : "Não consegui ler esse arquivo. Tente o formato OFX ou CSV do seu banco."));
+      say(e?.msg || (e?.code === "cancelled" ? "" : e?.code === "not_granted" ? "Para ler PDF é preciso permitir que o NM Financeiro use o Claude. Ou exporte em OFX/CSV." : "Não consegui ler esse arquivo. Tente o formato OFX ou CSV do seu banco."));
       drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return;
     }
     if (!raw.length) { say(`Não encontrei movimentos em "${esc(file.name)}". O arquivo precisa ter uma tabela com colunas de data e valor (ou crédito e débito). Formatos aceitos: OFX, CSV, Excel${sampleFn ? " e PDF com texto" : ""}. Dica: no app do banco, procure "Exportar extrato" e escolha OFX.`); drop.hidden = false; if ($("#pasteBox")) $("#pasteBox").hidden = false; return; }
@@ -5056,7 +5055,7 @@ ${list.slice(0, 60000)}`;
     await classifyWithClaude();
     phase = 2; drawSteps();
     const dups = rows.filter(r => r.dup).length, dupsTrf = rows.filter(r => r.dup && r.dupTrf && !r.dupTx).length;
-    if (!status.textContent) say(`${rows.length} movimentos lidos${dups ? ` · ${dups} já estavam no NMS${dupsTrf === dups ? " como movimentos de cofrinho (guardar/retirar), que aparecem em Bancos" : dupsTrf ? ` (${dupsTrf} deles como movimentos de cofrinho, em Bancos)` : ""}` : ""}.`);
+    if (!status.textContent) say(`${rows.length} movimentos lidos${dups ? ` · ${dups} já estavam no NM Financeiro${dupsTrf === dups ? " como movimentos de cofrinho (guardar/retirar), que aparecem em Bancos" : dupsTrf ? ` (${dupsTrf} deles como movimentos de cofrinho, em Bancos)` : ""}` : ""}.`);
     drawPreview();
   };
 
@@ -5247,7 +5246,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 }
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; document.querySelectorAll(".instBtn").forEach(b => b.hidden = false); });
-window.addEventListener("appinstalled", () => { installEvt = null; document.querySelectorAll(".instBtn").forEach(b => b.hidden = true); toast("NMS instalado no seu computador"); });
+window.addEventListener("appinstalled", () => { installEvt = null; document.querySelectorAll(".instBtn").forEach(b => b.hidden = true); toast("NM Financeiro instalado no seu computador"); });
 document.addEventListener("click", async e => { const b = e.target.closest(".instBtn"); if (!b || !installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; document.querySelectorAll(".instBtn").forEach(x => x.hidden = true); });
 // atalhos de teclado (computador): Alt+1…6 trocam de aba, N cria um novo item, Esc fecha janelas
 document.addEventListener("keydown", e => {

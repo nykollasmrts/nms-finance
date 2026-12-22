@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="NMS Staff">
-<title>Nykollas NM$ · Staff</title>
+<meta name="apple-mobile-web-app-title" content="NM Financeiro Staff">
+<title>NM Financeiro · Staff</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,8 +200,8 @@ h1{font-size:clamp(20px,1.1vw + 12px,30px)}
 <body>
 <header>
   <div class="bar">
-    <a class="voltar" href="./" title="Voltar para o app NMS">‹ <span>App Nykollas NM$</span></a>
-    <div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>staff</span></div>
+    <a class="voltar" href="./" title="Voltar para o app NM Financeiro">‹ <span>App NM Financeiro</span></a>
+    <div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b><span>staff</span></div>
     <span class="sync" id="sync">Conectando…</span>
     <button class="fsbtn" id="fsbtn" title="Tela cheia" hidden>⛶ <span>Tela cheia</span></button>
   </div>
@@ -215,7 +215,7 @@ h1{font-size:clamp(20px,1.1vw + 12px,30px)}
 <script src="config.js"></script>
 <script>
 /* ============================================================
-   NMS Staff — atividades diárias da equipe NMS
+   NM Financeiro Staff — atividades diárias da equipe NM Financeiro
    Os dados ficam no Supabase (tabela nms_staff) e só quem está
    autorizado no banco (Nykollas e Kayan) lê ou grava.
    ============================================================ */
@@ -268,7 +268,7 @@ function render(){
 
   app.innerHTML = `<div class="layout"><aside class="side">
   <div class="dayHead">
-    <div><h1>${esc(rotuloDia(S.dia))}</h1><div class="sub muted small">Atividades da equipe NMS</div></div>
+    <div><h1>${esc(rotuloDia(S.dia))}</h1><div class="sub muted small">Atividades da equipe NM Financeiro</div></div>
     <div class="dayNav">
       <button class="iconBtn" data-go="-1" aria-label="Dia anterior">‹</button>
       <span class="datePick"><input type="date" id="pick" value="${S.dia}" aria-label="Escolher dia"></span>
@@ -443,14 +443,14 @@ async function puxar(){
 function agendar(ms){ clearTimeout(S.t); S.t=setTimeout(puxar,ms??300); }
 async function iniciar(){
   const C=window.NMS_CONFIG||{};
-  if(!window.supabase||!C.supabaseUrl||/COLE_AQUI/.test(String(C.supabaseUrl)+C.supabaseAnonKey)) return gate('Staff indisponível','Este recurso só funciona com o app NMS conectado à nuvem.',true);
+  if(!window.supabase||!C.supabaseUrl||/COLE_AQUI/.test(String(C.supabaseUrl)+C.supabaseAnonKey)) return gate('Staff indisponível','Este recurso só funciona com o app NM Financeiro conectado à nuvem.',true);
   S.sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   let u=null; try{ const {data}=await S.sb.auth.getSession(); u=data.session&&data.session.user; }catch(e){}
-  if(!u) return gate('Entre no app primeiro','Faça login no app NMS e abra o Staff pelo menu.',true);
+  if(!u) return gate('Entre no app primeiro','Faça login no app NM Financeiro e abra o Staff pelo menu.',true);
   S.uid=u.id;
   const {data:pode,error}=await S.sb.rpc('nms_pode_staff');
   if(error) return gate('Sem conexão','Não foi possível conferir seu acesso agora. Verifique a internet e tente de novo.',true);
-  if(!pode) return gate('Acesso restrito','O Staff é exclusivo da equipe NMS autorizada.',true);
+  if(!pode) return gate('Acesso restrito','O Staff é exclusivo da equipe NM Financeiro autorizada.',true);
   const [eq,it]=await Promise.all([S.sb.rpc('nms_staff_equipe'), S.sb.from('nms_staff').select('*').order('dia').limit(5000)]);
   if(eq.error||it.error) return gate('Sem conexão','Não foi possível carregar as atividades agora. Tente de novo em instantes.',true);
   S.equipe=eq.data||[]; S.itens=it.data||[];

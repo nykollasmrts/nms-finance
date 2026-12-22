@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="NMS Diagnóstico">
-<title>Nykollas NM$ · Diagnóstico</title>
+<meta name="apple-mobile-web-app-title" content="NM Financeiro Diagnóstico">
+<title>NM Financeiro · Diagnóstico</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -312,8 +312,8 @@ html{-webkit-tap-highlight-color:transparent}
 <body>
 <header>
   <div class="bar">
-    <a class="voltar" href="./" title="Voltar para o app NMS">‹ <span>App Nykollas NM$</span></a>
-    <div class="logo" onclick="go('clientes')"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>diagnóstico e precificação</span></div>
+    <a class="voltar" href="./" title="Voltar para o app NM Financeiro">‹ <span>App NM Financeiro</span></a>
+    <div class="logo" onclick="go('clientes')"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b><span>diagnóstico e precificação</span></div>
     <span class="sync" id="sync">Conectando…</span>
     <nav id="nav">
       <button data-v="clientes" onclick="go('clientes')">Clientes</button>
@@ -332,8 +332,8 @@ html{-webkit-tap-highlight-color:transparent}
 <script src="config.js"></script>
 <script>
 /* ============================================================
-   NMS Diagnóstico e Precificação — ferramenta interna
-   Dentro do app NMS: os dados ficam no Supabase (tabela nms_diagnostico)
+   NM Financeiro Diagnóstico e Precificação — ferramenta interna
+   Dentro do app NM Financeiro: os dados ficam no Supabase (tabela nms_diagnostico)
    e só quem está autorizado no banco (Nykollas e Kayan) lê ou grava.
    ============================================================ */
 
@@ -349,7 +349,7 @@ const DEFAULT_CONFIG = {
   complexidade: {baixa:1, media:1.15, alta:1.3},
   complexAuto: {fatMedia:80000, fatAlta:300000, funcMedia:6, funcAlta:16},
   tabela: 3,
-  fixoMensal: 680,        // mensalidade fixa da NMS
+  fixoMensal: 680,        // mensalidade fixa da NM Financeiro
   variavelPct: 0.5,       // % sobre o valor recebido por mês (faturamento)
   variavelTeto: 0,        // teto da parte variável em R$ (0 = sem teto)
   minimoMensal: 680,
@@ -360,7 +360,7 @@ const DEFAULT_CONFIG = {
   custoHora: 40, margemMin: 35,
   capacidade: {limiteResultadoPct:30, limiteFaturamentoPct:5, ganhoPct:2, folegoMin:1},
   faixas: {saudavel:70, atencao:40},
-  empresa: {nome:'Nykollas NM$ Assistência Financeira', responsavel:'', endereco:'', foro:'Goiânia/GO', whatsapp:'', email:'', site:'nmsbpofinanceiro.netlify.app', instagram:'@nmsbpofinanceiro', cidade:'Goiânia - GO'},
+  empresa: {nome:'NM Financeiro', responsavel:'', endereco:'', foro:'Goiânia/GO', whatsapp:'', email:'', site:'nmsbpofinanceiro.netlify.app', instagram:'@nmsbpofinanceiro', cidade:'Goiânia - GO'},
   banco: {banco:'', titular:'', cpf:'', agencia:'', conta:'', pix:''}, // dados pessoais e bancários ficam só na nuvem, nunca no código público
   propostaPadrao: {validadeDias:15, prazoImplantacao:'Até 15 dias após a assinatura', vencimento:'Todo dia 10', formaPagamento:'Pix ou transferência', contrato:'Mínimo de 6 meses', duracaoMeses:6, diaRelatorio:10},
   indicadores: {
@@ -503,14 +503,14 @@ async function puxar(){
 }
 async function nuvemIniciar(){
   const C=window.NMS_CONFIG||{};
-  if(!window.supabase||!C.supabaseUrl||/COLE_AQUI/.test(String(C.supabaseUrl)+C.supabaseAnonKey)) return gate('Diagnóstico indisponível','Este recurso só funciona com o app NMS conectado à nuvem.',true);
+  if(!window.supabase||!C.supabaseUrl||/COLE_AQUI/.test(String(C.supabaseUrl)+C.supabaseAnonKey)) return gate('Diagnóstico indisponível','Este recurso só funciona com o app NM Financeiro conectado à nuvem.',true);
   NV.sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   let u=null; try{ const {data}=await NV.sb.auth.getSession(); u=data.session&&data.session.user; }catch(e){}
-  if(!u) return gate('Entre no app primeiro','Faça login no app NMS e abra o Diagnóstico pela conta NMS (empresa).',true);
+  if(!u) return gate('Entre no app primeiro','Faça login no app NM Financeiro e abra o Diagnóstico pela conta NM Financeiro (empresa).',true);
   NV.uid=u.id;
   const {data:pode,error}=await NV.sb.rpc('nms_pode_diagnostico');
   if(error) return gate('Sem conexão','Não foi possível conferir seu acesso agora. Verifique a internet e tente de novo.',true);
-  if(!pode) return gate('Acesso restrito','O diagnóstico é exclusivo da equipe NMS autorizada.',true);
+  if(!pode) return gate('Acesso restrito','O diagnóstico é exclusivo da equipe NM Financeiro autorizada.',true);
   let rows; try{ rows=await linhasNuvem(); }catch(e){ return gate('Sem conexão','Não foi possível carregar os clientes agora. Tente de novo em instantes.',true); }
   const cfg=rows.find(r=>r.id===CFG_ID);
   const clientes=rows.filter(r=>r.tipo==='cliente').map(r=>r.data).sort(porCriado);
@@ -642,7 +642,7 @@ function calcPreco(c){
   const comFator = subtotal*fator;
   const descPacote = comFator*pacPct/100;
   const manPct = Math.min(Math.max(n(p.descontoManual),0),100);
-  // modelo NMS: fixo + % do valor recebido por mês + adicionais de serviço (se houver)
+  // modelo NM Financeiro: fixo + % do valor recebido por mês + adicionais de serviço (se houver)
   const fixo = qtd? n(cfg.fixoMensal) : 0;
   const varPct = n(cfg.variavelPct);
   let variavel = qtd? n(d.faturamento)*varPct/100 : 0;
@@ -679,9 +679,9 @@ function calcPreco(c){
   const margemOferta = ofOn && mensalOferta>0? (mensalOferta-custo)/mensalOferta : margem;
   const avisos=[];
   if(qtd && !n(d.faturamento)) avisos.push('Falta o faturamento no diagnóstico: sem ele a parte variável fica zerada.');
-  if(ofOn && margemOferta!==null && margemOferta<0) avisos.push('Durante a oferta (meses 1 a '+mesesOf+') a NMS fica abaixo do custo: margem de '+pct(margemOferta)+'. É o investimento para ganhar o cliente.');
+  if(ofOn && margemOferta!==null && margemOferta<0) avisos.push('Durante a oferta (meses 1 a '+mesesOf+') a NM Financeiro fica abaixo do custo: margem de '+pct(margemOferta)+'. É o investimento para ganhar o cliente.');
   if(manPct>n(cfg.descontoMax)) avisos.push('Desconto manual acima do limite de '+num(n(cfg.descontoMax),0)+'%.');
-  if(margem!==null && margem*100<n(cfg.margemMin)) avisos.push('Margem da NMS ('+pct(margem)+') abaixo do mínimo de '+num(n(cfg.margemMin),0)+'%.');
+  if(margem!==null && margem*100<n(cfg.margemMin)) avisos.push('Margem da NM Financeiro ('+pct(margem)+') abaixo do mínimo de '+num(n(cfg.margemMin),0)+'%.');
   if(minimoAplicado) avisos.push('Aplicada a mensalidade mínima de '+brl(n(cfg.minimoMensal))+'.');
   const faltaVolume = linhas.filter(l=>l.s.volume && n(l.s.extra)>0 && !has(d[{pagar:'lancPagar',receber:'lancReceber',contas:'contasBancarias'}[l.s.volume]]));
   if(faltaVolume.length) avisos.push('Falta informar o volume no diagnóstico para: '+faltaVolume.map(l=>l.s.nome).join(', ')+'.');
@@ -831,7 +831,7 @@ function tCadastro(c){
       ${fld('Responsável','cadastro.responsavel')}
       ${fld('Telefone / WhatsApp','cadastro.telefone',{type:'tel'})}
       ${fld('E-mail','cadastro.email',{type:'email'})}
-      ${fld('Como chegou até a NMS','cadastro.origem',{ph:'Indicação, Instagram, site...'})}
+      ${fld('Como chegou até a NM Financeiro','cadastro.origem',{ph:'Indicação, Instagram, site...'})}
       ${fld('Data do diagnóstico','cadastro.dataDiag',{type:'date'})}
     </div>
     <h3>Observações</h3>
@@ -1009,9 +1009,9 @@ function livePreco(c){
     <div class="kv"><span>Total no primeiro ano</span><b>${brl(pr.total12)}</b></div>
     <div class="kv"><span>Teto que o cliente aguenta</span><b>${cap?brl(cap.teto):'—'}</b></div>
     <div class="kv"><span>Retorno estimado para o cliente</span><b>${cap?brl(cap.ganho)+'/mês':'—'}</b></div>
-    <div class="kv"><span>Horas de trabalho da NMS</span><b>${num(pr.horas)} h/mês</b></div>
-    <div class="kv"><span>Custo da NMS</span><b>${brl(pr.custo)}</b></div>
-    <div class="kv"><span>Margem da NMS</span><b class="${pr.margem*100<n(DB.config.margemMin)?'bad':'ok'}">${pct(pr.margem)}</b></div>
+    <div class="kv"><span>Horas de trabalho da NM Financeiro</span><b>${num(pr.horas)} h/mês</b></div>
+    <div class="kv"><span>Custo da NM Financeiro</span><b>${brl(pr.custo)}</b></div>
+    <div class="kv"><span>Margem da NM Financeiro</span><b class="${pr.margem*100<n(DB.config.margemMin)?'bad':'ok'}">${pct(pr.margem)}</b></div>
   </details>`;
 }
 function capHTML(r,cap){
@@ -1020,7 +1020,7 @@ function capHTML(r,cap){
     <div class="kv"><span>Sobra no mês hoje</span><b>${brl(r.resultado)}</b></div>
     <div class="kv"><span>Teto de mensalidade recomendado</span><b>${brl(cap.teto)}</b></div>
     <div class="kv"><span>Sobra depois da mensalidade</span><b class="${cap.sobra<0?'bad':''}">${brl(cap.sobra)}</b></div>
-    <div class="kv"><span>Retorno estimado com a NMS <span class="muted small">(${num(n(DB.config.capacidade.ganhoPct),1)}% do faturamento)</span></span><b>${brl(cap.ganho)}</b></div>
+    <div class="kv"><span>Retorno estimado com a NM Financeiro <span class="muted small">(${num(n(DB.config.capacidade.ganhoPct),1)}% do faturamento)</span></span><b>${brl(cap.ganho)}</b></div>
     <div class="kv"><span>Retorno líquido para o cliente</span><b class="${cap.retorno<0?'bad':'ok'}">${brl(cap.retorno)}</b></div>
     <div class="kv"><span>Cada R$ 1 investido retorna</span><b>${cap.roi==null?'—':brl(cap.roi)}</b></div>`;
 }
@@ -1033,7 +1033,7 @@ function tResumo(c){
       <button class="btn ghost" onclick="window.print()">Imprimir resumo interno</button>
       <button class="btn" onclick="go('cliente',undefined,'proposta')">Gerar proposta para o cliente →</button></div>
   <div class="card doc">
-    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div><span class="muted small">${data}</span></div>
+    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b></div><span class="muted small">${data}</span></div>
     <h1 style="margin-top:18px">Diagnóstico e proposta</h1>
     <div class="muted">${esc(cd.razao||nomeCliente(c))}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
     <div class="sec"><h3>Saúde financeira</h3>
@@ -1064,8 +1064,8 @@ function tResumo(c){
   ${pr.qtd?`<div class="card no-print" style="margin-top:16px"><h3>Uso interno (não sai na impressão)</h3>
     <div class="kv"><span>Esforço estimado</span><b>${num(pr.horas)} h/mês</b></div>
     <div class="kv"><span>Custo interno</span><b>${brl(pr.custo)}</b></div>
-    <div class="kv"><span>Margem NMS${pr.ofOn?' (valor integral)':''}</span><b>${pct(pr.margem)}</b></div>
-    ${pr.ofOn?`<div class="kv"><span>Margem NMS na oferta</span><b>${pct(pr.margemOferta)}</b></div>`:''}
+    <div class="kv"><span>Margem NM Financeiro${pr.ofOn?' (valor integral)':''}</span><b>${pct(pr.margem)}</b></div>
+    ${pr.ofOn?`<div class="kv"><span>Margem NM Financeiro na oferta</span><b>${pct(pr.margemOferta)}</b></div>`:''}
     ${pr.avisos.length?`<ul class="alerts">${pr.avisos.map(a=>`<li class="warn">${esc(a)}</li>`).join('')}</ul>`:''}</div>`:''}`;
 }
 const OPORTUNIDADES = [
@@ -1074,7 +1074,7 @@ const OPORTUNIDADES = [
   {se:(r,ck)=>ck.pagaJuros==='sim', t:'Acabar com juros e multas', d:'Contas pagas no prazo, sem dinheiro jogado fora com atraso.'},
   {se:(r,ck)=>ck.inadimplencia==='sim', t:'Receber na data certa', d:'Acompanhamento de quem está devendo e cobrança no dia certo.'},
   {se:(r,ck)=>ck.usaLimite==='sim', t:'Sair do cheque especial', d:'Planejamento do caixa para não depender do limite do banco.'},
-  {se:(r,ck)=>ck.temControle==='nao', t:'Financeiro organizado', d:'Todas as contas num só lugar, no sistema NMS, com acesso pelo celular.'},
+  {se:(r,ck)=>ck.temControle==='nao', t:'Financeiro organizado', d:'Todas as contas num só lugar, no sistema NM Financeiro, com acesso pelo celular.'},
   {se:(r,ck)=>r.folego!==null && r.folego<1, t:'Mais fôlego no caixa', d:'Previsão das próximas semanas e alerta antes do aperto.'},
   {se:(r,ck)=>r.preenchido && r.resultado<0, t:'Voltar ao azul', d:'Entender onde o dinheiro está indo e o que ajustar para fechar o mês no positivo.'},
   {se:(r,ck)=>r.mcPct!==null && r.mcPct>0 && r.mcPct<0.3, t:'Melhorar a margem', d:'Ver quanto sobra de cada venda e onde dá para ganhar mais.'}
@@ -1142,12 +1142,12 @@ function propostaDoc(c){
     p.prazoImplantacao?['Implantação',p.prazoImplantacao]:null, p.vencimento?['Vencimento',p.vencimento]:null,
     p.formaPagamento?['Pagamento',p.formaPagamento]:null, validade?['Proposta válida até',validade]:null ].filter(Boolean);
   return `
-  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div>
+  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b></div>
     <div class="small muted" style="text-align:right">Proposta nº ${esc(p.numero)} · ${dataBR(p.data)}</div></div>
   <h1 style="margin-top:20px">Proposta para ${esc(nome)}</h1>
   <div class="muted small" style="margin-top:4px">${esc(cd.razao||nome)}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
   <div class="sec"><h3>O que fazemos por você</h3>
-    ${pr.qtd?`<div class="chips">${pr.linhas.map(l=>`<span>${esc(l.s.nome)}</span>`).join('')}<span>Sistema NMS no PC e no celular</span></div>`:'<p class="muted">Nenhum serviço selecionado.</p>'}
+    ${pr.qtd?`<div class="chips">${pr.linhas.map(l=>`<span>${esc(l.s.nome)}</span>`).join('')}<span>Sistema NM Financeiro no PC e no celular</span></div>`:'<p class="muted">Nenhum serviço selecionado.</p>'}
     ${p.mostrarOpp?`<ul class="ganhos">${opps.map(o=>`<li><b>${esc(o.t)}.</b> ${esc(o.d)}</li>`).join('')}</ul>`:''}
   </div>
   <div class="sec"><h3>Investimento</h3>
@@ -1182,7 +1182,7 @@ function clausulasHTML(c){
   const venc=String(p.vencimento||'').replace(/^todo\s+/i,'').trim();
   const hoje=new Date(), mesesN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   const cl=[
-   ['Objeto',`A CONTRATADA prestará à CONTRATANTE serviços de BPO financeiro com o sistema NMS: ${esc(serv)}. Não estão incluídos contabilidade, apuração de impostos, folha de pagamento nem consultoria jurídica.`],
+   ['Objeto',`A CONTRATADA prestará à CONTRATANTE serviços de BPO financeiro com o sistema NM Financeiro: ${esc(serv)}. Não estão incluídos contabilidade, apuração de impostos, folha de pagamento nem consultoria jurídica.`],
    ['Prazo',`Este contrato vale por ${meses} (${extenso(meses)}) meses, de <b>${dataBR(p.inicio)||'___/___/____'}</b> a <b>${dataBR(fim)||'___/___/____'}</b>, e será renovado automaticamente por iguais períodos se nenhuma parte avisar o contrário, por escrito, com 30 (trinta) dias de antecedência.`],
    ['Preço',`Taxa de implantação de <b>${brl(pr.implantacao)}</b>, paga uma única vez, e mensalidade de <b>${brl(pr.mensal)}</b>, com vencimento ${esc(venc?('no '+venc):'todo dia ___')} de cada mês, via ${esc(p.formaPagamento||'___')}. Os valores serão reajustados a cada 12 (doze) meses pelo IPCA/IBGE.`],
    ['Atraso','O atraso no pagamento gera multa de 2% (dois por cento) e juros de 1% (um por cento) ao mês. Com mais de 15 (quinze) dias de atraso, a CONTRATADA pode suspender os serviços após aviso por escrito.'],
@@ -1194,7 +1194,7 @@ function clausulasHTML(c){
    ['Disposições finais',`Alterações só valem por escrito e assinadas pelas partes. Este contrato poderá ser transferido para a pessoa jurídica que a CONTRATADA vier a constituir para a mesma atividade, mediante simples comunicação. As partes reconhecem a validade da assinatura eletrônica. Fica eleito o foro da Comarca de ${esc(emp.foro||'Goiânia/GO')}.`]
   ];
   return `<div class="clausulas">
-    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div><div class="small muted">Proposta nº ${esc(p.numero)} · página 2</div></div>
+    <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b></div><div class="small muted">Proposta nº ${esc(p.numero)} · página 2</div></div>
     <h2 style="margin:16px 0 4px">Condições do contrato de prestação de serviços</h2>
     <p class="small muted" style="margin:0 0 10px">CONTRATANTE: ${esc(cd.razao||nomeCliente(c))}${cd.cnpj?', CNPJ '+esc(cd.cnpj):''}. CONTRATADA: ${esc(emp.responsavel||'')}${(DB.config.banco||{}).cpf?', CPF '+esc(DB.config.banco.cpf):''}${emp.responsavel?', que atua sob o nome comercial ':''}${esc(emp.nome)}${emp.endereco?', com endereço na '+esc(emp.endereco):''}. Contrato regido pelos arts. 593 a 609 do Código Civil.</p>
     <ol class="cl">${cl.map(x=>`<li><b>${x[0]}.</b> ${x[1]}</li>`).join('')}</ol>
@@ -1249,13 +1249,13 @@ function renovacaoDoc(c){
   const cond=[ ['Início da renovação',dataBR(inicio)||'—'], ['Término',termino?dataBR(termino)+' ('+n(R.meses)+' meses)':'—'],
     ['Contrato anterior até',dataBR(R.fimAtual)||'—'], R.vencimento?['Vencimento',R.vencimento]:null, R.formaPagamento?['Pagamento',R.formaPagamento]:null, ['Implantação','Sem nova cobrança'] ].filter(Boolean);
   return `
-  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b>Nykollas NM<em>$</em></b><span>assistência financeira</span></div>
+  <div class="row spread"><div class="logo"><img class="lgIc" src="icons/marca-icone.png" alt=""><b><em>NM</em> Financeiro</b></div>
     <div class="small muted" style="text-align:right">Renovação nº ${esc(R.numero)} · ${dataBR(R.data)}</div></div>
   <h1 style="margin-top:20px">Renovação de contrato · ${esc(nome)}</h1>
   <div class="muted small" style="margin-top:4px">${esc(cd.razao||nome)}${cd.cnpj?' · CNPJ '+esc(cd.cnpj):''}${cd.responsavel?' · A/C '+esc(cd.responsavel):''}</div>
-  <div class="sec"><p>Obrigado por continuar com a NMS. Este documento renova o contrato de prestação de serviços financeiros por mais <b>${n(R.meses)} meses</b>, nas condições abaixo.</p></div>
+  <div class="sec"><p>Obrigado por continuar com a NM Financeiro. Este documento renova o contrato de prestação de serviços financeiros por mais <b>${n(R.meses)} meses</b>, nas condições abaixo.</p></div>
   <div class="sec"><h3>Serviços que continuam</h3>
-    <div class="chips">${pr.linhas.map(l=>`<span>${esc(l.s.nome)}</span>`).join('')}<span>Sistema NMS no PC e no celular</span></div></div>
+    <div class="chips">${pr.linhas.map(l=>`<span>${esc(l.s.nome)}</span>`).join('')}<span>Sistema NM Financeiro no PC e no celular</span></div></div>
   <div class="sec"><h3>Investimento</h3>
     <div class="hero">
       <div class="box dark"><div class="lb">Mensalidade</div><div class="vl">${brl(mensal)}</div>
@@ -1275,12 +1275,12 @@ function gerarRenovacao(){
   const reg={tipo:'Renovação', inicio, termino, meses:n(R.meses), mensal, implantacao:0, documento:R.numero, gerado:isoDe(new Date())};
   const i=c.contratos.findIndex(x=>x.documento===R.numero); if(i>=0) c.contratos[i]=reg; else c.contratos.push(reg);
   c.status='Fechado'; touch();
-  const t=document.title; document.title='Renovação NMS - '+nomeCliente(c)+' - '+R.numero;
+  const t=document.title; document.title='Renovação NM Financeiro - '+nomeCliente(c)+' - '+R.numero;
   setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title=t; c.renovacao={}; save(); render(); },500); },50);
 }
 function gerarPDF(){
   const c=cliente(); const p=prop(c); save();
-  const t=document.title; document.title='Proposta NMS - '+nomeCliente(c)+' - '+p.numero;
+  const t=document.title; document.title='Proposta NM Financeiro - '+nomeCliente(c)+' - '+p.numero;
   if(c.status==='Prospecção'||c.status==='Diagnóstico feito'){ c.status='Proposta enviada'; }
   // registra/atualiza o contrato inicial no histórico
   const pr=calcPreco(c); c.contratos=c.contratos||[];
@@ -1292,7 +1292,7 @@ function gerarPDF(){
 function copiarResumo(){
   const c=cliente(), r=calcDiag(c.diag), pr=calcPreco(c), cap=calcCapacidade(r,pr.mensal);
   const L=[];
-  L.push('*Nykollas NM$ Assistência Financeira: diagnóstico e proposta*');
+  L.push('*NM Financeiro: diagnóstico e proposta*');
   L.push(nomeCliente(c)); L.push('');
   if(r.preenchido){
     L.push('*Saúde financeira:* '+(r.score??'—')+'/100 ('+toneLabel(r.score)+')');
@@ -1341,7 +1341,7 @@ function vConfig(){
     <button class="btn ghost sm" style="margin-top:10px" onclick="DB.config.servicos.push({id:uid(),nome:'Novo serviço',desc:'',preco:0,volume:'',incluso:0,extra:0,horas:0,ativo:true});save();render()">+ Adicionar serviço</button>
   </div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px">
-    <div class="card"><h3>Dados da NMS na proposta</h3>
+    <div class="card"><h3>Dados da NM Financeiro na proposta</h3>
       <div class="grid" style="grid-template-columns:1fr 1fr">
         <label class="f">Nome${cf('empresa.nome','text')}</label>
         <label class="f">WhatsApp${cf('empresa.whatsapp','text')}</label>
@@ -1407,7 +1407,7 @@ function vConfig(){
         <label class="f">Desconto nesses meses (%)${cf('oferta.descontoPct')}</label>
         <label class="f">Implantação na oferta (R$)${cf('oferta.implantacao')}</label>
       </div>
-      <h3>Custo interno da NMS</h3>
+      <h3>Custo interno da NM Financeiro</h3>
       <div class="grid" style="grid-template-columns:1fr 1fr">
         <label class="f">Custo por hora de trabalho (R$)${cf('custoHora')}</label>
         <label class="f">Margem mínima aceitável (%)${cf('margemMin')}</label>
@@ -1417,7 +1417,7 @@ function vConfig(){
       <div class="grid" style="grid-template-columns:1fr 1fr">
         <label class="f">Mensalidade até (% da sobra mensal)${cf('capacidade.limiteResultadoPct')}</label>
         <label class="f">Mensalidade até (% do faturamento)${cf('capacidade.limiteFaturamentoPct')}</label>
-        <label class="f">Retorno estimado da NMS (% do faturamento)${cf('capacidade.ganhoPct')}</label>
+        <label class="f">Retorno estimado da NM Financeiro (% do faturamento)${cf('capacidade.ganhoPct')}</label>
         <label class="f">Fôlego de caixa mínimo (meses)${cf('capacidade.folegoMin')}</label>
       </div>
       <p class="hint">O teto de mensalidade é o <b>menor</b> entre os dois limites. O retorno estimado representa juros e multas evitados, inadimplência recuperada e cortes de gastos que a organização costuma trazer.</p>
@@ -1443,7 +1443,7 @@ function removerSvc(i){
 function vBackup(){
   const ult=DB.ultimoBackup?new Date(DB.ultimoBackup).toLocaleString('pt-BR'):'nunca';
   return `<h1 style="margin-bottom:6px">Backup</h1>
-  <p class="muted" style="margin-top:0">Os dados ficam salvos na nuvem do NMS e aparecem para você e para o Kayan em qualquer aparelho. O backup é uma cópia extra em arquivo e também serve para trazer os clientes da versão antiga em HTML (exporte lá e importe aqui). Último backup: <b>${ult}</b>.</p>
+  <p class="muted" style="margin-top:0">Os dados ficam salvos na nuvem do NM Financeiro e aparecem para você e para o Kayan em qualquer aparelho. O backup é uma cópia extra em arquivo e também serve para trazer os clientes da versão antiga em HTML (exporte lá e importe aqui). Último backup: <b>${ult}</b>.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
     <div class="card"><h2>Exportar</h2><p class="muted small">Gera um arquivo .json com todos os clientes e as configurações.</p>
       <button class="btn" onclick="exportar()">Baixar backup (.json)</button>
@@ -1463,7 +1463,7 @@ function exportar(){
   setTimeout(render,200);
 }
 function exportarCSV(){
-  const cols=['Cliente','CNPJ','Segmento','Cidade','Responsável','Telefone','Status','Faturamento','Sobra no mês','Nota saúde','Classificação','Serviços','Mensalidade','Mensalidade na oferta','Meses de oferta','Implantação','Margem NMS','Cabe no caixa'];
+  const cols=['Cliente','CNPJ','Segmento','Cidade','Responsável','Telefone','Status','Faturamento','Sobra no mês','Nota saúde','Classificação','Serviços','Mensalidade','Mensalidade na oferta','Meses de oferta','Implantação','Margem NM Financeiro','Cabe no caixa'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const f2=v=>(v==null||!isFinite(v))?'':v.toFixed(2).replace('.',',');
   const rows=DB.clientes.map(c=>{const r=calcDiag(c.diag),p=calcPreco(c),cap=calcCapacidade(r,p.mensal);
@@ -1475,7 +1475,7 @@ function importar(file){
   const rd=new FileReader();
   rd.onload=()=>{
     let d; try{ d=JSON.parse(rd.result); }catch(e){ alert('Arquivo inválido.'); return; }
-    if(!d||!Array.isArray(d.clientes)){ alert('Este arquivo não é um backup do NMS Diagnóstico.'); return; }
+    if(!d||!Array.isArray(d.clientes)){ alert('Este arquivo não é um backup do NM Financeiro Diagnóstico.'); return; }
     const substituir=confirm('Backup com '+d.clientes.length+' cliente(s).\n\nOK = SUBSTITUIR tudo (clientes e configurações) pelo backup.\nCancelar = JUNTAR com os dados atuais (clientes do backup atualizam os de mesmo cadastro).');
     if(substituir){ DB={versao:1,clientes:d.clientes,config:mergeDefaults(DEFAULT_CONFIG,d.config),ultimoBackup:d.ultimoBackup||null}; }
     else { d.clientes.forEach(c=>{const i=DB.clientes.findIndex(x=>x.id===c.id); if(i>=0){ if((c.atualizado||'')>(DB.clientes[i].atualizado||'')) DB.clientes[i]=c; } else DB.clientes.push(c);}); }

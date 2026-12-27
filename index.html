@@ -19,6 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="nms-cloud.js"></script>
+<script src="setores.js"></script>
 </head>
 <body>
 <style>
@@ -1452,6 +1453,27 @@ h1,h2,h3{color:var(--fg)}
   .panel.fold > h2{flex-wrap:wrap;min-height:0;row-gap:0}
   .panel.fold > h2 small{max-width:none;justify-content:flex-start;text-align:left;margin-top:0}
 }
+/* v3.1: portfólio de empresas por setor */
+.ramoBar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:var(--r-card,14px);padding:6px 12px;font-size:13.5px}
+.ramoBar span{flex:1;min-width:0}.ramoBar b,.ramoBar small{display:block}.ramoBar small{color:var(--muted);font-size:12px}.ramoBar em{font-style:normal;font-weight:600;font-size:13px;color:var(--accent);white-space:nowrap}
+.ramoBar.falta{border-color:var(--accent)}
+.ramoBar .cIco,.ramoC .cIco,.ramoT .cIco,.portR .cIco{flex:none;color:var(--accent)}
+.ramoSet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ramoSet button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:9px 10px;text-align:left}
+.ramoSet b,.ramoSet small{display:block}.ramoSet small{color:var(--muted);font-size:12px;line-height:1.3;margin-top:2px}
+.ramoSet button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.ramoSet button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.ramoG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ramoC{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:10px 12px;text-align:left;min-width:0}
+.ramoC:hover,.ramoC.on{border-color:var(--accent)}.ramoC.on{background:var(--sunk)}
+.ramoC span{min-width:0}.ramoC b,.ramoC small{display:block}.ramoC small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.ramoT{display:flex;gap:12px;align-items:center}.ramoT small{color:var(--muted)}
+.ramoD{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}.ramoD .full{grid-column:1/-1}.ramoD b{font-size:13.5px}
+.ramoD ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.4}
+.ramoChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ramoChips .chip{white-space:normal}
+.ramoMt input{max-width:120px}.kpiMais{margin-top:8px;justify-content:flex-end}
+.portG{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.portG>div>small{display:block;color:var(--muted);margin:2px 0 8px}
+.portR{display:flex;align-items:center;gap:10px}.portR .mName{flex:1}.portR .mName small{display:block;color:var(--muted);font-weight:400}
+@media (max-width:639px){.ramoG,.ramoD{grid-template-columns:1fr}.ramoSet small{display:none}.ramoSet button{text-align:center}}
 </style>
 
 <div class="lock" id="lock">
@@ -1621,8 +1643,26 @@ const PJ_RULES = [
 ];
 let catsPRef = () => [];
 const catsMeus = tipo => catsPRef().filter(c => (c.tipo || "pf") === tipo);
+/* ---------- portfólio de empresas (setores.js): o ramo escolhido define categorias, indicadores e nomes na tela (v3.1.0) ---------- */
+const PORT = window.NMS_SETORES || { SAIDA:{}, ENTRADA:{}, SETORES:[], RAMOS:[], ramo: () => null };
+const RG = { csp:["Custos dos serviços e produtos","var"], com:["Despesas comerciais","var"], ded:["Deduções da receita","imp"], pes:["Despesas com pessoal","fix"], adm:["Despesas administrativas","fix"], fin:["Despesas financeiras","fix"] };
+const RAMO_CATS = {};
+for (const [k, [d, c]] of Object.entries(PORT.SAIDA)) RAMO_CATS[k] = { k, g: RG[d][0], t: RG[d][1], d, c };
+for (const [k, [c]] of Object.entries(PORT.ENTRADA)) RAMO_CATS[k] = { k, d:"rec", c };
+const RAMO_RE = {}; for (const [k, v] of [...Object.entries(PORT.SAIDA), ...Object.entries(PORT.ENTRADA)]) RAMO_RE[k] = new RegExp(v[v.length - 1]);
+let ramoRef = () => null; /* ramo da conta aberta (só empresa); definido depois do state */
+/* categoria geral -> a categoria que faz o papel dela no ramo escolhido */
+const doRamo = k => { const R = ramoRef(); if (!R) return k; if (k === "Vendas de produtos" || k === "Prestação de serviços") return R.ent[0]; return R.troca[k] || k; };
+function ramoCats(){
+  const R = ramoRef(); if (!R) return PJ_CATS;
+  const meus = new Set(catsMeus("pj").map(c => plain(c.k))), livre = c => !meus.has(plain(c.k)); /* categoria própria com o mesmo nome vale mais */
+  const ficam = PJ_CATS.saida.filter(c => !R.troca[c.k]);
+  const ORD = ["csp","com","mkt","ded","pes","adm","fin","capex"];
+  return { saida: [...R.sai.map(k => RAMO_CATS[k]).filter(livre), ...ficam].sort((a,b) => ORD.indexOf(a.d) - ORD.indexOf(b.d)),
+    entrada: [...R.ent.map(k => RAMO_CATS[k]).filter(livre), PJ_CATS.entrada.find(c => c.d === "recfin")] };
+}
 function applyTipo(t){
-  const src = t === "pj" ? PJ_CATS : PF_CATS;
+  const src = t === "pj" ? ramoCats() : PF_CATS;
   /* categorias criadas pelo usuário (state.catsP) entram no fim da lista do tipo de conta; as ocultas ficam de fora */
   const meus = type => catsMeus(t).filter(c => c.type === type && !c.inativo);
   CATS.saida.splice(0, CATS.saida.length, ...src.saida, ...meus("saida")); CATS.entrada.splice(0, CATS.entrada.length, ...src.entrada, ...meus("entrada"));
@@ -1643,10 +1683,10 @@ async function learn(pairs){
   await saveBase();
 }
 async function saveBase(){
-  const body = { regras: state.regras, limites: state.limites, vigias: state.vigias, tom: state.tom, tipo: state.tipo, carteiras: state.carteiras || [], bancos: state.bancos || [], ccs: state.ccs || [], catsP: state.catsP || [], subsP: state.subsP || {}, ...(state.senhaHash ? { senhaHash: state.senhaHash } : {}) };
+  const body = { regras: state.regras, limites: state.limites, vigias: state.vigias, tom: state.tom, tipo: state.tipo, carteiras: state.carteiras || [], bancos: state.bancos || [], ccs: state.ccs || [], catsP: state.catsP || [], subsP: state.subsP || {}, ...(state.ramo ? { ramo: state.ramo } : {}), ...(state.ramoMeta != null ? { ramoMeta: state.ramoMeta } : {}), ...(state.senhaHash ? { senhaHash: state.senhaHash } : {}) };
   if (baseDoc) await baseDoc.set(body); else local.save();
 }
-const catInfo = k => [...CATS.saida, ...CATS.entrada].find(c => c.k === k) || [...PF_CATS.saida, ...PF_CATS.entrada, ...PJ_CATS.saida, ...PJ_CATS.entrada].find(c => c.k === k) || catsPRef().find(c => c.k === k) || {k, c:"--c9"};
+const catInfo = k => [...CATS.saida, ...CATS.entrada].find(c => c.k === k) || [...PF_CATS.saida, ...PF_CATS.entrada, ...PJ_CATS.saida, ...PJ_CATS.entrada].find(c => c.k === k) || catsPRef().find(c => c.k === k) || RAMO_CATS[k] || {k, c:"--c9"};
 const catColor = k => `var(${catInfo(k).c})`;
 // dicionário de palavras (descrição normalizada: minúsculas, sem acento). A ordem importa: o mais específico vem antes.
 const RULES = [
@@ -1721,6 +1761,15 @@ const guessCat = (desc, type, hist) => {
   if (learned) return learned.c;
   const minha = catPorPalavra(desc, type); if (minha) return minha;
   if (state.tipo === "pj") {
+    const R = ramoRef();
+    if (R) { /* primeiro as palavras do ramo; depois as regras gerais, levadas para a categoria do ramo */
+      const d = plain(desc);
+      if (type === "entrada") { if (/rendiment|estorno|reembolso|juros/.test(d) && !R.ent.some(k => /reembolso/i.test(k) && RAMO_RE[k].test(d))) return "Outras receitas"; return R.ent.find(k => RAMO_RE[k].test(d)) || R.ent[0]; }
+      const m = R.sai.find(k => RAMO_RE[k].test(d)); if (m) return m;
+      for (const [re, k] of PJ_RULES) if (re.test(desc)) return doRamo(k);
+      for (const [re, k] of RULES) if (re.test(d)) return doRamo(PF2PJ[k] || "Outras despesas");
+      return "Outras despesas";
+    }
     if (type === "entrada") return /servi|consult|honor|projeto|contrato|mensalidade/i.test(desc) ? "Prestação de serviços" : /rendiment|estorno|reembolso|juros/i.test(desc) ? "Outras receitas" : "Vendas de produtos";
     for (const [re, k] of PJ_RULES) if (re.test(desc)) return k;
     for (const [re, k] of RULES) if (re.test(plain(desc))) return PF2PJ[k] || "Outras despesas";
@@ -1775,11 +1824,16 @@ async function comDesfazer(run, msg){
 }
 
 /* ---------- armazenamento ---------- */
-const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], catsP: [], subsP: {}, fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", ftipo: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
+const state = { tx: [], ag: [], forn: [], cli: [], trf: [], bancos: [], ccs: [], catsP: [], subsP: {}, ramo: "", ramoMeta: null, fcc: "", bkSel: null, cpTab: "pagar", cpFiltro: "mes", regras: {}, limites: {}, vigias: [{ termo:"iFood", limite:200, vezes:4 }], tom: "normal", tipo: "pf", ym: ymOf(todayStr()), tab: "painel", selDay: null, selCat: null, q: "", ftipo: "", fcat: "", fsub: "", sel: new Set(), visTx: [], mode: "loading" };
 catsPRef = () => state.catsP || [];
 const LS = "meucaixa.v1";
 const LOCAL_SEED = {"pessoal": {"tx": [{"amount": 1400, "cat": "Moradia", "createdAt": 13, "date": "2026-10-10", "desc": "Aluguel", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-aluguel-2026-10"}, {"amount": 119.9, "cat": "Contas e assinaturas", "createdAt": 14, "date": "2026-10-15", "desc": "Internet", "exemplo": true, "src": "agenda", "type": "saida", "id": "ag-exa-internet-2026-10"}, {"amount": 5200, "cat": "Salário", "createdAt": 1, "date": "2026-10-05", "desc": "Salário", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-01"}, {"amount": 584.37, "cat": "Mercado", "createdAt": 2, "date": "2026-10-06", "desc": "Supermercado do mês", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-02"}, {"amount": 48.9, "cat": "Delivery", "createdAt": 3, "date": "2026-10-08", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-03"}, {"amount": 96.5, "cat": "Restaurante", "createdAt": 4, "date": "2026-10-11", "desc": "Almoço de domingo", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-04"}, {"amount": 200, "cat": "Transporte", "createdAt": 5, "date": "2026-10-13", "desc": "Posto de combustível", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-05"}, {"amount": 31.4, "cat": "Padaria e lanches", "createdAt": 6, "date": "2026-10-14", "desc": "Padaria", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-06"}, {"amount": 289.9, "cat": "Compras", "createdAt": 7, "date": "2026-10-16", "desc": "Compras online", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-07"}, {"amount": 72.3, "cat": "Delivery", "createdAt": 8, "date": "2026-10-17", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-08"}, {"amount": 138.6, "cat": "Saúde", "createdAt": 9, "date": "2026-10-18", "desc": "Farmácia", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-09"}, {"amount": 120, "cat": "Lazer", "createdAt": 10, "date": "2026-10-19", "desc": "Cinema", "exemplo": true, "src": "manual", "type": "saida", "id": "ex-10"}, {"amount": 650, "cat": "Freelas e extras", "createdAt": 11, "date": "2026-10-20", "desc": "Edição de vídeo", "exemplo": true, "src": "manual", "type": "entrada", "id": "ex-11"}, {"amount": 212.15, "cat": "Mercado", "createdAt": 12, "date": "2026-10-20", "desc": "Feira e hortifrúti", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-12"}, {"amount": 39.9, "cat": "Delivery", "createdAt": 15, "date": "2026-10-12", "desc": "IFD*PIZZARIA BELLA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-13"}, {"amount": 58, "cat": "Delivery", "createdAt": 16, "date": "2026-10-15", "desc": "IFD*SUSHI DA CASA", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-14"}, {"amount": 44.5, "cat": "Delivery", "createdAt": 17, "date": "2026-10-20", "desc": "iFood", "exemplo": true, "src": "extrato", "type": "saida", "id": "ex-15"}], "ag": [{"amount": 1400, "ate": "", "cat": "Moradia", "createdAt": 1, "date": "2026-10-10", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel", "type": "saida", "id": "exa-aluguel"}, {"amount": 820, "ate": "", "cat": "Outros gastos", "createdAt": 9, "date": "2026-10-31", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Fatura do cartão", "type": "saida", "id": "exa-cartao"}, {"amount": 69.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 3, "date": "2026-10-18", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Plano de celular", "type": "saida", "id": "exa-celular"}, {"amount": 230, "ate": "", "cat": "Moradia", "createdAt": 4, "date": "2026-10-23", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Conta de energia", "type": "saida", "id": "exa-energia"}, {"amount": 650, "ate": "", "cat": "Compras", "createdAt": 7, "date": "2026-10-29", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Microfone de lapela para gravações", "type": "saida", "id": "exa-equip"}, {"amount": 380, "ate": "", "cat": "Educação", "createdAt": 6, "date": "2026-10-27", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Mensalidade da escolinha", "type": "saida", "id": "exa-escola"}, {"amount": 450, "ate": "", "cat": "Mercado", "createdAt": 5, "date": "2026-10-24", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Mercado da quinzena", "type": "saida", "id": "exa-feira"}, {"amount": 900, "ate": "", "cat": "Freelas e extras", "createdAt": 8, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pagamento de freela previsto", "type": "entrada", "id": "exa-freela"}, {"amount": 119.9, "ate": "", "cat": "Contas e assinaturas", "createdAt": 2, "date": "2026-10-15", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Internet", "type": "saida", "id": "exa-internet"}], "tipo": "pf", "tom": "normal", "vigias": [{"termo": "iFood", "limite": 200, "vezes": 4}]}, "nms": {"tx": [{"amount": 8500, "cat": "Prestação de serviços", "createdAt": 1, "date": "2026-09-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-01"}, {"amount": 3200, "cat": "Prestação de serviços", "createdAt": 2, "date": "2026-09-18", "desc": "Edição de VT institucional", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-02"}, {"amount": 702, "cat": "Impostos e taxas", "createdAt": 3, "date": "2026-09-20", "desc": "DAS Simples Nacional", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-03"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 4, "date": "2026-09-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-04"}, {"amount": 1900, "cat": "Serviços terceirizados", "createdAt": 5, "date": "2026-09-12", "desc": "Cinegrafista freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-05"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 6, "date": "2026-09-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-06"}, {"amount": 420, "cat": "Comissões e fretes", "createdAt": 7, "date": "2026-09-22", "desc": "Deslocamento e fretes de equipamento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-07"}, {"amount": 8500, "cat": "Prestação de serviços", "createdAt": 8, "date": "2026-10-05", "desc": "Contrato mensal – produção de vídeos", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-08"}, {"amount": 4600, "cat": "Prestação de serviços", "createdAt": 9, "date": "2026-10-14", "desc": "Cobertura de evento corporativo", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-09"}, {"amount": 1350, "cat": "Vendas de produtos", "createdAt": 10, "date": "2026-10-17", "desc": "Venda de pacote de imagens", "exemplo": true, "src": "manual", "type": "entrada", "id": "pj-10"}, {"amount": 3000, "cat": "Folha e pró-labore", "createdAt": 11, "date": "2026-10-05", "desc": "Pró-labore", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-11"}, {"amount": 2400, "cat": "Serviços terceirizados", "createdAt": 12, "date": "2026-10-15", "desc": "Cinegrafista e editor freela", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-12"}, {"amount": 289, "cat": "Contas e sistemas", "createdAt": 13, "date": "2026-10-10", "desc": "Adobe e armazenamento em nuvem", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-13"}, {"amount": 650, "cat": "Comissões e fretes", "createdAt": 14, "date": "2026-10-14", "desc": "Fretes e deslocamento do evento", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-14"}, {"amount": 480, "cat": "Marketing", "createdAt": 15, "date": "2026-10-08", "desc": "Meta Ads – anúncios", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-15"}, {"amount": 3890, "cat": "Equipamentos e investimentos", "createdAt": 16, "date": "2026-10-11", "desc": "Câmera e lente", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-16"}, {"amount": 39.9, "cat": "Tarifas bancárias", "createdAt": 17, "date": "2026-10-02", "desc": "Cesta de serviços PJ", "exemplo": true, "src": "manual", "type": "saida", "id": "pj-17"}], "ag": [{"amount": 1200, "ate": "", "cat": "Aluguel e estrutura", "createdAt": 2, "date": "2026-10-25", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Aluguel do estúdio", "type": "saida", "id": "pja-aluguel", "forn": "f-imob", "forma": "Boleto"}, {"amount": 2800, "ate": "", "cat": "Prestação de serviços", "createdAt": 4, "date": "2026-10-30", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Vídeo da campanha de verão", "type": "entrada", "id": "pja-cliente", "cli": "c-pulsar", "forma": "Pix", "doc": "000187"}, {"amount": 350, "ate": "", "cat": "Contabilidade e jurídico", "createdAt": 3, "date": "2026-10-28", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "Honorários contábeis", "type": "saida", "id": "pja-contador", "forn": "f-contab", "forma": "Pix"}, {"amount": 8500, "ate": "", "cat": "Prestação de serviços", "createdAt": 5, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Contrato mensal – produção", "type": "entrada", "id": "pja-contrato", "cli": "c-vida", "forma": "Transferência", "doc": "000188"}, {"amount": 868, "ate": "", "cat": "Impostos e taxas", "createdAt": 1, "date": "2026-10-20", "exemplo": true, "pulados": {}, "rec": "mensal", "title": "DAS Simples Nacional", "type": "saida", "id": "pja-das", "forn": "f-receita", "forma": "Boleto"}, {"amount": 3000, "ate": "", "cat": "Folha e pró-labore", "createdAt": 6, "date": "2026-11-05", "exemplo": true, "pulados": {}, "rec": "unica", "title": "Pró-labore", "type": "saida", "id": "pja-prolabore"}, {"id": "pja-lente1", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (1/2)", "date": "2026-10-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 7, "exemplo": true}, {"id": "pja-lente2", "type": "saida", "amount": 450, "cat": "Fornecedores e insumos", "title": "Aluguel de lente 70-200mm e kit de luz (2/2)", "date": "2026-11-23", "rec": "unica", "ate": "", "pulados": {}, "forn": "f-foto", "forma": "Pix", "doc": "4521", "createdAt": 8, "exemplo": true}, {"id": "pja-feira", "type": "entrada", "amount": 3600, "cat": "Prestação de serviços", "title": "Cobertura do evento de negócios", "date": "2026-10-16", "rec": "unica", "ate": "", "pulados": {}, "cli": "c-feira", "forma": "Boleto", "doc": "000185", "createdAt": 9, "exemplo": true}], "forn": [{"id": "f-imob", "nome": "Imobiliária Centro Sul", "documento": "12.345.678/0001-90", "telefone": "(62) 3333-1000", "email": "financeiro@centrosul.exemplo", "categoria": "Aluguel e estrutura", "obs": "Boleto enviado todo dia 15", "exemplo": true}, {"id": "f-contab", "nome": "Contábil Prime", "documento": "23.456.789/0001-01", "telefone": "(62) 98888-2000", "email": "atendimento@contabilprime.exemplo", "categoria": "Contabilidade e jurídico", "obs": "Pix no CNPJ", "exemplo": true}, {"id": "f-receita", "nome": "Receita Federal (Simples Nacional)", "documento": "", "telefone": "", "email": "", "categoria": "Impostos e taxas", "obs": "DAS vence todo dia 20", "exemplo": true}, {"id": "f-foto", "nome": "Locadora FotoCine", "documento": "34.567.890/0001-12", "telefone": "(62) 97777-3000", "email": "locacao@fotocine.exemplo", "categoria": "Fornecedores e insumos", "obs": "Aluguel de lentes e iluminação", "exemplo": true}], "cli": [{"id": "c-pulsar", "nome": "Agência Pulsar", "documento": "45.678.901/0001-23", "telefone": "(62) 96666-4000", "email": "producao@pulsar.exemplo", "categoria": "Prestação de serviços", "obs": "Paga em até 15 dias após a entrega", "exemplo": true}, {"id": "c-vida", "nome": "Rede Vida Saúde", "documento": "56.789.012/0001-34", "telefone": "(62) 95555-5000", "email": "marketing@redevida.exemplo", "categoria": "Prestação de serviços", "obs": "Contrato mensal de produção de vídeos", "exemplo": true}, {"id": "c-feira", "nome": "Feira Goiana de Negócios", "documento": "67.890.123/0001-45", "telefone": "", "email": "eventos@feiragoiana.exemplo", "categoria": "Prestação de serviços", "obs": "Cobertura de eventos", "exemplo": true}], "tipo": "pj", "tom": "normal", "vigias": []}};
 const lsKey = () => LS + "." + (state.space || "pessoal");
+ramoRef = () => state.tipo === "pj" ? PORT.ramo(state.ramo) : null;
+const metaLucro = () => { const R = ramoRef(); return state.ramoMeta != null ? state.ramoMeta : R ? R.meta : .15; };
+/* nome do centro de custo no ramo: obra, talhão, veículo… */
+const ccN = () => { const R = ramoRef(); return R && R.cc ? R.cc : ["Centros de custo", "Centro de custo", "Ex.: Operação Goiânia, Projeto Site, Evento de dezembro"]; };
+const cliN = () => { const R = ramoRef(); return R ? R.cli : ["Clientes", "Cliente"]; };
 const local = {
   load(){
     let raw = null;
@@ -1795,9 +1849,9 @@ const local = {
         localStorage.setItem(lsKey(), JSON.stringify({ ...d })); localStorage.setItem(lsKey() + ".limpo", "1");
       }
     } catch {}
-    return {tx:d.tx||[], ag:d.ag||[], forn:d.forn||[], cli:d.cli||[], trf:d.trf||[], bancos:d.bancos, ccs:d.ccs, catsP:d.catsP, subsP:d.subsP, regras:d.regras||{}, limites:d.limites||{}, vigias:d.vigias, tom:d.tom, tipo:d.tipo, carteiras:d.carteiras};
+    return {tx:d.tx||[], ag:d.ag||[], forn:d.forn||[], cli:d.cli||[], trf:d.trf||[], bancos:d.bancos, ccs:d.ccs, catsP:d.catsP, subsP:d.subsP, ramo:d.ramo, ramoMeta:d.ramoMeta, regras:d.regras||{}, limites:d.limites||{}, vigias:d.vigias, tom:d.tom, tipo:d.tipo, carteiras:d.carteiras};
   },
-  save(){ try { localStorage.setItem(lsKey(), JSON.stringify({tx:state.tx, ag:state.ag, forn:state.forn, cli:state.cli, trf:state.trf, bancos:state.bancos, ccs:state.ccs, catsP:state.catsP, subsP:state.subsP, regras:state.regras, limites:state.limites, vigias:state.vigias, tom:state.tom, tipo:state.tipo, carteiras:state.carteiras})); } catch {} }
+  save(){ try { localStorage.setItem(lsKey(), JSON.stringify({tx:state.tx, ag:state.ag, forn:state.forn, cli:state.cli, trf:state.trf, bancos:state.bancos, ccs:state.ccs, catsP:state.catsP, subsP:state.subsP, ramo:state.ramo || undefined, ramoMeta:state.ramoMeta ?? undefined, regras:state.regras, limites:state.limites, vigias:state.vigias, tom:state.tom, tipo:state.tipo, carteiras:state.carteiras})); } catch {} }
 };
 let cols = null, baseDoc = null, sampleFn = null;
 
@@ -1948,7 +2002,7 @@ async function putMany(kind, docs, onProgress){
 }
 
 let dbRef = null, userRef = null, unsubs = [], memberPath = null;
-const applyBase = (b, space) => { state.regras = b.regras || {}; state.limites = b.limites || {}; if (Array.isArray(b.vigias)) state.vigias = b.vigias; else state.vigias = [{ termo:"iFood", limite:200, vezes:4 }]; state.tom = b.tom || "normal"; state.senhaHash = b.senhaHash || null; state.carteiras = Array.isArray(b.carteiras) ? b.carteiras : []; state.bancos = Array.isArray(b.bancos) ? b.bancos : []; state.ccs = Array.isArray(b.ccs) ? b.ccs : []; state.catsP = Array.isArray(b.catsP) ? b.catsP : []; state.subsP = b.subsP && typeof b.subsP === "object" ? b.subsP : {}; if (state.fcc && state.fcc !== "__sem" && !state.ccs.some(c => c.id === state.fcc)) state.fcc = ""; if (state.bkSel && !state.bancos.some(x => x.id === state.bkSel)) state.bkSel = null; if (state.cart && !state.carteiras.some(c => c.id === state.cart)) state.cart = ""; state.tipo = b.tipo === "pj" || (!b.tipo && (space === "nms" || (space !== "nms" && state.profileTipo === "pj"))) ? "pj" : "pf"; applyTipo(state.tipo);
+const applyBase = (b, space) => { state.regras = b.regras || {}; state.limites = b.limites || {}; if (Array.isArray(b.vigias)) state.vigias = b.vigias; else state.vigias = [{ termo:"iFood", limite:200, vezes:4 }]; state.tom = b.tom || "normal"; state.senhaHash = b.senhaHash || null; state.carteiras = Array.isArray(b.carteiras) ? b.carteiras : []; state.bancos = Array.isArray(b.bancos) ? b.bancos : []; state.ccs = Array.isArray(b.ccs) ? b.ccs : []; state.catsP = Array.isArray(b.catsP) ? b.catsP : []; state.subsP = b.subsP && typeof b.subsP === "object" ? b.subsP : {}; state.ramo = b.ramo === "geral" || PORT.ramo(b.ramo) ? b.ramo : (space === "nms" ? "escritorio" : ""); state.ramoMeta = b.ramoMeta != null && isFinite(b.ramoMeta) ? +b.ramoMeta : null; if (state.fcc && state.fcc !== "__sem" && !state.ccs.some(c => c.id === state.fcc)) state.fcc = ""; if (state.bkSel && !state.bancos.some(x => x.id === state.bkSel)) state.bkSel = null; if (state.cart && !state.carteiras.some(c => c.id === state.cart)) state.cart = ""; state.tipo = b.tipo === "pj" || (!b.tipo && (space === "nms" || (space !== "nms" && state.profileTipo === "pj"))) ? "pj" : "pf"; applyTipo(state.tipo);
   /* o vigia padrão do iFood é coisa de pessoa física: na empresa ele não aparece */
   if (state.tipo === "pj") state.vigias = state.vigias.filter(v => !(/^ifood$/i.test(v.termo || "") && +v.limite === 200 && +v.vezes === 4)); };
 async function boot(){
@@ -2016,7 +2070,7 @@ async function syncMember(){
   const prev = state.membro || {};
   const doc = { criadoEm: prev.criadoEm || Date.now(), ultimoAcesso: Date.now(), acessos: (prev.acessos || 0) + (memberCounted ? 0 : 1),
     nTx: state.tx.filter(t => !t.exemplo).length, nAg: state.ag.filter(a => !a.exemplo).length, nChat: state.chat.filter(m => m.role === "user").length,
-    nImport: state.tx.filter(t => t.src === "extrato" && !t.exemplo).length, mes: ym, entradasMes: Math.round(sm.in*100)/100, saidasMes: Math.round(sm.out*100)/100, porCategoria: por, master: state.role === "master", tipo: state.tipo, perfil: state.space };
+    nImport: state.tx.filter(t => t.src === "extrato" && !t.exemplo).length, mes: ym, entradasMes: Math.round(sm.in*100)/100, saidasMes: Math.round(sm.out*100)/100, porCategoria: por, master: state.role === "master", tipo: state.tipo, perfil: state.space, ...(state.tipo === "pj" ? { ramo: state.ramo || "" } : {}) };
   try { await dbRef.doc(memberPath).set(doc); state.membro = doc; memberCounted = true; } catch {}
 }
 
@@ -2483,7 +2537,13 @@ function renderMaster(){
         ${inner}</section>`;
     }
   }
-  return kpis + detail + catPanel + usersPanel;
+  /* portfólio: empresas agrupadas por setor e ramo, com o resultado do mês de cada uma */
+  const emps = ms.filter(m => m.tipo === "pj"), resM = m => m.mes === ym ? (m.entradasMes||0) - (m.saidasMes||0) : null;
+  const semR = emps.filter(m => !PORT.ramo(m.ramo));
+  const linhaE = m => { const R = PORT.ramo(m.ramo), v = resM(m); return `<button class="mRow portR" data-act="mUser" data-id="${esc(m.id)}">${ramoIco(R ? R.ic : "brief", 16)}<span class="mName">${esc(uName(m))}<small>${R ? esc(R.n) : m.ramo === "geral" ? "Modelo geral" : "Ramo não escolhido"}</small></span><span class="num" style="color:${v === null ? "var(--muted)" : v < 0 ? "var(--k-out)" : "var(--k-in)"}">${v === null ? "sem dados no mês" : money(v)}</span></button>`; };
+  const portPanel = PORT.RAMOS.length ? `<section class="panel"><h2>Portfólio de empresas <small>${plur(emps.length, "empresa", "empresas")} · resultado de ${monthName(ym)}</small></h2>
+    <div class="portG">${PORT.SETORES.map(S => { const l = emps.filter(m => (PORT.ramo(m.ramo) || {}).s === S.k); return `<div><b>Setor ${S.n.toLowerCase()} <span class="chip">${l.length}</span></b><small>${S.d}</small>${l.length ? l.map(linhaE).join("") : `<p class="note">Nenhuma empresa ainda.</p>`}</div>`; }).join("")}${semR.length ? `<div><b>Sem setor <span class="chip">${semR.length}</span></b><small>Falta escolher o ramo no Painel da empresa</small>${semR.map(linhaE).join("")}</div>` : ""}</div></section>` : "";
+  return kpis + detail + portPanel + catPanel + usersPanel;
 }
 
 
@@ -2622,18 +2682,46 @@ function renderPJ(){
   const mesAnt = new Date(...addMonths(ym,-1).split("-").map((n,i) => i ? +n-1 : +n), 1).toLocaleDateString("pt-BR",{month:"long"});
   const cmp = (a, b, goodUp=true) => b ? `${dTag(delta(a, b), goodUp)} em relação a ${mesAnt}` : `sem dados de ${mesAnt} para comparar`;
   const vezes = v => v.toFixed(2).replace(".",",");
-  const kpis = `<div class="pjKpis">
-    ${kpi("Receita bruta", money(A.rev), cmp(A.rev, P.rev), "var(--k-in)", sp.rev, "Tudo o que entrou de vendas e serviços no mês")}
-    ${kpi("Despesas totais", money(A.out), cmp(A.out, P.out, false), "var(--k-out)", sp.out, "Tudo o que saiu no mês, inclusive compra de equipamentos")}
-    ${kpi("Resultado líquido", money(A.res), A.rev || A.out ? (A.res >= 0 ? "a empresa teve lucro no mês" : "a empresa teve prejuízo no mês") : "sem movimentação no mês", A.res >= 0 ? "var(--k-in)" : "var(--k-out)", sp.res, "O lucro do mês, como na DRE: equipamentos entram aos poucos (depreciação)")}
-    ${kpi("Margem líquida", margem === null ? "—" : pct(margem,1), margem === null ? "aparece quando houver receita" : margem >= .15 ? "saudável (acima de 15%)" : margem >= 0 ? "baixa (abaixo de 15%)" : "negativa: a empresa gastou mais do que vendeu", margem === null ? "var(--muted)" : margem >= .15 ? "var(--k-in)" : margem >= 0 ? "var(--warn)" : "var(--k-out)", sp.mg, "Quanto sobra de lucro a cada R$ 100 vendidos")}
-    ${kpi("Margem de contribuição", mcPct === null ? "—" : pct(mcPct,1), mcPct === null ? "aparece quando houver receita" : `${money(A.mc)} disponíveis para pagar as despesas fixas`, "var(--k-bal)", "", "O que sobra da receita depois dos impostos e custos da operação")}
-    ${kpi("Ponto de equilíbrio", pe === null ? "—" : money(pe), pe === null ? "aparece quando houver receita com margem positiva" : A.rev >= pe ? `meta atingida, com ${money(A.rev - pe)} de folga` : `faltam ${money(pe - A.rev)} de receita`, pe !== null && A.rev >= pe ? "var(--k-in)" : "var(--warn)", "", "Quanto a empresa precisa vender para não ter prejuízo")}
-    ${kpi("Burn rate", money(burn), base3.length > 1 ? `média dos últimos ${base3.length} meses` : "com base em 1 mês de dados", "var(--k-proj)", "", "Quanto a empresa gasta por mês, em média")}
-    ${kpi("Runway", runway === null ? (burnLiq <= 0 ? "Sem risco" : "—") : `${runway.toFixed(1).replace(".",",")} meses`, runway === null ? (burnLiq <= 0 ? "a receita cobre as despesas" : "sem caixa disponível") : `o caixa atual de ${money(caixa)} dura esse tempo`, runway === null || runway >= 6 ? "var(--k-in)" : runway >= 3 ? "var(--warn)" : "var(--k-out)", "", "Por quanto tempo o caixa paga as contas se a receita parar")}
-    ${kpi("Liquidez 30 dias", liq === null ? "—" : `${vezes(liq)}x`, liq === null ? "nenhuma conta a pagar nos próximos 30 dias" : `para cada R$ 1,00 a pagar, há R$ ${vezes(liq)} · ${liq >= 1.5 ? "confortável" : liq >= 1 ? "justo" : "risco: o caixa não cobre as contas"}`, liq === null || liq >= 1.5 ? "var(--k-in)" : liq >= 1 ? "var(--warn)" : "var(--k-out)", "", "Se o caixa e o que vai entrar cobrem as contas do próximo mês")}
-    ${kpi("Ticket médio", ticket === null ? "—" : money(ticket), A.nRev ? `média de ${A.nRev} ${A.nRev > 1 ? "recebimentos" : "recebimento"} no mês` : "nenhum recebimento no mês", "var(--k-bal)", "", "Valor médio de cada venda ou recebimento")}
-  </div>`;
+  /* o ramo escolhe quais indicadores aparecem primeiro; os outros ficam no botão "Ver todos" */
+  const RM = ramoRef(), META = metaLucro(), META_T = pct(META, META * 100 % 1 ? 1 : 0);
+  const doze = RM ? [...Array(12)].map((_,i) => pjAgg(addMonths(ym, -i))).reduce((a, x) => { for (const k of ["rev","res","csp","pes","out"]) a[k] += x[k]; if (x.rev || x.out) a.n++; return a; }, { rev:0, res:0, csp:0, pes:0, out:0, n:0 }) : null;
+  const desde = doze ? (doze.n === 1 ? "com 1 mês de dados" : `soma de ${doze.n} meses com dados`) : "";
+  const peso = c => porCat(txOfMonth(ym)).reduce((a,t) => t.type !== "entrada" && t.cat === c ? a + (+t.amount||0) : a, 0);
+  const pesoAnt = c => porCat(txOfMonth(addMonths(ym,-1))).reduce((a,t) => t.type !== "entrada" && t.cat === c ? a + (+t.amount||0) : a, 0);
+  const semRec = "aparece quando houver receita", corM = m => m === null ? "var(--muted)" : m >= META && m >= 0 ? "var(--k-in)" : m >= 0 ? "var(--warn)" : "var(--k-out)";
+  const kExtra = key => {
+    if (key.startsWith("peso:")) { const c = key.slice(5), v = peso(c), va = pesoAnt(c), x = A.rev ? v / A.rev : null; return kpi(esc(c), x === null ? "—" : pct(x,1), x === null ? semRec : `da receita · ${money(v)}${P.rev ? ` · ${mesAnt}: ${pct(va / P.rev,1)}` : ""}`, "var(--k-proj)", "", "Quanto esse gasto pesa em cada R$ 100 que entram"); }
+    if (key === "custo") { const x = A.rev ? A.csp / A.rev : null, mx = RM.custoMax; return kpi(RM.custo[0], x === null ? "—" : pct(x,1), x === null ? semRec : `da receita · ${money(A.csp)}${mx ? ` · referência: até ${pct(mx)}` : ""}`, x === null ? "var(--muted)" : mx ? (x <= mx ? "var(--k-in)" : "var(--k-out)") : "var(--k-proj)", "", RM.custo[1]); }
+    if (key === "cmv") { const v = peso("Alimentos e ingredientes") + peso("Bebidas"), x = A.rev ? v / A.rev : null; return kpi("CMV · comida e bebida", x === null ? "—" : pct(x,1), x === null ? semRec : `${money(v)} · ${x > .4 ? "acima da faixa de 25% a 40%" : x >= .25 ? "dentro da faixa de 25% a 40%" : "abaixo de 25%: confira se faltou lançar compra"}`, x === null ? "var(--muted)" : x > .4 ? "var(--k-out)" : x >= .25 ? "var(--k-in)" : "var(--warn)", "", "Quanto da receita foi gasto com alimentos e bebidas"); }
+    if (key === "prime") { const v = A.csp + A.pes, x = A.rev ? v / A.rev : null; return kpi("Comida e equipe juntas", x === null ? "—" : pct(x,1), x === null ? semRec : `da receita · ${money(v)}`, "var(--k-proj)", "", "Custo do que foi vendido mais salários: o que mais decide o lucro"); }
+    if (key === "folha") { const x = A.rev ? A.pes / A.rev : null; return kpi("Folha sobre a receita", x === null ? "—" : pct(x,1), x === null ? semRec : `${money(A.pes)} em salários e pró-labore`, "var(--k-proj)", "", "Quanto da receita vai para salários e pró-labore"); }
+    if (key === "fatorr") { const x = doze.rev ? doze.pes / doze.rev : null; return kpi("Fator R (estimativa)", x === null ? "—" : pct(x,1), x === null ? semRec : `${x >= .28 ? "a partir de 28%, a favor do Anexo III" : "abaixo de 28%, pode cair no Anexo V"} · ${desde}`, x === null ? "var(--muted)" : x >= .28 ? "var(--k-in)" : "var(--warn)", "", "Folha e pró-labore divididos pela receita em 12 meses. Vale só para o Simples: confirme com o contador"); }
+    if (key === "atraso") { const l = contasOcc("receber").filter(o => !o.paid && o.date < todayStr()), v = l.reduce((a,o) => a + (+o.ag.amount||0), 0); return kpi("Recebimentos em atraso", money(v), l.length ? `${plur(l.length, "cobrança vencida", "cobranças vencidas")}` : "ninguém está devendo", v ? "var(--k-out)" : "var(--k-in)", "", "Contas a receber que já venceram e não foram pagas"); }
+    if (key === "cliente") {
+      const de = addMonths(ym,-11), by = {}; state.tx.forEach(t => { if (t.type === "entrada" && t.cli && t.date && ymOf(t.date) >= de && ymOf(t.date) <= ym) by[t.cli] = (by[t.cli]||0) + (+t.amount||0); });
+      const top = Object.entries(by).sort((a,b) => b[1]-a[1])[0], x = top && doze.rev ? top[1] / doze.rev : null;
+      return kpi(`Maior ${cliN()[1].toLowerCase()}`, x === null ? "—" : pct(x), x === null ? "aparece quando as contas a receber tiverem o nome de quem paga" : `${esc((state.cli.find(c => c.id === top[0]) || {}).nome || "Cadastro removido")} · ${x > .3 ? "peso alto: depender de um só é risco" : "receita bem dividida"}`, x === null ? "var(--muted)" : x > .3 ? "var(--warn)" : "var(--k-in)", "", "Quanto da receita de 12 meses vem de quem mais paga");
+    }
+    if (key === "ano") return kpi("Resultado em 12 meses", doze.n ? money(doze.res) : "—", doze.n ? desde : "sem movimentação", doze.res >= 0 ? "var(--k-in)" : "var(--k-out)", "", "Tudo o que sobrou ou faltou no período, sem se prender a um mês só");
+    if (key === "margemAno") { const x = doze.rev ? doze.res / doze.rev : null; return kpi("Margem em 12 meses", x === null ? "—" : pct(x,1), x === null ? semRec : `meta: ${META_T} ou mais · ${desde}`, corM(x), "", "Quanto sobra de lucro a cada R$ 100 vendidos no período"); }
+    if (key === "custoAno") { const x = doze.rev ? doze.csp / doze.rev : null; return kpi(`${RM.custo[0]} em 12 meses`, x === null ? "—" : pct(x,1), x === null ? semRec : `da receita · ${money(doze.csp)}`, "var(--k-proj)", "", RM.custo[1]); }
+    return "";
+  };
+  const KP = {}; const kpiG = (key, ...a) => (KP[key] = kpi(...a), "");
+  const kpiTodos = `
+    ${kpiG("rev", "Receita bruta", money(A.rev), cmp(A.rev, P.rev), "var(--k-in)", sp.rev, "Tudo o que entrou de vendas e serviços no mês")}
+    ${kpiG("out", "Despesas totais", money(A.out), cmp(A.out, P.out, false), "var(--k-out)", sp.out, "Tudo o que saiu no mês, inclusive compra de equipamentos")}
+    ${kpiG("res", "Resultado líquido", money(A.res), A.rev || A.out ? (A.res >= 0 ? "a empresa teve lucro no mês" : "a empresa teve prejuízo no mês") : "sem movimentação no mês", A.res >= 0 ? "var(--k-in)" : "var(--k-out)", sp.res, "O lucro do mês, como na DRE: equipamentos entram aos poucos (depreciação)")}
+    ${kpiG("margem", "Margem líquida", margem === null ? "—" : pct(margem,1), margem === null ? "aparece quando houver receita" : margem >= metaLucro() && margem >= 0 ? `saudável (meta: ${pct(metaLucro(), metaLucro()*100%1?1:0)})` : margem >= 0 ? `baixa (meta: ${pct(metaLucro(), metaLucro()*100%1?1:0)})` : "negativa: a empresa gastou mais do que vendeu", margem === null ? "var(--muted)" : margem >= metaLucro() && margem >= 0 ? "var(--k-in)" : margem >= 0 ? "var(--warn)" : "var(--k-out)", sp.mg, "Quanto sobra de lucro a cada R$ 100 vendidos")}
+    ${kpiG("mc", "Margem de contribuição", mcPct === null ? "—" : pct(mcPct,1), mcPct === null ? "aparece quando houver receita" : `${money(A.mc)} disponíveis para pagar as despesas fixas`, "var(--k-bal)", "", "O que sobra da receita depois dos impostos e custos da operação")}
+    ${kpiG("pe", "Ponto de equilíbrio", pe === null ? "—" : money(pe), pe === null ? "aparece quando houver receita com margem positiva" : A.rev >= pe ? `meta atingida, com ${money(A.rev - pe)} de folga` : `faltam ${money(pe - A.rev)} de receita`, pe !== null && A.rev >= pe ? "var(--k-in)" : "var(--warn)", "", "Quanto a empresa precisa vender para não ter prejuízo")}
+    ${kpiG("burn", "Burn rate", money(burn), base3.length > 1 ? `média dos últimos ${base3.length} meses` : "com base em 1 mês de dados", "var(--k-proj)", "", "Quanto a empresa gasta por mês, em média")}
+    ${kpiG("runway", "Runway", runway === null ? (burnLiq <= 0 ? "Sem risco" : "—") : `${runway.toFixed(1).replace(".",",")} meses`, runway === null ? (burnLiq <= 0 ? "a receita cobre as despesas" : "sem caixa disponível") : `o caixa atual de ${money(caixa)} dura esse tempo`, runway === null || runway >= 6 ? "var(--k-in)" : runway >= 3 ? "var(--warn)" : "var(--k-out)", "", "Por quanto tempo o caixa paga as contas se a receita parar")}
+    ${kpiG("liq", "Liquidez 30 dias", liq === null ? "—" : `${vezes(liq)}x`, liq === null ? "nenhuma conta a pagar nos próximos 30 dias" : `para cada R$ 1,00 a pagar, há R$ ${vezes(liq)} · ${liq >= 1.5 ? "confortável" : liq >= 1 ? "justo" : "risco: o caixa não cobre as contas"}`, liq === null || liq >= 1.5 ? "var(--k-in)" : liq >= 1 ? "var(--warn)" : "var(--k-out)", "", "Se o caixa e o que vai entrar cobrem as contas do próximo mês")}
+    ${kpiG("ticket", "Ticket médio", ticket === null ? "—" : money(ticket), A.nRev ? `média de ${A.nRev} ${A.nRev > 1 ? "recebimentos" : "recebimento"} no mês` : "nenhum recebimento no mês", "var(--k-bal)", "", "Valor médio de cada venda ou recebimento")}`;
+  const kpiDoRamo = RM && !state.kpiAll ? RM.kpis : null;
+  const kpiLista = kpiDoRamo || [...new Set([...(RM ? RM.kpis : []), ...Object.keys(KP)])];
+  const kpis = `<div class="pjKpis">${kpiLista.map(k => KP[k] || kExtra(k)).join("")}</div>${RM ? `<div class="tools kpiMais"><button class="btn small" data-act="kpiAll">${state.kpiAll ? "Mostrar só os do ramo" : "Incluir os indicadores gerais"}</button></div>` : ""}`;
   const M2 = pjAgg(addMonths(ym,-2)), yr = ym.slice(0,4), mon = +ym.slice(5);
   const Y = [...Array(mon)].map((_,i) => pjAgg(`${yr}-${pad(i+1)}`)).reduce((acc, x) => { for (const k in x) if (typeof x[k] === "number") acc[k] = (acc[k]||0) + x[k]; return acc; }, {});
   const cols = [[monthShort(addMonths(ym,-2)), M2], [monthShort(addMonths(ym,-1)), P], [monthShort(ym), A]];
@@ -2647,7 +2735,7 @@ function renderPJ(){
     ${line("Receita operacional bruta", "rev", { cls:"strong" })}
     ${line("(−) Deduções da receita"+ex("impostos sobre o faturamento"), "ded", { cost:true, ind:true })}
     ${line("= Receita operacional líquida", "recLiq", { cls:"sub" })}
-    ${line("(−) CSP/CMV"+ex("custo da operação: serviços e produtos vendidos"), "csp", { cost:true, ind:true })}
+    ${line(RM ? "(−) "+esc(RM.custo[0])+ex(RM.custo[1].toLowerCase()) : "(−) CSP/CMV"+ex("custo da operação: serviços e produtos vendidos"), "csp", { cost:true, ind:true })}
     ${line("= Lucro bruto"+ex("receita líquida menos o custo da operação"), "lucroBruto", { cls:"sub" })}
     ${line("(−) Despesas com pessoal", "pes", { cost:true, ind:true })}
     ${line("(−) Despesas comerciais e marketing", "despCom", { cost:true, ind:true })}
@@ -2673,10 +2761,10 @@ function renderPJ(){
   const R = A.rev, opex = A.despOp + A.fin;
   const steps = [
     { k:"in",  t:"Receita bruta · Faturamento", d:"Tudo o que a empresa recebeu de clientes no mês", v:A.rev },
-    { k:"out", t:"Deduções · Impostos", d:"DAS e outros impostos sobre o que foi faturado", v:A.ded },
-    { k:"out", t:"CSP · Custo da operação", d:"Mão de obra direta, insumos e serviços terceirizados", v:A.csp },
+    { k:"out", t:RM && RM.ded ? RM.ded[0] : "Deduções · Impostos", d:RM ? (RM.ded ? RM.ded[1] : "Impostos sobre as vendas e valores devolvidos") : "DAS e outros impostos sobre o que foi faturado", v:A.ded },
+    { k:"out", t:RM ? RM.custo[0] : "CSP · Custo da operação", d:RM ? RM.custo[1] : "Mão de obra direta, insumos e serviços terceirizados", v:A.csp },
     { k:"out", t:"OPEX · Despesas para a empresa funcionar", d:"Pró-labore, aluguel, sistemas, contador, marketing e tarifas", v:opex },
-    { k:"out", t:"Depreciação · Desgaste dos equipamentos", d:`Câmeras, computadores etc. perdem valor aos poucos (1/${DEP_MESES} por mês)`, v:A.dep },
+    { k:"out", t:"Depreciação · Desgaste dos equipamentos", d:`${RM ? RM.bens : "Câmeras, computadores etc."} perdem valor aos poucos (1/${DEP_MESES} por mês)`, v:A.dep },
     ...(A.recfin ? [{ k:"in2", t:"Rendimentos", d:"Juros e outras receitas que não são de clientes", v:A.recfin }] : []),
   ];
   /* escala do gráfico: cobre do menor ao maior ponto, inclusive prejuízo (sem isso a barra estourava a tela quando não havia faturamento) */
@@ -2699,7 +2787,7 @@ function renderPJ(){
   }).join("");
   const lucro = A.lucro, lucroL = (Math.min(0, lucro) - lo) / span * 100, lucroW = Math.abs(lucro) / span * 100;
   const dl = delta(lucro, P.lucro);
-  const cem = R ? [["Impostos (Deduções)", A.ded, "var(--c8)"], ["Custo da operação (CSP)", A.csp, "var(--c2)"], ["Despesas da empresa (OPEX)", opex, "var(--c7)"], ["Desgaste de equipamentos (Depreciação)", A.dep, "var(--c12)"], ["Lucro", Math.max(0, lucro - A.recfin), "var(--k-in)"]].map(([n,x,c]) => [n, x / R * 100, c]) : [];
+  const cem = R ? [["Impostos (Deduções)", A.ded, "var(--c8)"], [RM ? RM.custo[0] : "Custo da operação (CSP)", A.csp, "var(--c2)"], ["Despesas da empresa (OPEX)", opex, "var(--c7)"], ["Desgaste de equipamentos (Depreciação)", A.dep, "var(--c12)"], ["Lucro", Math.max(0, lucro - A.recfin), "var(--k-in)"]].map(([n,x,c]) => [n, x / R * 100, c]) : [];
   const dreSimple = `<section class="panel dreBox"><h2>Resultado do mês, de forma simples <small><button class="btn small" data-act="dreMode" data-v="completo">Ver DRE completo</button></small></h2>
     <div class="wf">${bars}
       <div class="wfRow total"><div class="wfTxt"><b>= Lucro do mês</b><small>O que sobrou depois de pagar tudo</small></div>
@@ -2745,7 +2833,7 @@ function renderPJ(){
     </svg>${low[1] < 0 ? `<p class="pfTip" style="color:var(--k-out)"><b>Atenção:</b> o caixa fica negativo em ${fmtD(low[2])}. Antecipe recebimentos ou renegocie pagamentos.</p>` : ""}</section>`;
 
   // estrutura de custos
-  const tot = A.out || 1, parts = [["Deduções", A.ded, "var(--c8)", "impostos sobre vendas"], ["CSP", A.csp, "var(--c2)", "custo da operação"], ["Pessoal", A.pes, "var(--c1)", "salários e pró-labore"], ["Comerciais", A.despCom, "var(--c4)", "vendas e marketing"], ["Administrativas", A.adm, "var(--c7)", "aluguel, sistemas, contador"], ["Financeiras", A.fin, "var(--c11)", "juros e tarifas"], ["CAPEX", A.capex, "var(--c12)", "compra de equipamentos"]];
+  const tot = A.out || 1, parts = [["Deduções", A.ded, "var(--c8)", "impostos sobre vendas"], [RM ? RM.custo[0] : "CSP", A.csp, "var(--c2)", RM ? RM.custo[1].toLowerCase() : "custo da operação"], ["Pessoal", A.pes, "var(--c1)", "salários e pró-labore"], ["Comerciais", A.despCom, "var(--c4)", "vendas e marketing"], ["Administrativas", A.adm, "var(--c7)", "aluguel, sistemas, contador"], ["Financeiras", A.fin, "var(--c11)", "juros e tarifas"], ["CAPEX", A.capex, "var(--c12)", "compra de equipamentos"]];
   const by = {}; porCat(txOfMonth(ym)).filter(t => t.type !== "entrada").forEach(t => by[t.cat] = (by[t.cat]||0) + (+t.amount||0));
   const topC = Object.entries(by).sort((a,b) => b[1]-a[1]).slice(0,3), conc = topC.reduce((a,c) => a + c[1], 0) / tot;
   const estr = `<section class="panel"><h2>Estrutura de custos <small>${money(A.out)}</small></h2><p class="pjHelp" style="margin:-6px 0 12px">Para onde vai o dinheiro da empresa</p>
@@ -2757,7 +2845,9 @@ function renderPJ(){
   const ins = [];
   const dr = delta(A.rev, P.rev);
   if (A.rev || P.rev) ins.push(dr === null ? `Receita bruta de ${money(A.rev)} no período.` : `Receita bruta de ${money(A.rev)}, ${dr >= 0 ? "alta" : "queda"} de ${pct(Math.abs(dr))} em relação a ${monthShort(addMonths(ym,-1))}.`);
-  if (margem !== null) ins.push(`Margem líquida de ${pct(margem,1)}: ${margem >= .15 ? "patamar saudável para a operação" : margem >= 0 ? "positiva, porém abaixo da referência de 15%" : "a operação fechou o período com prejuízo"}.`);
+  if (margem !== null) ins.push(`Margem líquida de ${pct(margem,1)}: ${margem >= META && margem >= 0 ? "patamar saudável para a operação" : margem >= 0 ? `positiva, porém abaixo da meta de ${META_T}` : "a operação fechou o período com prejuízo"}.`);
+  if (RM && RM.custoMax && A.rev && A.csp / A.rev > RM.custoMax) ins.push(`${RM.custo[0]} em ${pct(A.csp / A.rev,1)} da receita, acima da referência de ${pct(RM.custoMax)} para o ramo: reveja preço de compra, preço de venda e perdas.`);
+  if (RM && RM.kpis.includes("ano") && doze.n > 1) ins.push(`Em 12 meses (${desde}), o resultado é de ${money(doze.res)}. Neste ramo, o período inteiro diz mais do que um mês só.`);
   if (A.rev) ins.push(`EBITDA de ${money(A.ebitda)} (margem de ${pct(A.ebitda/A.rev,1)}) e lucro líquido de ${money(A.lucro)} no período.`);
   if (A.capex) ins.push(`O CAPEX (compra de equipamentos) de ${money(A.capex)} não reduz o lucro do mês, mas saiu do caixa: a geração de caixa do mês ficou em ${money(A.caixaOp)}.`);
   if (pe !== null) ins.push(A.rev >= pe ? `Ponto de equilíbrio superado em ${money(A.rev - pe)}.` : `Faltam ${money(pe - A.rev)} de receita para atingir o ponto de equilíbrio de ${money(pe)}.`);
@@ -2766,7 +2856,7 @@ function renderPJ(){
   const resumo = `<section class="panel execSum"><h2>Resumo executivo <small>${monthName(ym)}</small></h2>${ins.length ? `<ol>${ins.map(t => `<li>${t}</li>`).join("")}</ol>` : `<p class="note">Sem movimentações suficientes no período para gerar o resumo.</p>`}</section>`;
   const tt = tipoToggle();
   return `${tt ? `<div class="tools"><span class="sp"></span>${tt}</div>` : ""}
-    ${saldoGeralBox()}${dre}${resumo}<div class="label secT">Indicadores-chave de desempenho</div>${kpis}<div class="grid2">${estr}${chartPanel}</div>${flow}${renderCCResumo(txOfMonth(ym), true)}`;
+    ${saldoGeralBox()}${dre}${resumo}<div class="label secT">${RM ? `Indicadores para ${esc(RM.n)}` : "Indicadores-chave de desempenho"}</div>${kpis}<div class="grid2">${estr}${chartPanel}</div>${flow}${renderCCResumo(txOfMonth(ym), true)}`;
 }
 
 
@@ -2817,6 +2907,8 @@ const CAT_META = {
   "Rendimentos e resgates":["trend","Rendimentos e resgates de aplicações"], "Estornos e devoluções":["undo","Pix devolvido, estornos e reembolsos"],
   "Vendas de produtos":["money","Receita com venda de produtos"], "Prestação de serviços":["money","Receita com serviços prestados a clientes"], "Outras receitas":["trend","Rendimentos, estornos e receitas não operacionais"],
 };
+for (const [k, v] of Object.entries(PORT.SAIDA)) CAT_META[k] = CAT_META[k] || [v[2], v[3]];
+for (const [k, v] of Object.entries(PORT.ENTRADA)) CAT_META[k] = CAT_META[k] || ["money", v[1]];
 const catIcon = (k, size=16) => `<svg class="cIco" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[(CAT_META[k]||["dots"])[0]] || ICON_PATHS.dots}"/></svg>`;
 const catGroup = k => catInfo(k).g || (CATS.entrada.some(c => c.k === k) || PF_CATS.entrada.some(c => c.k === k) || PJ_CATS.entrada.some(c => c.k === k) ? L("Entradas", "Receitas") : L("Despesas", "Despesas"));
 const SRC_LABEL = { manual:"Lançado manualmente", extrato:"Importado do extrato bancário", agenda:"Pago pela agenda", chat:"Registrado pelo chat" };
@@ -2875,7 +2967,7 @@ function situacao(o, kind){
 }
 function renderContas(){
   const tab = state.cpTab, kind = tab === "receber" ? "receber" : "pagar";
-  const subtabs = [["pagar",`<span class="lg">Contas a pagar</span><span class="sm">Pagar</span>`],["receber",`<span class="lg">Contas a receber</span><span class="sm">Receber</span>`],["fornecedores","Fornecedores"],["clientes","Clientes"]];
+  const subtabs = [["pagar",`<span class="lg">Contas a pagar</span><span class="sm">Pagar</span>`],["receber",`<span class="lg">Contas a receber</span><span class="sm">Receber</span>`],["fornecedores","Fornecedores"],["clientes",cliN()[0]]];
   const nav = `<div class="cpTabs" role="tablist">${subtabs.map(([k,t]) => `<button role="tab" data-act="cpTab" data-v="${k}" aria-selected="${tab===k}">${t}<span class="num">${k==="fornecedores"?state.forn.length:k==="clientes"?state.cli.length:contasOcc(k).filter(o=>!o.paid && ymOf(o.date) <= state.ym).length}</span></button>`).join("")}</div>`;
   if (tab === "fornecedores" || tab === "clientes") return nav + renderParties(tab === "fornecedores" ? "forn" : "cli");
   const all = contasOcc(kind), ym = state.ym, t0 = todayStr();
@@ -2896,7 +2988,7 @@ function renderContas(){
     const a = o.ag, pt = partyOf(a), st = situacao(o, kind);
     return `<tr class="${st.c==="late"?"rowLate":""}">
       <td class="d"><b class="num">${fmtD(o.date)}</b><small>${new Date(o.date+"T12:00").toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","")}</small></td>
-      <td class="pty"><b>${esc(pt ? pt.nome : "Sem " + (R ? "cliente" : "fornecedor"))}</b><small>${esc(a.title)}${a.doc ? ` · NF ${esc(a.doc)}` : ""}${a.forma ? ` · ${esc(a.forma)}` : ""}${(() => { const tb = o.paid && state.tx.find(t => t.id === linkId(a.id, o.ym))?.banco; const b = tb || a.banco; return b ? ` · <span class="chip bk">${esc(bkNome(b))}</span>` : ""; })()}${a.cc && ccNome(a.cc) ? ` <span class="chip cc">${esc(ccNome(a.cc))}</span>` : ""}</small></td>
+      <td class="pty"><b>${esc(pt ? pt.nome : "Sem " + (R ? cliN()[1].toLowerCase() : "fornecedor"))}</b><small>${esc(a.title)}${a.doc ? ` · NF ${esc(a.doc)}` : ""}${a.forma ? ` · ${esc(a.forma)}` : ""}${(() => { const tb = o.paid && state.tx.find(t => t.id === linkId(a.id, o.ym))?.banco; const b = tb || a.banco; return b ? ` · <span class="chip bk">${esc(bkNome(b))}</span>` : ""; })()}${a.cc && ccNome(a.cc) ? ` <span class="chip cc">${esc(ccNome(a.cc))}</span>` : ""}</small></td>
       <td class="hideS cpCat"><span class="tcat" style="color:${catColor(a.cat)}">${catIcon(a.cat, 14)}<span style="color:var(--fg)">${esc(a.cat)}${temRateio(a) ? ` <span class="chip rt" title="${esc(a.rateio.map(p => p.cat + ": " + money(p.amount)).join(" · "))}">+${a.rateio.length - 1}</span>` : ""}</span></span></td>
       <td class="r num" style="color:${R ? "var(--k-in)" : "var(--k-out)"}">${money(a.amount)}</td>
       <td><span class="chip ${st.c}">${st.t}</span></td>
@@ -2905,7 +2997,7 @@ function renderContas(){
   return nav + kpis + `<section class="panel">
     <h2>${R ? "Contas a receber" : "Contas a pagar"} <small><button class="btn small primary" data-act="contaNew" data-v="${kind}">+ ${R ? "Nova conta a receber" : "Nova conta a pagar"}</button></small></h2>
     <div class="cpFilt">${filtros.map(([k,t]) => `<button class="chipBtn ${f===k?"on":""}" data-act="cpFiltro" data-v="${k}">${t}</button>`).join("")}</div>
-    ${list.length ? `<div class="catTbl"><table class="cpTbl"><thead><tr><th>${R ? "Recebimento" : "Vencimento"}</th><th>${R ? "Cliente · serviço/produto" : "Fornecedor · o que foi comprado"}</th><th class="hideS cpCat">Categoria</th><th class="r">Valor</th><th>Situação</th><th class="r"></th></tr></thead><tbody>${rows}</tbody>
+    ${list.length ? `<div class="catTbl"><table class="cpTbl"><thead><tr><th>${R ? "Recebimento" : "Vencimento"}</th><th>${R ? `${cliN()[1]} · serviço/produto` : "Fornecedor · o que foi comprado"}</th><th class="hideS cpCat">Categoria</th><th class="r">Valor</th><th>Situação</th><th class="r"></th></tr></thead><tbody>${rows}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="hideS cpCat"></td><td class="r num"><b>${money(sum(list))}</b></td><td colspan="2"></td></tr></tfoot></table></div>`
       : `<div class="empty">Nenhuma conta ${R ? "a receber" : "a pagar"} neste filtro.<br>Use <b>+ ${R ? "Nova conta a receber" : "Nova conta a pagar"}</b> para registrar.</div>`}
   </section>`;
@@ -2927,18 +3019,18 @@ function renderParties(kind){
       <div class="tools"><button class="btn small primary" data-act="contaNew" data-v="${F ? "pagar" : "receber"}" data-p="${esc(p.id)}">+ ${F ? "Conta a pagar" : "Conta a receber"}</button><button class="btn small" data-act="partyEdit" data-k="${kind}" data-id="${esc(p.id)}">Editar</button></div>
     </div>`;
   }).join("");
-  return `<section class="panel"><h2>${F ? "Fornecedores" : "Clientes"} <small><button class="btn small primary" data-act="partyNew" data-k="${kind}">+ ${F ? "Cadastrar fornecedor" : "Cadastrar cliente"}</button></small></h2>
-    ${list.length ? `<div class="ptyGrid">${cards}</div>` : `<div class="empty">Nenhum ${F ? "fornecedor" : "cliente"} cadastrado ainda.</div>`}</section>`;
+  return `<section class="panel"><h2>${F ? "Fornecedores" : cliN()[0]} <small><button class="btn small primary" data-act="partyNew" data-k="${kind}">+ Cadastrar ${F ? "fornecedor" : cliN()[1].toLowerCase()}</button></small></h2>
+    ${list.length ? `<div class="ptyGrid">${cards}</div>` : `<div class="empty">Nenhum ${F ? "fornecedor" : cliN()[1].toLowerCase()} cadastrado ainda.</div>`}</section>`;
 }
 function openParty(kind, item, after){
   const F = kind === "forn", it = item || {};
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="ptyF" novalidate>
-    <h3>${item ? "Editar" : "Cadastrar"} ${F ? "fornecedor" : "cliente"}</h3>
-    <div class="field"><label for="p-nome">${F ? "Nome ou razão social" : "Nome do cliente ou empresa"}</label><input id="p-nome" value="${esc(it.nome)}" placeholder="${F ? "Ex.: Locadora FotoCine" : "Ex.: Agência Pulsar"}" required></div>
+    <h3>${item ? "Editar" : "Cadastrar"} ${F ? "fornecedor" : cliN()[1].toLowerCase()}</h3>
+    <div class="field"><label for="p-nome">${F ? "Nome ou razão social" : `Nome do ${cliN()[1].toLowerCase()}`}</label><input id="p-nome" value="${esc(it.nome)}" placeholder="${F ? "Ex.: Locadora FotoCine" : "Ex.: Agência Pulsar"}" required></div>
     <div class="two"><div class="field"><label for="p-doc">CNPJ ou CPF (opcional)</label><input id="p-doc" inputmode="numeric" value="${esc(it.documento)}" placeholder="00.000.000/0000-00"></div>
       <div class="field"><label for="p-tel">Telefone</label><input id="p-tel" inputmode="tel" value="${esc(it.telefone)}" placeholder="(62) 99999-9999"></div></div>
     <div class="field"><label for="p-mail">E-mail</label><input id="p-mail" type="email" value="${esc(it.email)}" placeholder="contato@empresa.com.br"></div>
-    ${F ? `<div class="field"><label for="p-cat">Categoria padrão das compras</label><select id="p-cat">${catOptions("saida", it.categoria || "Fornecedores e insumos")}</select></div>` : `<div class="field"><label for="p-cat">Tipo de receita padrão</label><select id="p-cat">${catOptions("entrada", it.categoria || "Prestação de serviços")}</select></div>`}
+    ${F ? `<div class="field"><label for="p-cat">Categoria padrão das compras</label><select id="p-cat">${catOptions("saida", it.categoria || doRamo("Fornecedores e insumos"))}</select></div>` : `<div class="field"><label for="p-cat">Tipo de receita padrão</label><select id="p-cat">${catOptions("entrada", it.categoria || doRamo("Prestação de serviços"))}</select></div>`}
     <div class="field"><label for="p-obs">Observações</label><textarea id="p-obs" rows="2" placeholder="${F ? "Condições, prazos, chave Pix…" : "Contato responsável, condições de pagamento…"}">${esc(it.obs)}</textarea></div>
     <p class="note" id="p-err" hidden></p>
     <div class="actions">${item ? `<button type="button" class="btn danger" id="p-del">Excluir</button>` : ""}<span class="sp"></span><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>
@@ -2962,11 +3054,11 @@ function openConta(kind, item, pre){
   const R = kind === "receber", pk = R ? "cli" : "forn", parties = (R ? state.cli : state.forn).slice().sort((a,b) => a.nome.localeCompare(b.nome));
   const it = item || pre || {};
   const selP = it[pk] || "";
-  const defCat = it.cat || (selP && parties.find(p => p.id === selP)?.categoria) || (R ? "Prestação de serviços" : "Fornecedores e insumos");
+  const defCat = it.cat || (selP && parties.find(p => p.id === selP)?.categoria) || doRamo(R ? "Prestação de serviços" : "Fornecedores e insumos");
   const rt = { cc: it.cc || "", on: temRateio(it), lines: temRateio(it) ? it.rateio.map(p => ({ ...p })) : [] };
   modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="ctF" novalidate>
     <h3>${item ? "Editar" : "Nova"} conta a ${R ? "receber" : "pagar"}</h3>
-    <div class="field"><label for="c-p">${R ? "Cliente" : "Fornecedor"}</label><select id="c-p"><option value="">Selecione…</option>${parties.map(p => `<option value="${esc(p.id)}" ${p.id===selP?"selected":""}>${esc(p.nome)}</option>`).join("")}<option value="__novo">+ Cadastrar novo ${R ? "cliente" : "fornecedor"}…</option></select></div>
+    <div class="field"><label for="c-p">${R ? cliN()[1] : "Fornecedor"}</label><select id="c-p"><option value="">Selecione…</option>${parties.map(p => `<option value="${esc(p.id)}" ${p.id===selP?"selected":""}>${esc(p.nome)}</option>`).join("")}<option value="__novo">+ Cadastrar novo ${R ? cliN()[1].toLowerCase() : "fornecedor"}…</option></select></div>
     <div class="field"><label for="c-item">${R ? "Serviço ou produto vendido" : "O que foi comprado"}</label><input id="c-item" value="${esc(it.title || it.item)}" placeholder="${R ? "Ex.: Vídeo institucional" : "Ex.: Aluguel de lente 70-200mm"}"></div>
     <div class="two"><div class="field"><label for="c-v">${item ? "Valor (R$)" : "Valor total (R$)"}</label><input id="c-v" class="money" inputmode="decimal" placeholder="0,00" value="${it.amount ? (+it.amount).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : (it.valor || "")}"></div>
       <div class="field"><label for="c-d">${R ? "Data que o cliente irá pagar" : "Data de pagamento"}</label><input id="c-d" type="date" value="${it.date || todayStr()}"></div></div>
@@ -3767,11 +3859,15 @@ function render(){
   const head = `<div class="top"><span class="mLogo">${logoHTML(40)}</span><div class="topT"><h1>${titulo}</h1>${pageHint}</div>
     <div class="topAct">${state.tab === "chat" ? `<button class="btn small" data-act="chatClear">Limpar conversa</button>` : ""}<button class="icoBtn" data-act="temaCiclo" title="${temaTxt()}" aria-label="${temaTxt()}">${temaIco()}</button>${state.tab === "painel" ? `<button class="icoBtn" data-act="logout" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>` : ""}</div>
     ${contaSeg || !semMes ? `<div class="topCtl">${contaSeg}${semMes ? "" : mes}</div>` : ""}</div>`;
+  const rmAt = ramoRef(), rmSet = rmAt && PORT.SETORES.find(x => x.k === rmAt.s);
+  const ramoBar = state.tipo !== "pj" || !["painel","dashboard"].includes(state.tab) || state.mode === "loading" || !PORT.RAMOS.length ? ""
+    : state.ramo ? `<button class="ramoBar" data-act="ramo">${ramoIco(rmAt ? rmAt.ic : "brief")}<span><b>${rmAt ? esc(rmAt.n) : "Modelo geral"}</b><small>${rmAt ? `Setor ${rmSet.n.toLowerCase()}` : "Todas as categorias e indicadores"}</small></span><em>Trocar ramo</em></button>`
+    : `<button class="ramoBar falta" data-act="ramo">${ramoIco("brief")}<span><b>Qual é o ramo da empresa?</b><small>O NM Financeiro mostra só as categorias e os indicadores que ela precisa.</small></span><em>Escolher ramo</em></button>`;
   let guiaOk = false; try { guiaOk = localStorage.getItem("nms.guia.ok." + (state.space || "pessoal")) === "1"; } catch {}
   const realTx = state.tx.filter(t => !t.exemplo).length;
   const guia = state.tab === "painel" && state.mode !== "loading" && !guiaOk && realTx < 3 ? `<section class="panel guia"><h2>Comece por aqui <small><button class="btn small" data-act="guiaOk">Já entendi</button></small></h2>
     <ol class="guiaSteps">${(state.tipo === "pj" ? [
-      ["Cadastre clientes e fornecedores", "Assim cada conta fica ligada a quem paga ou recebe.", `<button class="btn small" data-act="tab" data-tab="agenda">Abrir contas</button>`],
+      [`Cadastre ${cliN()[0].toLowerCase()} e fornecedores`, "Assim cada conta fica ligada a quem paga ou recebe.", `<button class="btn small" data-act="tab" data-tab="agenda">Abrir contas</button>`],
       ["Lance o que a empresa tem a pagar e a receber", "Boletos, aluguel, impostos, notas de clientes. Quando pagar ou receber, é só dar baixa.", `<button class="btn small primary" data-act="contaNew" data-v="pagar">+ Conta a pagar</button><button class="btn small" data-act="contaNew" data-v="receber">+ Conta a receber</button>`],
       ["Veja o resultado da empresa", "O DRE mostra quanto a empresa vendeu, gastou e lucrou, com explicação em cada número.", `<button class="btn small" data-act="tab" data-tab="dashboard">Ver DRE</button>`],
     ] : [
@@ -3791,7 +3887,7 @@ function render(){
   const animKey = `${state.tab}|${state.ym}|${state.space}|${state.cpTab}|${state.mode === "loading" ? 0 : 1}`;
   const doAnim = animKey !== lastAnimKey && state.mode !== "loading" && !reduceMotion;
   lastAnimKey = animKey;
-  view.innerHTML = head + (semMes ? "" : banner + guia + cartBar) + body;
+  view.innerHTML = head + (semMes ? "" : banner + ramoBar + guia + cartBar) + body;
   if (doAnim) runEnter();
   pedeBancoInicial();
   if (state.tab === "bancos" && state.concil) concBind();
@@ -3971,15 +4067,15 @@ function renderCCResumo(list, noDash){
   const g = {}; list.forEach(t => { const k = t.cc && ccNome(t.cc) ? t.cc : "__sem"; const o = g[k] ||= { in:0, out:0, n:0, cats:{} }; o.n++; partsOf(t).forEach(p => { o[p.type === "entrada" ? "in" : "out"] += +p.amount || 0; if (p.type !== "entrada") o.cats[p.cat] = (o.cats[p.cat] || 0) + (+p.amount || 0); }); });
   const rows = [...CCS().filter(c => g[c.id] || !c.inativo).map(c => [c.id, c.nome]), ...(g.__sem ? [["__sem", "Sem centro de custo"]] : [])];
   const max = Math.max(1, ...rows.map(([k]) => Math.max(g[k]?.out || 0, g[k]?.in || 0)));
-  return `<section class="panel"><h2>Por centro de custo <small>${monthName(state.ym)}</small></h2>
+  return `<section class="panel"><h2>${ramoRef() && ramoRef().cc ? `Resultado: ${ccN()[0].toLowerCase()}` : "Por centro de custo"} <small>${monthName(state.ym)}</small></h2>
     <p class="pjHelp" style="margin:-6px 0 12px">${noDash ? "Quanto cada operação ou projeto gastou e trouxe no mês. Toque em um para ver os lançamentos." : "Toque em um centro de custo para ver só os lançamentos dele."}</p>
-    <div class="catTbl ccTbl"><table><thead><tr><th>Centro de custo</th><th class="r">${L("Saídas","Despesas")}</th><th class="r">${L("Entradas","Receitas")}</th><th class="r">Resultado</th><th class="hideS">Maior gasto</th></tr></thead><tbody>
+    <div class="catTbl ccTbl"><table><thead><tr><th>${ccN()[1]}</th><th class="r">${L("Saídas","Despesas")}</th><th class="r">${L("Entradas","Receitas")}</th><th class="r">Resultado</th><th class="hideS">Maior gasto</th></tr></thead><tbody>
     ${rows.map(([k, nome]) => { const o = g[k] || { in:0, out:0, n:0, cats:{} }, res = o.in - o.out, top = Object.entries(o.cats).sort((a,b) => b[1]-a[1])[0];
       return `<tr class="${state.fcc === k ? "sel" : ""}" data-act="fcc" data-v="${esc(k)}" data-dash="${noDash ? 1 : ""}"><td><b>${esc(nome)}</b><small class="ccN">${o.n} lançamento${o.n === 1 ? "" : "s"}</small><span class="ccBar"><i style="width:${(o.out/max*100).toFixed(1)}%"></i></span></td>
         <td class="r num">${o.out ? money(o.out) : "—"}</td><td class="r num">${o.in ? money(o.in) : "—"}</td><td class="r num" style="color:${res < 0 ? "var(--k-out)" : res > 0 ? "var(--k-in)" : "var(--muted)"}">${o.n ? money(res) : "—"}</td>
         <td class="hideS">${top ? `${esc(top[0])} <small class="ccN">${money(top[1])}</small>` : "—"}</td></tr>`; }).join("")}
     </tbody></table></div>
-    ${noDash ? "" : `<div class="tools" style="margin-top:10px">${state.fcc ? `<button class="btn small" data-act="fcc" data-v="">Mostrar todos</button>` : ""}<button class="btn small" data-act="ccMan">Gerenciar centros de custo</button></div>`}</section>`;
+    ${noDash ? "" : `<div class="tools" style="margin-top:10px">${state.fcc ? `<button class="btn small" data-act="fcc" data-v="">Mostrar todos</button>` : ""}<button class="btn small" data-act="ccMan">Gerenciar ${ccN()[0].toLowerCase()}</button></div>`}</section>`;
 }
 /* subcategorias que dá para filtrar: as da categoria escolhida (ou todas as usadas no mês) */
 function fsubOpts(month){
@@ -4004,6 +4100,8 @@ function renderLanc(){
   const og = (rot, l) => `<optgroup label="${rot}">${l.map(c => `<option ${state.fcat===c.k?"selected":""}>${esc(c.k)}</option>`).join("")}</optgroup>`;
   const opts = (state.ftipo !== "entrada" ? og(state.tipo === "pj" ? "Despesas" : "Saídas", CATS.saida) : "") + (state.ftipo !== "saida" ? og(state.tipo === "pj" ? "Receitas" : "Entradas", CATS.entrada) : "");
   const delAll = `<button class="btn small quiet" data-act="delAllTx">${state.tx.some(inCart) ? "Excluir todos<span class=\"lg\"> os lançamentos</span>" : "Excluir movimentos de cofrinho importados"}</button>`;
+  const foraL = state.tipo === "pj" ? [...new Set(ccList.flatMap(t => partsOf(t).map(p => p.cat)))].filter(k => k && ![...CATS.saida, ...CATS.entrada].some(c => c.k === k)) : [];
+  const optsFora = foraL.length ? `<optgroup label="De outro ramo">${foraL.map(k => `<option ${state.fcat===k?"selected":""}>${esc(k)}</option>`).join("")}</optgroup>` : "";
   const nFlt = [state.ftipo, state.fcat, state.fsub, state.fcc].filter(Boolean).length, abre = state.fltOpen || nFlt;
   return `<div class="tools fltTools">
       <input class="search" id="q" type="search" placeholder="Buscar pela descrição" aria-label="Filtrar por descrição" value="${esc(state.q)}">
@@ -4012,10 +4110,10 @@ function renderLanc(){
     </div>
     ${abre ? `<div class="fltMore">
       <select class="search" id="ftipo" aria-label="Filtrar por entrada ou saída"><option value="">Entradas e saídas</option><option value="entrada" ${state.ftipo === "entrada" ? "selected" : ""}>Só ${L("entradas","receitas (entradas)")}</option><option value="saida" ${state.ftipo === "saida" ? "selected" : ""}>Só ${L("saídas","despesas (saídas)")}</option></select>
-      <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}</select>
+      <select class="search" id="fcat" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${opts}${optsFora}</select>
       ${subOpts.length || state.fsub ? `<select class="search" id="fsub" aria-label="Filtrar por subcategoria"><option value="">Todas as subcategorias</option>${subOpts.map(n => `<option ${state.fsub === n ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__sem" ${state.fsub === "__sem" ? "selected" : ""}>Sem subcategoria</option></select>` : ""}
-      ${CCS().length ? `<select class="search" id="fcc" aria-label="Filtrar por centro de custo"><option value="">Todos os centros de custo</option>${CCS().map(c => `<option value="${esc(c.id)}" ${state.fcc === c.id ? "selected" : ""}>${esc(c.nome)}${c.inativo ? " (encerrado)" : ""}</option>`).join("")}<option value="__sem" ${state.fcc === "__sem" ? "selected" : ""}>Sem centro de custo</option></select>` : ""}
-      <div class="fltLinks">${filtrando ? `<button class="btn small" data-act="fltClear">Limpar filtros</button>` : ""}<button class="btn small" data-act="catMan">Editar categorias</button><button class="btn small" data-act="ccMan">Centros de custo</button></div>
+      ${CCS().length ? `<select class="search" id="fcc" aria-label="Filtrar por centro de custo"><option value="">${ramoRef() && ramoRef().cc ? `${ccN()[0]}: tudo` : "Todos os centros de custo"}</option>${CCS().map(c => `<option value="${esc(c.id)}" ${state.fcc === c.id ? "selected" : ""}>${esc(c.nome)}${c.inativo ? " (encerrado)" : ""}</option>`).join("")}<option value="__sem" ${state.fcc === "__sem" ? "selected" : ""}>Sem centro de custo</option></select>` : ""}
+      <div class="fltLinks">${filtrando ? `<button class="btn small" data-act="fltClear">Limpar filtros</button>` : ""}<button class="btn small" data-act="catMan">Editar categorias</button>${ramoRef() && !ramoRef().cc && !CCS().length ? "" : `<button class="btn small" data-act="ccMan">${ccN()[0]}</button>`}</div>
     </div>` : ""}
     <button class="impStrip" data-act="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span><b>Importar extrato bancário</b><small>OFX, CSV ou PDF do seu banco · classifica e reconhece pagamentos da agenda</small></span></button>
     ${renderParcelas()}
@@ -4136,8 +4234,8 @@ async function addCC(nome){
 }
 /* campo de centro de custo + caixa "Dividir em várias categorias". px = prefixo dos ids, rt = estado que sobrevive a um redesenho do formulário */
 function ccRateioHTML(px, type, rt){
-  return `<div class="field"><label for="${px}-cc">Centro de custo <span class="opt">opcional · operação, projeto, obra…</span></label><select id="${px}-cc">${ccOptions(rt.cc)}</select>
-      <div class="ccNew" id="${px}-ccnw" hidden><input id="${px}-ccn" placeholder="Nome do centro de custo (ex.: Obra Centro, Projeto X)" maxlength="50"><button type="button" class="btn small primary" id="${px}-ccok">Criar</button></div></div>
+  return `<div class="field"><label for="${px}-cc">${ccN()[1]} <span class="opt">${ramoRef() && ramoRef().cc ? "opcional" : "opcional · operação, projeto, obra…"}</span></label><select id="${px}-cc">${ccOptions(rt.cc)}</select>
+      <div class="ccNew" id="${px}-ccnw" hidden><input id="${px}-ccn" placeholder="${ramoRef() && ramoRef().cc ? esc(ccN()[2]) : "Nome do centro de custo (ex.: Obra Centro, Projeto X)"}" maxlength="50"><button type="button" class="btn small primary" id="${px}-ccok">Criar</button></div></div>
     <div class="rtBox"><label class="rtTog"><input type="checkbox" id="${px}-rt" ${rt.on ? "checked" : ""}><span>Dividir em várias categorias<small>Ex.: nota do supermercado com uma parte em ferramentas e outra em alimentação. A soma tem que dar o valor da nota.</small></span></label>
       <div id="${px}-rtw" ${rt.on ? "" : "hidden"}><div class="rtLines" id="${px}-rtl"></div><button type="button" class="btn small" id="${px}-rtadd">+ Adicionar categoria</button><p class="note rtInfo" id="${px}-rti"></p></div></div>`;
 }
@@ -4202,14 +4300,64 @@ function aplicaCR(doc, r){
 }
 /* copia centro de custo e rateio de uma programação para o pagamento (baixa), ajustando o rateio se o valor pago for outro */
 const herdaCR = (a, amount) => { const o = {}; if (a.cc) o.cc = a.cc; const r = temRateio(a) ? (Math.abs((+a.amount || 0) - amount) < .005 ? a.rateio : escalaRateio(a.rateio, amount)) : null; if (r) o.rateio = r; return o; };
+/* ---------- portfólio de empresas: escolher o ramo ---------- */
+const ramoIco = (ic, size = 20) => `<svg class="cIco" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[ic] || ICON_PATHS.dots}"/></svg>`;
+const KPI_NOME = { rev:"Receita bruta", out:"Despesas totais", res:"Resultado líquido", margem:"Margem líquida", mc:"Margem de contribuição", pe:"Ponto de equilíbrio", burn:"Gasto médio por mês", runway:"Meses que o caixa aguenta", liq:"Caixa para 30 dias", ticket:"Ticket médio", cmv:"CMV de comida e bebida", prime:"Comida e equipe juntas", folha:"Folha sobre a receita", fatorr:"Fator R", atraso:"Recebimentos em atraso", ano:"Resultado em 12 meses", margemAno:"Margem em 12 meses" };
+const kpiNome = (k, R) => k.startsWith("peso:") ? `Peso de ${k.slice(5)}` : k === "custo" ? R.custo[0] : k === "custoAno" ? `${R.custo[0]} em 12 meses` : k === "cliente" ? `Maior ${R.cli[1].toLowerCase()}` : KPI_NOME[k] || k;
+async function salvaRamo(k, meta){
+  const a = { ramo: state.ramo, ramoMeta: state.ramoMeta };
+  state.ramo = k; state.ramoMeta = meta; applyTipo(state.tipo); state.kpiAll = false;
+  try { await saveBase(); } catch (e) { Object.assign(state, a); applyTipo(state.tipo); throw e; }
+  queueMember();
+}
+function openRamos(){
+  const at = ramoRef(); let set = at ? at.s : "terciario", ver = "", q = "";
+  const lista = () => { const f = plain(q).trim(), l = PORT.RAMOS.filter(r => f ? plain([r.n, r.d, r.bens, ...r.sai, ...r.ent, ...(r.cc || [])].join(" ")).includes(f) : r.s === set);
+    return l.length ? l.map(r => `<button type="button" class="ramoC ${at && at.k === r.k ? "on" : ""}" data-r="${r.k}">${ramoIco(r.ic)}<span><b>${esc(r.n)}</b><small>${esc(r.d)}</small></span></button>`).join("") : `<p class="note">Nenhum ramo com esse nome. Tente outra palavra ou use o modelo geral.</p>`; };
+  const draw = () => {
+    const R = PORT.ramo(ver), novo = R && !(at && at.k === R.k);
+    const chips = l => `<div class="ramoChips">${l.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>`;
+    const mt = R ? (!novo && state.ramoMeta != null ? state.ramoMeta : R.meta) : 0;
+    modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet wide" id="rmF" novalidate>${R ? `
+      <div class="ramoT">${ramoIco(R.ic, 26)}<div><h3>${esc(R.n)}</h3><small>Setor ${PORT.SETORES.find(x => x.k === R.s).n.toLowerCase()} · ${esc(R.d)}</small></div></div>
+      <div class="ramoD"><div><b>Indicadores que aparecem primeiro</b>${chips(R.kpis.map(k => kpiNome(k, R)))}</div>
+        <div><b>Receitas</b>${chips(R.ent)}</div>
+        <div><b>Despesas próprias do ramo</b>${chips(R.sai)}</div>
+        ${R.cc ? `<div><b>Separe o resultado por</b>${chips([R.cc[0]])}</div>` : ""}
+        <div class="full"><b>O que olhar todo mês</b><ul>${R.dicas.map(d => `<li>${esc(d)}</li>`).join("")}<li>${esc(R.imp)}</li></ul></div></div>
+      <div class="field ramoMt"><label for="rm-meta">Meta de lucro (% da receita)</label><input id="rm-meta" inputmode="decimal" value="${String(Math.round(mt * 1000) / 10).replace(".", ",")}"><small class="catHelp">Valor inicial de referência do ramo. Mude para a meta da sua empresa.</small></div>
+      <p class="note" style="margin:0">Trocar de ramo não apaga nada: os lançamentos já feitos continuam com a categoria que têm.</p>
+      <p class="note" id="rm-err" hidden style="color:var(--k-out)"></p>
+      <div class="actions"><button type="button" class="btn" id="rm-volta">Voltar</button><span class="sp"></span><button class="btn primary" type="submit">${novo ? "Usar este ramo" : "Salvar"}</button></div>` : `
+      <h3>Portfólio de empresas</h3>
+      <p class="note" style="margin:0">Escolha o ramo para ver só as categorias e os indicadores que a empresa precisa.</p>
+      <input class="search" id="rm-q" type="search" placeholder="Buscar: padaria, frota, clínica…" aria-label="Buscar ramo" value="${esc(q)}">
+      <div class="ramoSet" role="group" aria-label="Setor">${PORT.SETORES.map(x => `<button type="button" data-s="${x.k}" aria-pressed="${!q && set === x.k}"><b>${x.n}</b><small>${x.d}</small></button>`).join("")}</div>
+      <div class="ramoG">${lista()}</div>
+      <div class="actions"><button type="button" class="btn small" id="rm-geral">${state.ramo === "geral" ? "Modelo geral em uso" : "Usar o modelo geral"}</button><span class="sp"></span><button type="button" class="btn" data-act="close">Fechar</button></div>`}
+    </form></div>`;
+    const $ = x => modal.querySelector(x), erro = () => { const e = $("#rm-err"); if (e) { e.hidden = false; e.textContent = "Não foi possível salvar agora. Verifique a conexão."; } else toast("Não foi possível salvar agora."); };
+    const liga = () => modal.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { ver = b.dataset.r; draw(); });
+    $("#rmF").onsubmit = async e => { e.preventDefault(); if (!R) return;
+      const v = parseFloat($("#rm-meta").value.replace(/[^\d,.]/g, "").replace(",", ".")), m = isFinite(v) && v >= 0 && v <= 90 ? v / 100 : null;
+      if (m === null) { const x = $("#rm-err"); x.hidden = false; x.textContent = "Digite uma meta entre 0 e 90."; return; }
+      try { await salvaRamo(R.k, Math.abs(m - R.meta) < .0005 ? null : m); close(); render(); toast(novo ? `Ramo: ${R.n}` : "Meta salva"); } catch { erro(); } };
+    if (R) { $("#rm-volta").onclick = () => { ver = ""; draw(); }; return; }
+    liga();
+    modal.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { set = b.dataset.s; q = ""; draw(); });
+    $("#rm-q").oninput = e => { q = e.target.value; $(".ramoG").innerHTML = lista(); modal.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", String(!q && b.dataset.s === set))); liga(); };
+    $("#rm-geral").onclick = async () => { try { await salvaRamo("geral", null); close(); render(); toast("Modelo geral: todas as categorias e indicadores"); } catch { erro(); } };
+  };
+  draw();
+}
 function openCCs(){
   const draw = () => {
     const l = CCS();
     modal.innerHTML = `<div class="scrim" data-act="scrim"><form class="sheet" id="ccF" novalidate>
-      <h3>Centros de custo</h3>
+      <h3>${ccN()[0]}</h3>
       <p class="note">Use para separar quanto cada operação, projeto, obra ou evento gastou e trouxe. Na hora de lançar uma nota, escolha o centro de custo dela. O resumo aparece em ${L("Lançamentos","Movimentações")}${state.tipo === "pj" ? " e no DRE" : ""}.</p>
-      ${l.length ? `<div class="ccLst">${l.map(c => `<div class="ccIt ${c.inativo ? "off" : ""}"><input data-id="${esc(c.id)}" value="${esc(c.nome)}" maxlength="50" aria-label="Nome do centro de custo"><span class="chip">${state.tx.filter(t => t.cc === c.id).length} lanç.</span><button type="button" class="btn small" data-tg="${esc(c.id)}">${c.inativo ? "Reabrir" : "Encerrar"}</button></div>`).join("")}</div>` : `<p class="note"><b>Nenhum centro de custo ainda.</b></p>`}
-      <div class="field"><label for="cc-novo">Novo centro de custo</label><div class="ccNew" style="margin:0"><input id="cc-novo" placeholder="Ex.: Operação Goiânia, Projeto Site, Evento de dezembro" maxlength="50"><button type="button" class="btn primary small" id="cc-add">Adicionar</button></div></div>
+      ${l.length ? `<div class="ccLst">${l.map(c => `<div class="ccIt ${c.inativo ? "off" : ""}"><input data-id="${esc(c.id)}" value="${esc(c.nome)}" maxlength="50" aria-label="Nome do centro de custo"><span class="chip">${state.tx.filter(t => t.cc === c.id).length} lanç.</span><button type="button" class="btn small" data-tg="${esc(c.id)}">${c.inativo ? "Reabrir" : "Encerrar"}</button></div>`).join("")}</div>` : `<p class="note"><b>Nada cadastrado ainda.</b></p>`}
+      <div class="field"><label for="cc-novo">Adicionar: ${ccN()[1].toLowerCase()}</label><div class="ccNew" style="margin:0"><input id="cc-novo" placeholder="${esc(ccN()[2])}" maxlength="50"><button type="button" class="btn primary small" id="cc-add">Adicionar</button></div></div>
       <p class="note" style="margin-top:-4px">Encerrar esconde o centro de custo na hora de lançar, mas mantém o histórico.</p>
       <div class="actions"><span class="sp"></span><button type="button" class="btn" data-act="close">Fechar</button><button class="btn primary" type="submit">Salvar nomes</button></div>
     </form></div>`;
@@ -5193,7 +5341,7 @@ function openImport(){
     say("Classificando com o Claude os movimentos que as regras não reconheceram…", true);
     busy = new AbortController();
     const list = todo.map((r,i) => `${i}|${r.type === "entrada" ? "entrada" : "saida"}|${r.desc}`).join("\n");
-    const prompt = `Você classifica movimentações de extrato bancário brasileiro de ${state.tipo === "pj" ? "uma pequena empresa" : "uma pessoa física"}.
+    const prompt = `Você classifica movimentações de extrato bancário brasileiro de ${state.tipo === "pj" ? `uma pequena empresa${ramoRef() ? ` do ramo ${ramoRef().n} (${ramoRef().d})` : ""}` : "uma pessoa física"}.
 Categorias de SAÍDA: ${VALID_OUT.join(", ")}.
 Categorias de ENTRADA: ${VALID_IN.join(", ")}.
 Use o nome do estabelecimento e os termos comuns de bancos (PIX, TED, débito automático, IFD* = iFood, MP* = Mercado Pago etc.). Se não der para saber, use "${state.tipo === "pj" ? "Outras despesas" : "Outros gastos"}" ou "${state.tipo === "pj" ? "Outras receitas" : "Outras entradas"}".
@@ -5380,6 +5528,8 @@ document.addEventListener("click", async e => {
   else if (act === "fcc") { state.fcc = state.fcc === el.dataset.v && el.dataset.v ? "" : el.dataset.v; if (el.dataset.dash) state.tab = "lancamentos"; render(); }
   else if (act === "ccMan") openCCs();
   else if (act === "catMan") openCats();
+  else if (act === "ramo") openRamos();
+  else if (act === "kpiAll") { state.kpiAll = !state.kpiAll; render(); }
   else if (act === "filterCat") { state.fcat = el.dataset.cat; state.ftipo = ""; state.tab = "lancamentos"; render(); }
   else if (act === "pay" || act === "unpay") {
     const a = state.ag.find(x => x.id === el.dataset.id), ym = el.dataset.ym; if (!a) return;

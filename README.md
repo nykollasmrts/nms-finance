@@ -42,6 +42,7 @@ Aplicativo de controle financeiro pessoal (PF) e empresarial (PJ), instalável n
 | `index.html` | O aplicativo |
 | `config.js` | Endereço e chave do Supabase, e número da versão |
 | `nms-cloud.js` | Conexão com o banco de dados (Supabase) |
+| `setores.js` | Portfólio de empresas: os ramos dos três setores (categorias, indicadores e textos) |
 | `diagnostico.html` | Diagnóstico e precificação de clientes da NMS (só para quem está em `nms_config.diagnostico_uids`) |
 | `sw.js` | Funcionamento offline e atualização automática |
 | `manifest.webmanifest`, `icons/` | Instalação como aplicativo |

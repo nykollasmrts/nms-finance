@@ -15,9 +15,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0A0A0A; --ink2:#3A424D; --muted:#5B6470; --line:#E1E5EA; --soft:#F3F5F7; --soft2:#EEF1F4;
-  --blue:#1F6FA8; --blue-l:#7CC8F2; --white:#fff;
-  --ok:#1E8E5A; --ok-bg:#E7F5EE; --warn:#B7791F; --warn-bg:#FDF4E3; --bad:#C0392B; --bad-bg:#FBEAE8;
+  --ink:#0A2342; --ink2:#33475F; --muted:#5A6B80; --line:#DCE3EB; --soft:#F3F5F8; --soft2:#EBEFF4;
+  --blue:#24507F; --blue-l:#D4AF37; --white:#fff;
+  --ok:#13784A; --ok-bg:#E0F2E9; --warn:#7A5C0A; --warn-bg:#F8EFD4; --bad:#BF3A20; --bad-bg:#FBE6E1;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--soft);color:var(--ink);font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45}
@@ -307,6 +307,53 @@ html{-webkit-tap-highlight-color:transparent}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .logo{align-items:center}.logo .lgIc{width:30px;height:30px;flex:none;display:block}.logo b::after{content:none !important}.logo b{padding-right:0 !important;font-weight:800 !important;font-size:20px !important}.logo b em{font-style:normal;color:#D4AF37}
+
+@media screen{
+/* ---------- visual NM Financeiro compacto (v3.0.0), igual ao do app ---------- */
+html,body{font-size:14px;line-height:1.4}
+header{background:#0A2342;color:#fff;border-bottom:0}
+.dprog .bar{padding:0;margin:0;display:block}
+header .bar{padding-top:0;padding-bottom:0;min-height:50px;gap:14px}
+.logo .lgIc{width:26px;height:26px}
+.logo b{font-size:18px !important}
+.logo span,.sync{color:#AFC6DD}
+.sync.err{color:#FFAD99}
+.voltar,.fsbtn{background:none;border-color:rgba(175,198,221,.35);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+.voltar:hover,.fsbtn:hover{border-color:#fff}
+.btn{border-radius:8px;padding:7px 13px;font-size:13px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.card{border-radius:12px;padding:14px 16px}
+h1{font-size:21px;font-weight:700}
+
+nav{align-self:stretch;gap:2px}
+nav button{color:#AFC6DD;border-radius:0;padding:0 11px;font-size:13px;min-height:50px}
+nav button:hover{color:#fff}
+nav button.on{background:none;color:#fff;box-shadow:inset 0 -3px 0 #D4AF37}
+nav .fsbtn{align-self:center;min-height:0;border-radius:8px;margin-left:6px}
+main{padding-top:16px}
+h2{font-size:14.5px;margin-bottom:8px}
+h3{text-transform:none;letter-spacing:0;font-size:13.5px;margin:14px 0 8px}
+input[type=text],input[type=number],input[type=email],input[type=date],input[type=search],input[type=tel],select,textarea{border-radius:8px;padding-top:7px;padding-bottom:7px}
+.split{gap:14px}.sticky{top:64px}
+.tabs{margin:10px 0 12px}.tabs button{padding:7px 12px;font-size:13px}.tabs button.on{border-color:#D4AF37}
+td,th{padding:6px}th{text-transform:none;letter-spacing:0;font-weight:500}
+.list{gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.client{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 14px}
+.client:last-child{border-bottom:0}.client:hover{transform:none;box-shadow:none;background:var(--soft)}
+.svc,.blk{border-radius:10px}.blk{margin-bottom:8px;padding:10px 12px}.blk h4{font-size:13.5px;margin:-10px -12px 0;padding:10px 12px}
+.badge{border-radius:5px;padding:2px 8px;font-size:11.5px}
+.bn{border-radius:10px;padding:9px 12px}.bn .v{font-size:20px}
+.status{border-radius:10px;padding:10px 12px}
+.empty{padding:28px 20px}
+}
+@media screen and (max-width:640px){
+  html,body{font-size:14px}h1{font-size:18px}
+  header .bar{gap:8px}.logo b{display:none}nav{flex-wrap:nowrap}nav .fsbtn{margin-left:2px}
+  nav button{padding:0 7px;font-size:12.5px}
+  input[type=text],input[type=number],input[type=email],input[type=date],input[type=search],input[type=tel],select,textarea{font-size:16px}
+  .tabs{top:50px}
+}
+@media screen and (max-width:760px){.tabs button.on{border-color:var(--ink)}}
 </style>
 </head>
 <body>

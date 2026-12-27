@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0A2342">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NM Financeiro Staff">
@@ -11,25 +11,25 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("nms.tema");if(t==="claro"||t==="escuro")document.documentElement.setAttribute("data-theme",t==="claro"?"light":"dark")}catch(e){}</script>
 <style>
 :root{
-  --bg:#F3F5F7; --card:#fff; --ink:#0A0A0A; --ink2:#3A424D; --muted:#5B6470; --line:#E1E5EA; --soft:#F3F5F7; --hover:#EEF1F4;
-  --blue:#1F6FA8; --blue-l:#7CC8F2; --blue-bg:#E8F2FA;
-  --ok:#1E8E5A; --ok-bg:#E7F5EE; --warn:#B7791F; --warn-bg:#FDF4E3; --bad:#C0392B; --bad-bg:#FBEAE8;
-  --btn:#0A0A0A; --btn-fg:#fff;
+  --bg:#F3F5F8; --card:#fff; --ink:#0A2342; --ink2:#33475F; --muted:#5A6B80; --line:#DCE3EB; --soft:#F3F5F8; --hover:#EBEFF4;
+  --blue:#24507F; --blue-l:#D4AF37; --blue-bg:#E3EBF4;
+  --ok:#13784A; --ok-bg:#E0F2E9; --warn:#7A5C0A; --warn-bg:#F8EFD4; --bad:#BF3A20; --bad-bg:#FBE6E1;
+  --btn:#0A2342; --btn-fg:#fff;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0E1114; --card:#171B20; --ink:#EEF1F4; --ink2:#C9D0D8; --muted:#8C96A1; --line:#2A3038; --soft:#1C2127; --hover:#20262D;
-  --blue:#7CC8F2; --blue-bg:#16303F; --ok:#4CC38A; --ok-bg:#16301F; --warn:#E3B262; --warn-bg:#33281A; --bad:#EF7A6E; --bad-bg:#3A1F1C;
-  --btn:#EEF1F4; --btn-fg:#0E1114; color-scheme:dark;
+  --bg:#071425; --card:#0E2037; --ink:#EDF2F8; --ink2:#C6D3E1; --muted:#9BB0C7; --line:#213A5A; --soft:#0B1A2E; --hover:#172C48;
+  --blue:#AFC6DD; --blue-bg:#172C48; --ok:#5CCB95; --ok-bg:#12322A; --warn:#E3C25C; --warn-bg:#2E2A1A; --bad:#FF9A82; --bad-bg:#3B2025;
+  --btn:#D4AF37; --btn-fg:#0A2342; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0E1114; --card:#171B20; --ink:#EEF1F4; --ink2:#C9D0D8; --muted:#8C96A1; --line:#2A3038; --soft:#1C2127; --hover:#20262D;
-  --blue:#7CC8F2; --blue-bg:#16303F; --ok:#4CC38A; --ok-bg:#16301F; --warn:#E3B262; --warn-bg:#33281A; --bad:#EF7A6E; --bad-bg:#3A1F1C;
-  --btn:#EEF1F4; --btn-fg:#0E1114; color-scheme:dark;
+  --bg:#071425; --card:#0E2037; --ink:#EDF2F8; --ink2:#C6D3E1; --muted:#9BB0C7; --line:#213A5A; --soft:#0B1A2E; --hover:#172C48;
+  --blue:#AFC6DD; --blue-bg:#172C48; --ok:#5CCB95; --ok-bg:#12322A; --warn:#E3C25C; --warn-bg:#2E2A1A; --bad:#FF9A82; --bad-bg:#3B2025;
+  --btn:#D4AF37; --btn-fg:#0A2342; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45}
@@ -195,6 +195,39 @@ h1{font-size:clamp(20px,1.1vw + 12px,30px)}
 @keyframes cai{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .logo{align-items:center}.logo .lgIc{width:30px;height:30px;flex:none;display:block}.logo b::after{content:none !important}.logo b{padding-right:0 !important;font-weight:800 !important;font-size:20px !important}.logo b em{font-style:normal;color:#D4AF37}
+
+/* ---------- visual NM Financeiro compacto (v3.0.0), igual ao do app ---------- */
+html,body{font-size:14px;line-height:1.4}
+header{background:#0A2342;color:#fff;border-bottom:0}
+header .bar{padding-top:0;padding-bottom:0;min-height:50px;gap:14px}
+.logo .lgIc{width:26px;height:26px}
+.logo b{font-size:18px !important}
+.logo span,.sync{color:#AFC6DD}
+.sync.err{color:#FFAD99}
+.voltar,.fsbtn{background:none;border-color:rgba(175,198,221,.35);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+.voltar:hover,.fsbtn:hover{border-color:#fff}
+.btn{border-radius:8px;padding:7px 13px;font-size:13px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.card{border-radius:12px;padding:14px 16px}
+h1{font-size:21px;font-weight:700}
+:root[data-theme="dark"] header{background:#050F1D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header{background:#050F1D}}
+main{padding-top:16px}
+h2{text-transform:none;letter-spacing:0;font-size:14.5px;color:var(--ink);margin:14px 0 8px}
+input[type=text],input[type=date],select,textarea{border-radius:8px;padding:7px 11px}
+.iconBtn{width:34px;height:34px;border-radius:8px}
+.prog,.week,.filtros,.add{margin-top:10px}
+.wd{border-radius:8px;padding:5px 2px}.wd .n{text-transform:none;letter-spacing:0}.wd .d{font-size:15px}
+.chip{border-radius:8px;padding:5px 11px;font-size:12.5px}
+.tag{border-radius:5px;padding:1px 7px;font-size:11px}
+.list{gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.it,.atrasoBox .it{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;align-items:center;gap:10px}
+.it:last-child{border-bottom:0}
+.chk{width:22px;height:22px;margin:0}
+.meta{margin-top:2px}
+.vazio{border:0;padding:20px 16px}
+dialog{border-radius:14px}
+@media (max-width:640px){h1{font-size:18px}.week{gap:3px}input[type=text],input[type=date],select,textarea{font-size:16px}}
 </style>
 </head>
 <body>
